@@ -50,9 +50,7 @@
       "miejsce": "Osiedle Ślichowice, Kielce",
       "termin": "Czerwiec-sierpień 2024"
     },
-    "media": {
-      "zdjecie": "assets/projekty/drzewo chrobotek.jpg"
-    },
+    "media": {},
     "dokumentacja": "",
     "tagi": ["sharing", "osiedle", "dzieci", "otoczenie"]
   },
@@ -431,6 +429,40 @@
       "kamieniołom",
       "Kielce",
       "opowieść"
+    ]
+  },
+  {
+    "id": "p015",
+    "nazwa_projektu": "Warsztaty z chrobotka",
+    "kategoria": "spoleczne",
+    "podkategoria": "Edukacja i rozwój osobisty",
+    "status": "koncepcja",
+    "omowienie": "Warsztaty kreatywne, na których uczestnicy tworzą obrazy i dekoracje z chrobotka, czyli naturalnego mchu dekoracyjnego, oraz drewna, szyszek i kamieni. Każdy uczy się komponować kolory i faktury i wychodzi z własną pracą. Z prac powstałych na warsztatach chcemy zrobić wystawę obrazów z chrobotka.",
+    "pitch": "Obrazy z mchu zamiast farb. Warsztaty kreatywne z chrobotkiem, a na koniec wspólna wystawa prac.",
+    "data_rozpoczecia": "",
+    "data_zakonczenia": "",
+    "cele": {
+      "potrzeba": "Brak lokalnych zajęć artystycznych z naturalnymi materiałami, w których każdy może coś stworzyć bez umiejętności malarskich",
+      "cel_glowny": "Przeprowadzić cykl warsztatów z chrobotka i zorganizować wystawę obrazów stworzonych przez uczestników",
+      "grupa_docelowa": "Dzieci, młodzież, rodziny i dorośli z Kielc"
+    },
+    "specyfikacje": {
+      "technologia": "Chrobotek (mech dekoracyjny), ramy i podkłady, drewno, szyszki, kamienie, klej",
+      "umiejetnosci": "Prace manualne, kompozycja, dobór kolorów, organizacja wystawy",
+      "miejsce": "Kielce",
+      "termin": "Do ustalenia"
+    },
+    "media": {
+      "zdjecie": "assets/projekty/warsztaty-chrobotek.jpg"
+    },
+    "dokumentacja": "",
+    "tagi": [
+      "chrobotek",
+      "mech",
+      "warsztaty",
+      "sztuka",
+      "wystawa",
+      "natura"
     ]
   }
 ]
