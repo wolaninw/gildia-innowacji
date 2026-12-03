@@ -171,6 +171,8 @@
   .band p { font-size: 1.15rem; }
   .bubbles { display: flex; flex-wrap: wrap; gap: .8rem; margin: 1.4rem 0 2rem; padding: 0; list-style: none; }
   .bubbles li { background: var(--paper); color: var(--ink); font-family: var(--display); font-size: 1.45rem; padding: .4rem 1.1rem; border-radius: 22px 26px 20px 6px; }
+  .btn-row { display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; margin-top: 1.5rem; }
+  .btn.alt { background: #fff; color: #4A2A12; }
   .band .btn { background: var(--mustard); color: #4A2A12; box-shadow: 4px 5px 0 var(--on-brown); }
 
   footer { border-top: 3px solid var(--line); padding: 2rem 0 3rem; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1.5rem; }
@@ -214,7 +216,10 @@
       <p class="ask">Co o tym myślisz?</p>
       <p class="lead">Szafka w szkole, a w niej pakiety do zrobienia w domu: mydełka, świece, własny podcast i modele LEGO Technic. Wypożyczasz pakiet, tworzysz z rodziną i oddajesz sprzęt do szafki.</p>
       <p>Chcemy przetestować ten pomysł w Szkole Podstawowej nr 25 w Kielcach. Zanim ruszymy, zapytaj nas, podpowiedz i powiedz, czego Ci brakuje.</p>
-      <a class="btn" href="#konsultacje">Weź udział w konsultacjach</a>
+      <div class="btn-row">
+        <a class="btn" href="https://forms.gle/UMsggrCgPPEeFMmh9" target="_blank" rel="noopener">Wypełnij ankietę</a>
+        <a class="btn alt" href="https://script.google.com/macros/s/AKfycbynG40baNL9zqKOweDCNaUo4byr68vhfwFuKpZ_8XfeKvA3jVVcnS1dwBm9C011VK1H/exec" target="_blank" rel="noopener">Zarezerwuj pakiet</a>
+      </div>
     </div>
     <div class="poster">
       <img src="../assets/wypozyczalnia/plakat.jpg" alt="Plakat Wypożyczalni Kreatywnej: szafka z pakietami mydełka, świece, podcast i LEGO Technic oraz zaproszenie do konsultacji" width="800" height="1131">
@@ -244,11 +249,12 @@
   <section class="section" id="jak">
     <h2>Jak to działa</h2>
     <ol class="steps">
-      <li><strong>Zarezerwuj</strong>Zeskanuj kod QR na szafce i wybierz wolny pakiet.</li>
+      <li><strong>Zarezerwuj</strong>Wybierz wolny pakiet w formularzu zamówień albo zeskanuj kod QR na szafce.</li>
       <li><strong>Odbierz</strong>Weź pakiet ze szkolnej szafki.</li>
       <li><strong>Twórz w domu</strong>Zrób projekt według instrukcji, najlepiej razem z rodzicem.</li>
       <li><strong>Oddaj</strong>Odnieś sprzęt do szafki, żeby mógł z niego skorzystać ktoś następny.</li>
     </ol>
+    <div class="btn-row"><a class="btn" href="https://script.google.com/macros/s/AKfycbynG40baNL9zqKOweDCNaUo4byr68vhfwFuKpZ_8XfeKvA3jVVcnS1dwBm9C011VK1H/exec" target="_blank" rel="noopener">Zarezerwuj pakiet</a></div>
   </section>
 
   <section class="section proto">
@@ -264,12 +270,12 @@
 
   <section class="section" id="status">
     <h2>Gdzie jesteśmy</h2>
-    <p class="stamp">Stan na 7 listopada 2026</p>
+    <p class="stamp">Stan na 3 grudnia 2026</p>
     <ol class="timeline">
       <li class="done">Prototyp szafki jest gotowy.</li>
       <li class="done">Pakiety na start są prawie gotowe, zostało pakowanie.</li>
       <li class="done">Wysłaliśmy propozycję do Szkoły Podstawowej nr 25 w Kielcach.</li>
-      <li class="now"><strong>Czekamy na odpowiedź dyrekcji SP 25.</strong></li>
+      <li class="now"><strong>Trwają konsultacje społeczne: plakaty przy szkole i ankieta online. Zbieramy opinie uczniów, rodziców i mieszkańców.</strong></li>
       <li>Ustawienie szafki w szkole i pierwsze wypożyczenia.</li>
     </ol>
   </section>

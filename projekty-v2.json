@@ -464,5 +464,40 @@
       "wystawa",
       "natura"
     ]
+  },
+  {
+    "id": "p016",
+    "nazwa_projektu": "Ogród Lodowy na Dewońskiej",
+    "kategoria": "spoleczne",
+    "podkategoria": "Projekty dla otoczenia",
+    "status": "realizacja",
+    "omowienie": "Zimowa instalacja artystyczna tworzona przez mieszkańców. Z silikonowych form do mydełek i świec robimy lodowe kwiaty, serca i gwiazdy, a potem wieszamy je luźno na drzewach przy ul. Dewońskiej w Kielcach. Ozdoby zostają, dopóki nie roztopi ich odwilż. Każdy może zrobić własną figurę w domu i dołożyć ją do ogrodu.",
+    "pitch": "Lodowe kwiaty i serca na drzewach przy Dewońskiej. Wystawa 5–6 grudnia, wstęp wolny, dopóki trzyma mróz.",
+    "data_rozpoczecia": "2026-12",
+    "data_zakonczenia": "",
+    "cele": {
+      "potrzeba": "Zimą w okolicy brakuje wspólnych, prostych działań twórczych, które ożywiają przestrzeń",
+      "cel_glowny": "Stworzyć z mieszkańcami sezonową instalację z lodowych ozdób na drzewach przy ul. Dewońskiej",
+      "grupa_docelowa": "Mieszkańcy Kielc, rodziny z dziećmi, młodzież, osoby kreatywne"
+    },
+    "specyfikacje": {
+      "technologia": "Silikonowe formy do mydełek i świec, woda, bezpieczne barwniki, płatki i listki, miękkie zawieszki",
+      "umiejetnosci": "Rękodzieło, eksperymenty z materiałami, bezpieczna instalacja w przestrzeni publicznej, dokumentacja zdjęciowa",
+      "miejsce": "Zieleń przy ul. Dewońskiej, Kielce",
+      "termin": "Zima 2026/2027, wystawa 5–6 grudnia 2026 (zależnie od pogody)"
+    },
+    "media": {
+      "zdjecie": "assets/ogrod-lodowy/plakat.jpg",
+      "inny": "pages/ogrod-lodowy.html"
+    },
+    "dokumentacja": "",
+    "tagi": [
+      "lód",
+      "zima",
+      "sztuka",
+      "wystawa",
+      "Dewońska",
+      "rękodzieło"
+    ]
   }
 ]
