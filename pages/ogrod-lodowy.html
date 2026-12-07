@@ -126,6 +126,16 @@
   .expo p b{color:var(--text)}
   @media (max-width:600px){.expo{grid-template-columns:1fr;text-align:left}}
 
+  /* galeria */
+  .gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .gallery figure{margin:0;border-radius:16px;overflow:hidden;background:#fff;box-shadow:0 8px 24px rgba(20,36,107,.14)}
+  .gallery a{display:block}
+  .gallery img{width:100%;aspect-ratio:4/3;object-fit:cover;transition:transform .3s}
+  .gallery a:hover img{transform:scale(1.04)}
+  .gallery figcaption{padding:10px 14px;font-size:.9rem;color:var(--muted)}
+  @media (max-width:860px){.gallery{grid-template-columns:repeat(2,1fr)}}
+  @media (max-width:520px){.gallery{grid-template-columns:1fr}}
+
   footer{background:var(--navy);color:#cbd5f5;padding:28px 0;font-size:.9rem}
   footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
   footer a{color:#fff}
@@ -147,6 +157,7 @@
   <div class="wrap">
     <a class="brand" href="../index.html">GILDIA <span>Innowacji</span></a>
     <ul>
+      <li><a href="#galeria">Zdjęcia</a></li>
       <li><a href="#o-projekcie">O projekcie</a></li>
       <li><a href="#jak">Jak to działa</a></li>
       <li><a href="#plan">Plan akcji</a></li>
@@ -171,7 +182,7 @@
         <a class="btn ghost" href="#dolacz">Dołącz do projektu</a>
       </div>
     </div>
-    <div class="poster"><img src="../assets/ogrod-lodowy/plakat.jpg" alt="Plakat projektu Ogród Lodowy na Dewońskiej – lodowa róża i serce z kwiatami zawieszone na zimowym drzewie" width="1199" height="1312"></div>
+    <div class="poster"><img src="../assets/ogrod-lodowy/plakat.jpg" alt="Plakat Ogrodu Lodowego na Dewońskiej: zdjęcia lodowych rzeźb z wystawy i zaproszenie do wykonania własnej lodowej rzeźby" width="1199" height="1312"></div>
   </div>
 </header>
 
@@ -194,6 +205,21 @@
   </div>
 </div>
 
+<section id="galeria" class="alt">
+  <div class="wrap">
+    <h2>Zdjęcia z wystawy</h2>
+    <p class="sub">Tak wygląda Ogród Lodowy przy ul. Dewońskiej. Kliknij zdjęcie, żeby je powiększyć.</p>
+    <div class="gallery">
+      <figure><a href="../assets/ogrod-lodowy/lodowa-kompozycja.jpg" target="_blank" rel="noopener"><img src="../assets/ogrod-lodowy/lodowa-kompozycja.jpg" alt="Lodowa kompozycja z zatopionymi listkami na lodowej podstawie, nocą" loading="lazy" width="1600" height="1205"></a><figcaption>Lodowa kompozycja z zatopionymi listkami</figcaption></figure>
+      <figure><a href="../assets/ogrod-lodowy/ozdoby-na-drzewie.jpg" target="_blank" rel="noopener"><img src="../assets/ogrod-lodowy/ozdoby-na-drzewie.jpg" alt="Niebieskie i zielone lodowe ozdoby na gałęziach drzewa" loading="lazy" width="1600" height="1205"></a><figcaption>Ozdoby na gałęziach przy Dewońskiej</figcaption></figure>
+      <figure><a href="../assets/ogrod-lodowy/lodowe-kwiaty-w-krzewach.jpg" target="_blank" rel="noopener"><img src="../assets/ogrod-lodowy/lodowe-kwiaty-w-krzewach.jpg" alt="Lodowe kwiaty ustawione wśród krzewów" loading="lazy" width="1600" height="1205"></a><figcaption>Lodowe kwiaty wśród krzewów</figcaption></figure>
+      <figure><a href="../assets/ogrod-lodowy/figurki-w-rozwidleniu.jpg" target="_blank" rel="noopener"><img src="../assets/ogrod-lodowy/figurki-w-rozwidleniu.jpg" alt="Kolorowe lodowe figurki w rozwidleniu drzewa i lodowy aniołek przywiązany do pnia" loading="lazy" width="1054" height="1400"></a><figcaption>Kolorowe figurki w rozwidleniu drzewa</figcaption></figure>
+      <figure><a href="../assets/ogrod-lodowy/kompozycja-na-galezi.jpg" target="_blank" rel="noopener"><img src="../assets/ogrod-lodowy/kompozycja-na-galezi.jpg" alt="Różowa i zielona lodowa kompozycja na gałęzi, nad nią liście z kasztanami" loading="lazy" width="1054" height="1400" style="object-position:50% 80%"></a><figcaption>Kompozycja na gałęzi</figcaption></figure>
+      <figure><a href="../assets/ogrod-lodowy/lodowe-figury-w-dzien.jpg" target="_blank" rel="noopener"><img src="../assets/ogrod-lodowy/lodowe-figury-w-dzien.jpg" alt="Lodowe choinki, aniołki i figury ustawione na kamieniu w świetle dnia" loading="lazy" width="1054" height="1400" style="object-position:50% 65%"></a><figcaption>Lodowe choinki i aniołki w świetle dnia</figcaption></figure>
+    </div>
+  </div>
+</section>
+
 <section id="o-projekcie">
   <div class="wrap">
     <h2>O projekcie</h2>
@@ -215,17 +241,17 @@
     <p class="sub">To prosty sposób, żeby wprowadzić do miasta sztukę i odrobinę magii.</p>
     <div class="how">
       <div class="step">
-        <div class="circle"><img src="../assets/ogrod-lodowy/formy.jpg" alt="Silikonowe formy do mydełek w kształcie róż"></div>
+        <div class="circle"><img src="../assets/ogrod-lodowy/przygotowanie-form.jpg" alt="Silikonowe formy i foremki wypełnione zabarwioną wodą, gotowe do zamrożenia" loading="lazy"></div>
         <h3><span class="num">1</span>Formy</h3>
         <p>Bierzemy silikonowe formy do mydełek i świec: kwiaty, serca, gwiazdy i inne kształty.</p>
       </div>
       <div class="step">
-        <div class="circle"><img src="../assets/ogrod-lodowy/lodowe-kwiaty.jpg" alt="Lodowe kwiaty z zatopionymi płatkami"></div>
+        <div class="circle"><img src="../assets/ogrod-lodowy/lodowa-kompozycja.jpg" alt="Lodowa kompozycja z zatopionymi listkami na lodowej podstawie" loading="lazy"></div>
         <h3><span class="num">2</span>Mróz</h3>
         <p>Wypełniamy je wodą, czasem z kroplą bezpiecznego barwnika albo płatkami, i zamrażamy razem z zawieszką.</p>
       </div>
       <div class="step">
-        <div class="circle"><img src="../assets/ogrod-lodowy/serce-na-galezi.jpg" alt="Lodowe serce z owocami zawieszone na gałęzi"></div>
+        <div class="circle"><img src="../assets/ogrod-lodowy/ozdoby-na-drzewie.jpg" alt="Kolorowe lodowe ozdoby zawieszone na gałęziach drzewa przy ul. Dewońskiej" loading="lazy" style="object-position:62% 50%"></div>
         <h3><span class="num">3</span>Drzewa</h3>
         <p>Gotowe ozdoby wieszamy luźno na gałęziach przy ul. Dewońskiej, tak żeby nie szkodziły drzewom.</p>
       </div>
@@ -291,7 +317,7 @@
           <a class="btn ghost" href="../index.html">Więcej o Gildii Innowacji</a>
         </div>
       </div>
-      <img src="../assets/ogrod-lodowy/roza-na-galezi.jpg" alt="Lodowa róża zawieszona na gałęzi" style="aspect-ratio:1/1;object-fit:cover">
+      <img src="../assets/ogrod-lodowy/lodowe-figury-w-dzien.jpg" alt="Lodowe choinki, aniołki i figury ustawione na kamieniu w świetle dnia" loading="lazy" style="aspect-ratio:1/1;object-fit:cover;object-position:50% 60%">
     </div>
   </div>
 </section>
