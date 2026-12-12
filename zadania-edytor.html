@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Planowanie zadań – Gildia Innowacji</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="assets/logo.png">
+<style>
+:root{--o1:#F47C28;--o2:#F69F37;--gold:#F7C146;--ok:#3ddc84;--bad:#ff7b72;
+  --bg:#17131a;--bg2:#201a24;--card:#2a2230;--card2:#33293a;--text:#f7f1ea;--text2:rgba(247,241,234,.72);--text3:rgba(247,241,234,.45);--line:rgba(247,241,234,.12)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);font-size:15px;line-height:1.45}
+button,input,textarea,select{font:inherit;color:inherit}
+[hidden]{display:none!important}
+.top{position:sticky;top:0;z-index:5;background:rgba(23,19,26,.96);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.top h1{font-size:1.05rem;margin-right:auto;white-space:nowrap}
+.btn{padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600;font-size:.86rem;white-space:nowrap}
+.btn:hover{border-color:var(--o2)}
+.btn.main{background:var(--o1);border-color:var(--o1);color:#1b120a}
+.btn.danger{color:var(--bad)}
+.btn:disabled{opacity:.5;cursor:default}
+.menu{position:relative}
+.menu-list{position:absolute;right:0;top:calc(100% + 6px);background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:6px;min-width:220px;display:none;z-index:9;box-shadow:0 12px 30px rgba(0,0,0,.4)}
+.menu.open .menu-list{display:block}
+.menu-list button,.menu-list a{display:block;width:100%;text-align:left;padding:9px 12px;border:0;background:none;border-radius:8px;cursor:pointer;text-decoration:none;font-size:.9rem}
+.menu-list button:hover,.menu-list a:hover{background:var(--card)}
+main{padding:16px;max-width:1500px;margin:0 auto}
+.dirty{color:var(--gold);font-weight:700;font-size:.85rem}
+.ptabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px;scrollbar-width:none}
+.ptabs::-webkit-scrollbar{display:none}
+.ptab{white-space:nowrap;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600}
+.ptab.on{background:var(--o1);color:#1b120a;border-color:var(--o1)}
+.ptab.padd{border-style:dashed;color:var(--text2)}
+.now{display:flex;gap:10px;align-items:center;background:var(--bg2);border:1px solid var(--line);border-left:5px solid var(--gold);border-radius:12px;padding:8px 12px;margin-bottom:12px}
+.now span{font-size:.8rem;font-weight:700;color:var(--text2);white-space:nowrap}
+.now input{flex:1;min-width:0;padding:8px 10px;border-radius:9px;border:1px solid var(--line);background:var(--card)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:.82rem;font-weight:600;color:var(--text2)}
+.chip i{width:9px;height:9px;border-radius:50%;background:var(--k)}
+.chip.on{color:var(--text);border-color:var(--k,var(--o2));background:color-mix(in srgb,var(--k,var(--o2)) 18%,var(--card))}
+.stats{font-size:.8rem;color:var(--text3)}
+.board{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:10px;align-items:start}
+.col{background:var(--bg2);border:1px solid var(--line);border-top:4px solid var(--c);border-radius:12px;padding:9px;min-height:260px;transition:background .15s}
+.col.over{background:#2b2333;outline:2px dashed var(--o2)}
+.col h2{font-size:.76rem;text-transform:uppercase;letter-spacing:.05em;margin:2px 4px 9px;display:flex;justify-content:space-between;color:var(--c)}
+.col h2 span{color:var(--text3)}
+.task{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--k,var(--c));border-radius:10px;padding:9px 10px;margin-bottom:8px;cursor:grab}
+.task:hover{border-color:rgba(247,241,234,.25)}
+.task.drag{opacity:.4}
+.task.done{opacity:.7}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:5px}
+.tag{font-size:.68rem;font-weight:800;padding:2px 7px;border-radius:999px;color:var(--k);background:color-mix(in srgb,var(--k) 20%,transparent)}
+.task h3{font-size:.9rem;font-weight:600}
+.task p{font-size:.78rem;color:var(--text2);margin-top:3px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line}
+.meta{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;align-items:center}
+.meta span{font-size:.7rem;padding:2px 7px;border-radius:999px;background:var(--card2);color:var(--text2)}
+.meta .late{background:rgba(255,123,114,.18);color:var(--bad);font-weight:700}
+.av{width:20px;height:20px;border-radius:50%;display:inline-grid;place-items:center;font-size:.6rem;font-weight:800;color:#fff;background:var(--a)}
+.task .act{display:flex;gap:5px;margin-top:7px}
+.task .act button{padding:3px 9px;border-radius:7px;border:1px solid var(--line);background:var(--card2);cursor:pointer;font-size:.76rem}
+.add{width:100%;padding:8px;border-radius:9px;border:1px dashed var(--line);background:none;cursor:pointer;color:var(--text2);font-size:.85rem}
+.add:hover{border-color:var(--o2);color:var(--text)}
+dialog{margin:auto;border:1px solid var(--line);border-radius:16px;background:var(--bg2);color:var(--text);width:min(560px,95vw);max-height:92vh;padding:18px}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+dialog h2{font-size:1.05rem;margin-bottom:10px}
+label{display:block;font-size:.8rem;color:var(--text2);margin:9px 0 4px}
+input,textarea,select{width:100%;padding:9px 11px;border-radius:9px;border:1px solid var(--line);background:var(--card)}
+input[type=color]{padding:2px;height:36px;width:44px;flex:none;cursor:pointer}
+textarea{min-height:76px;resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.hint{font-size:.78rem;color:var(--text3);margin-top:4px}
+.dact{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+.dact .left{margin-right:auto}
+.katrow{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.katrow input[type=text]{flex:1}
+.katrow .cnt{font-size:.75rem;color:var(--text3);width:62px;text-align:right;flex:none}
+.katrow button{flex:none}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--card2);border:1px solid var(--line);padding:10px 18px;border-radius:999px;font-size:.9rem;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20;max-width:92vw;text-align:center}
+.toast.on{opacity:1}
+.help{font-size:.88rem;color:var(--text2)}
+.help li{margin:4px 0 4px 18px}
+@media (max-width:1100px){
+  .board{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(260px,82%);overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+  .col{scroll-snap-align:start}
+}
+@media (max-width:640px){
+  .row,.row3{grid-template-columns:1fr}
+  .chips{flex-basis:100%}
+  .stats{margin-right:auto}
+  .top h1{width:100%}
+}
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>🗂️ Planowanie zadań <span id="dirty" class="dirty"></span></h1>
+  <button class="btn" id="ghBtn" type="button">🔑 Zaloguj jako admin</button>
+  <button class="btn main" id="publish" type="button" hidden>💾 Zapisz na stronie</button>
+  <div class="menu" id="menu">
+    <button class="btn" id="menuBtn" type="button" aria-haspopup="true" aria-expanded="false">⋯ Więcej</button>
+    <div class="menu-list" role="menu">
+      <button type="button" id="save">⬇ Pobierz zadania.json</button>
+      <button type="button" id="importBtn">⬆ Wczytaj plik JSON…</button>
+      <button type="button" id="copy">📋 Kopiuj JSON</button>
+      <button type="button" id="reload">↻ Wczytaj z serwera</button>
+      <button type="button" id="colsBtn">🧱 Kolumny tablicy</button>
+      <a href="https://github.com/wolaninw/gildia-innowacji/commits/main/zadania.json" target="_blank" rel="noopener">🕘 Historia zmian (GitHub)</a>
+      <button type="button" id="helpBtn">❓ Jak to działa</button>
+    </div>
+  </div>
+  <input type="file" id="importFile" accept="application/json,.json" hidden>
+</div>
+
+<main>
+  <div class="ptabs" id="ptabs"></div>
+  <label class="now" for="teraz"><span>🟢 Teraz</span><input id="teraz" maxlength="140" placeholder="Co się teraz dzieje w projekcie? Widać to na podstronie."></label>
+  <div class="bar">
+    <div class="chips" id="chips"></div>
+    <span class="stats" id="stats"></span>
+    <button class="btn" id="katBtn" type="button">🏷️ Kategorie</button>
+    <button class="btn" id="editProj" type="button">⚙️ Projekt</button>
+  </div>
+  <div class="board" id="board"></div>
+</main>
+
+<!-- zadanie -->
+<dialog id="dlg">
+  <form method="dialog">
+    <h2 id="dlgTitle">Zadanie</h2>
+    <label for="f_tytul">Co trzeba zrobić? *</label>
+    <input id="f_tytul" required maxlength="120" placeholder="np. Przygotować nowe kolorowe figurki">
+    <label for="f_opis">Opis</label>
+    <textarea id="f_opis" maxlength="600" placeholder="Szczegóły, czego potrzeba, gdzie, z kim…"></textarea>
+    <div class="row">
+      <div><label for="f_status">Kolumna</label><select id="f_status"></select></div>
+      <div><label for="f_kategoria">Kategoria</label><select id="f_kategoria"></select></div>
+    </div>
+    <div class="row3">
+      <div><label for="f_priorytet">Priorytet</label>
+        <select id="f_priorytet"><option value="">— brak —</option><option value="wysoki">Wysoki</option><option value="sredni">Średni</option><option value="niski">Niski</option></select></div>
+      <div><label for="f_termin">Termin</label><input id="f_termin" type="date"></div>
+      <div><label for="f_czas">Szacowany czas</label><input id="f_czas" maxlength="30" placeholder="np. 2 dni"></div>
+    </div>
+    <div class="row">
+      <div><label for="f_kto">Przypisz do</label><input id="f_kto" maxlength="40" list="ludzie" placeholder="imię lub rola"></div>
+      <div><label for="f_potrzeba">Kogo szukamy?</label><input id="f_potrzeba" maxlength="40" placeholder="np. 2 osoby, fotograf"></div>
+    </div>
+    <datalist id="ludzie"></datalist>
+    <p class="hint">Wszystko jest publiczne na stronie. Wpisuj imiona lub role, bez nazwisk i telefonów.</p>
+    <div class="dact">
+      <button class="btn danger left" id="del" type="button">Usuń</button>
+      <button class="btn" value="cancel" formnovalidate>Anuluj</button>
+      <button class="btn main" value="ok">Zapisz</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- projekt -->
+<dialog id="pdlg">
+  <form method="dialog">
+    <h2 id="pdlgTitle">Projekt</h2>
+    <label for="p_nazwa">Nazwa projektu *</label>
+    <input id="p_nazwa" required maxlength="80">
+    <label for="p_link">Link do podstrony</label>
+    <input id="p_link" maxlength="120" placeholder="pages/nazwa.html">
+    <p class="hint" id="p_idhint"></p>
+    <div class="dact">
+      <button class="btn danger left" id="pdel" type="button">Usuń projekt</button>
+      <button class="btn" value="cancel" formnovalidate>Anuluj</button>
+      <button class="btn main" value="ok">Zapisz</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- kategorie -->
+<dialog id="kdlg">
+  <form method="dialog">
+    <h2>🏷️ Kategorie projektu</h2>
+    <p class="hint" style="margin-bottom:10px">Kliknij kolor, żeby go zmienić. Nazwę edytujesz bezpośrednio. Kategorie służą do filtrowania tablicy.</p>
+    <div id="katList"></div>
+    <div class="katrow"><input type="color" id="k_kolor" value="#2f7fd8" aria-label="Kolor nowej kategorii"><input type="text" id="k_nazwa" maxlength="30" placeholder="Nowa kategoria, np. Materiały"><button class="btn" id="k_add" type="button">Dodaj</button></div>
+    <div class="dact"><button class="btn main" value="ok">Gotowe</button></div>
+  </form>
+</dialog>
+
+<!-- kolumny -->
+<dialog id="cdlg">
+  <form method="dialog">
+    <h2>🧱 Kolumny tablicy</h2>
+    <p class="hint" style="margin-bottom:10px">Kolumny są wspólne dla wszystkich projektów. Ostatnia kolumna oznacza „zrobione”: bez przycisku „Pomogę” i bez czerwonych terminów.</p>
+    <div id="colList"></div>
+    <div class="katrow"><input type="color" id="c_kolor" value="#8a8f98" aria-label="Kolor nowej kolumny"><input type="text" id="c_nazwa" maxlength="24" placeholder="Nowa kolumna"><button class="btn" id="c_add" type="button">Dodaj</button></div>
+    <div class="dact"><button class="btn main" value="ok">Gotowe</button></div>
+  </form>
+</dialog>
+
+<!-- logowanie -->
+<dialog id="ghDlg">
+  <form method="dialog">
+    <h2>🔑 Logowanie admina</h2>
+    <p class="help">Wklej token GitHuba z prawem zapisu do repozytorium <b>gildia-innowacji</b>. Zostanie zapamiętany tylko w tej przeglądarce, na tym urządzeniu.</p>
+    <label for="ghTok">Token</label>
+    <input id="ghTok" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…">
+    <p id="ghMsg" class="hint"></p>
+    <details class="help" style="margin-top:8px"><summary style="cursor:pointer">Skąd wziąć token?</summary>
+      <ol>
+        <li>Otwórz <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener" style="color:var(--o2)">github.com/settings/personal-access-tokens/new</a>.</li>
+        <li>Repository access: <b>Only select repositories</b> → <b>gildia-innowacji</b>.</li>
+        <li>Permissions → Repository permissions → <b>Contents: Read and write</b>. Nic więcej.</li>
+        <li>Ustaw termin ważności (np. 90 dni), wygeneruj i skopiuj token.</li>
+      </ol>
+    </details>
+    <div class="dact">
+      <button class="btn" value="cancel" formnovalidate>Anuluj</button>
+      <button class="btn main" id="ghOk" type="button">Zaloguj</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- pomoc -->
+<dialog id="hdlg">
+  <form method="dialog">
+    <h2>❓ Jak to działa</h2>
+    <ul class="help">
+      <li><b>Planowanie:</b> nowe pomysły wrzucaj do kolumny „Pomysły”. Kiedy akcja jest pewna, przeciągnij zadanie do „Do zrobienia”. „Wstrzymane” to zadania, które na coś czekają, np. na mróz albo zgodę.</li>
+      <li><b>Przesuwanie:</b> przeciągnij kartę myszką albo użyj strzałek ◀ ▶ (wygodne na telefonie). Kliknij kartę dwa razy albo „Edytuj”, żeby ją zmienić.</li>
+      <li><b>Kategorie i filtr:</b> każdy projekt ma własne kategorie z kolorami. Kliknij kategorię nad tablicą, żeby pokazać tylko jej zadania.</li>
+      <li><b>Termin:</b> zadanie po terminie, które nie jest zrobione, podświetla się na czerwono.</li>
+      <li><b>Zapis:</b> zmiany zapisują się na bieżąco w tej przeglądarce. Jako admin klikasz <b>💾 Zapisz na stronie</b> i po 1–2 minutach widać je na gildia.edu.pl. Bez logowania: ⋯ Więcej → Pobierz zadania.json i wgraj plik na GitHuba.</li>
+      <li><b>Ręczna edycja:</b> plik <code>zadania.json</code> możesz też uzupełniać w dowolnym edytorze tekstu. Opis formatu jest na górze pliku <code>assets/kanban.js</code>.</li>
+    </ul>
+    <div class="dact"><button class="btn main" value="ok">Rozumiem</button></div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast"></div>
+<script src="assets/kanban.js?v=2"></script>
+<script>
+var K=window.GildiaKanban, GH=K&&K.gh;
+var KEY='gildia-zadania-szkic', SHA=KEY+'-sha';
+var data, cur=0, filter='all', editing=null, $=function(id){return document.getElementById(id)};
+var baseSha=localStorage.getItem(SHA)||null;
+function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+var toastT;function toast(t){var e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(function(){e.classList.remove('on')},2600)}
+function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function slug(t){return t.toLowerCase().replace(/ł/g,'l').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'x'}
+function uniq(base,list){var id=base,k=2;while(list.some(function(x){return x.id===id}))id=base+'-'+k++;return id}
+function newTaskId(p){var n=1;while(p.zadania.some(function(t){return t.id==='t'+n}))n++;return 't'+n}
+function cols(){return K.cols(data)}
+function doneId(){var c=cols();return c[c.length-1].id}
+function P(){return data.projekty[cur]}
+function normalize(d){
+  d.projekty=d.projekty||[];
+  if(!d.kolumny||!d.kolumny.length)d.kolumny=JSON.parse(JSON.stringify(K.DEFAULT_COLS));
+  d.projekty.forEach(function(p){p.kategorie=p.kategorie||[];p.zadania=p.zadania||[];if(p.teraz==null)p.teraz=''});
+  return d;
+}
+function persist(){data.zaktualizowano=today();localStorage.setItem(KEY,JSON.stringify(data));$('dirty').textContent='• niezapisane na stronie';render()}
+function json(){return JSON.stringify(data,null,2)+'\n'}
+
+/* ---------- render ---------- */
+function render(){
+  var p=P();
+  $('ptabs').innerHTML=data.projekty.map(function(x,i){return '<button type="button" class="ptab'+(i===cur?' on':'')+'" data-i="'+i+'">'+esc(x.nazwa)+'</button>'}).join('')+'<button type="button" class="ptab padd" id="addProj">+ Projekt</button>';
+  $('addProj').onclick=function(){openProj(null)};
+  $('teraz').disabled=!p;$('katBtn').disabled=!p;$('editProj').disabled=!p;
+  if(!p){$('board').innerHTML='<p>Brak projektów. Dodaj pierwszy.</p>';$('chips').innerHTML='';$('stats').textContent='';$('teraz').value='';return}
+  if(document.activeElement!==$('teraz'))$('teraz').value=p.teraz||'';
+  if(filter!=='all'&&!p.kategorie.some(function(k){return k.id===filter}))filter='all';
+  $('chips').innerHTML='<button type="button" class="chip'+(filter==='all'?' on':'')+'" data-f="all">Wszystkie</button>'+
+    p.kategorie.map(function(k){return '<button type="button" class="chip'+(filter===k.id?' on':'')+'" data-f="'+esc(k.id)+'" style="--k:'+esc(k.kolor)+'"><i></i>'+esc(k.nazwa)+'</button>'}).join('');
+  var open=p.zadania.filter(function(t){return t.status!==doneId()}), late=open.filter(function(t){return K.isLate(t.termin)}).length;
+  $('stats').textContent=p.zadania.length+' zadań · '+(p.zadania.length-open.length)+' zrobionych'+(late?' · ⚠ '+late+' po terminie':'');
+  var cl=cols();
+  $('board').style.setProperty('--n',cl.length);
+  $('board').innerHTML=cl.map(function(c,ci){
+    var list=p.zadania.filter(function(t){return t.status===c.id&&(filter==='all'||t.kategoria===filter)});
+    return '<div class="col" data-s="'+esc(c.id)+'" style="--c:'+esc(c.kolor||'#888')+'"><h2>'+esc(c.nazwa)+'<span>'+list.length+'</span></h2>'+
+      list.map(function(t){return card(p,t,ci,cl.length)}).join('')+
+      '<button type="button" class="add" data-add="'+esc(c.id)+'">+ Dodaj zadanie</button></div>';
+  }).join('');
+  $('ludzie').innerHTML=Array.from(new Set([].concat.apply([],data.projekty.map(function(x){return x.zadania.map(function(t){return t.kto}).filter(Boolean)})))).map(function(n){return '<option value="'+esc(n)+'">'}).join('');
+}
+function card(p,t,ci,n){
+  var done=t.status===doneId(), kat=p.kategorie.find(function(k){return k.id===t.kategoria}), pr=K.PRIO[t.priorytet];
+  var tags=(kat?'<span class="tag" style="--k:'+esc(kat.kolor)+'">'+esc(kat.nazwa)+'</span>':'')+(pr&&!done?'<span class="tag" style="--k:'+pr[1]+'">'+pr[0]+'</span>':'');
+  var meta=[];
+  if(t.termin)meta.push('<span'+(K.isLate(t.termin)&&!done?' class="late"':'')+'>📅 '+esc(K.fmtDate(t.termin))+'</span>');
+  if(t.czas)meta.push('<span>⏱ '+esc(t.czas)+'</span>');
+  if(t.potrzeba)meta.push('<span>🙋 '+esc(t.potrzeba)+'</span>');
+  if(t.kto)meta.push('<b class="av" style="--a:'+K.avColor(t.kto)+'" title="'+esc(t.kto)+'">'+esc(K.initials(t.kto))+'</b>');
+  return '<div class="task'+(done?' done':'')+'" draggable="true" data-id="'+esc(t.id)+'"'+(kat?' style="--k:'+esc(kat.kolor)+'"':'')+'>'+
+    (tags?'<div class="tags">'+tags+'</div>':'')+'<h3>'+esc(t.tytul)+'</h3>'+(t.opis?'<p>'+esc(t.opis)+'</p>':'')+
+    (meta.length?'<div class="meta">'+meta.join('')+'</div>':'')+
+    '<div class="act">'+(ci>0?'<button type="button" data-mv="-1" aria-label="Przesuń w lewo">◀</button>':'')+(ci<n-1?'<button type="button" data-mv="1" aria-label="Przesuń w prawo">▶</button>':'')+'<button type="button" data-ed>Edytuj</button></div></div>';
+}
+
+/* ---------- zadania ---------- */
+function task(id){return P().zadania.find(function(t){return t.id===id})}
+function placeTop(z,t){var i=z.findIndex(function(x){return x.status===t.status});z.splice(i<0?z.length:i,0,t)}
+function move(t,status){var z=P().zadania;z.splice(z.indexOf(t),1);t.status=status;placeTop(z,t);persist()}
+var F=['tytul','opis','priorytet','termin','czas','kto','potrzeba'];
+function openTask(t,status){
+  var p=P();editing=t;
+  $('dlgTitle').textContent=t?'Edytuj zadanie':'Nowe zadanie';$('del').hidden=!t;
+  $('f_status').innerHTML=cols().map(function(c){return '<option value="'+esc(c.id)+'">'+esc(c.nazwa)+'</option>'}).join('');
+  $('f_kategoria').innerHTML='<option value="">— brak —</option>'+p.kategorie.map(function(k){return '<option value="'+esc(k.id)+'">'+esc(k.nazwa)+'</option>'}).join('');
+  F.forEach(function(k){$('f_'+k).value=t?t[k]||'':''});
+  $('f_status').value=t?t.status:status;
+  $('f_kategoria').value=t?t.kategoria||'':(filter!=='all'?filter:'');
+  $('dlg').returnValue='';$('dlg').showModal();$('f_tytul').focus();
+}
+$('dlg').addEventListener('close',function(){
+  if($('dlg').returnValue!=='ok')return;
+  var p=P(),v={};F.forEach(function(k){v[k]=$('f_'+k).value.trim()});
+  if(!v.tytul)return;
+  v.kategoria=$('f_kategoria').value;var st=$('f_status').value;
+  if(editing){Object.assign(editing,v);if(editing.status!==st)return move(editing,st)}
+  else{var t=Object.assign({id:newTaskId(p),status:st},v);placeTop(p.zadania,t)}
+  persist();
+});
+$('del').onclick=function(){if(!editing||!confirm('Usunąć zadanie „'+editing.tytul+'”?'))return;var z=P().zadania;z.splice(z.indexOf(editing),1);$('dlg').close('cancel');persist()};
+
+$('board').addEventListener('click',function(e){
+  var b=e.target.closest('button');if(!b)return;
+  if(b.dataset.add)return openTask(null,b.dataset.add);
+  var t=task(b.closest('.task').dataset.id);
+  if('ed' in b.dataset)return openTask(t);
+  if(b.dataset.mv){var cl=cols(),i=cl.findIndex(function(c){return c.id===t.status})+(+b.dataset.mv);if(cl[i])move(t,cl[i].id)}
+});
+$('board').addEventListener('dblclick',function(e){var el=e.target.closest('.task');if(el&&!e.target.closest('button'))openTask(task(el.dataset.id))});
+var dragId=null;
+$('board').addEventListener('dragstart',function(e){var el=e.target.closest('.task');if(!el)return;dragId=el.dataset.id;el.classList.add('drag');e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',dragId)});
+$('board').addEventListener('dragend',function(e){var el=e.target.closest('.task');if(el)el.classList.remove('drag');document.querySelectorAll('.col.over').forEach(function(c){c.classList.remove('over')})});
+$('board').addEventListener('dragover',function(e){var c=e.target.closest('.col');if(!c||!dragId)return;e.preventDefault();document.querySelectorAll('.col.over').forEach(function(x){if(x!==c)x.classList.remove('over')});c.classList.add('over')});
+$('board').addEventListener('drop',function(e){var c=e.target.closest('.col');if(!c||!dragId)return;e.preventDefault();
+  var t=task(dragId),z=P().zadania,before=e.target.closest('.task');dragId=null;
+  z.splice(z.indexOf(t),1);t.status=c.dataset.s;
+  if(before&&before.dataset.id!==t.id)z.splice(z.indexOf(task(before.dataset.id)),0,t);
+  else{var last=-1;z.forEach(function(x,i){if(x.status===t.status)last=i});z.splice(last+1,0,t)}
+  persist()});
+
+$('chips').onclick=function(e){var b=e.target.closest('.chip');if(b){filter=b.dataset.f;render()}};
+$('ptabs').onclick=function(e){var b=e.target.closest('.ptab[data-i]');if(b){cur=+b.dataset.i;filter='all';render()}};
+$('teraz').addEventListener('change',function(){var p=P();if(!p)return;p.teraz=this.value.trim();persist();toast('Zapisano „Teraz” (pamiętaj o zapisie na stronie)')});
+
+/* ---------- projekty ---------- */
+var pEditing=null;
+function openProj(p){pEditing=p;$('pdlgTitle').textContent=p?'Ustawienia projektu':'Nowy projekt';$('pdel').hidden=!p;$('p_nazwa').value=p?p.nazwa:'';$('p_link').value=p?p.link||'':'';
+  $('p_idhint').textContent=p?'Identyfikator do wstawienia tablicy na podstronę: data-projekt="'+p.id+'"':'Identyfikator nada się sam na podstawie nazwy.';
+  $('pdlg').returnValue='';$('pdlg').showModal()}
+$('editProj').onclick=function(){if(P())openProj(P())};
+$('pdlg').addEventListener('close',function(){
+  if($('pdlg').returnValue!=='ok')return;var n=$('p_nazwa').value.trim(),l=$('p_link').value.trim();if(!n)return;
+  if(pEditing){pEditing.nazwa=n;pEditing.link=l}
+  else{data.projekty.push({id:uniq(slug(n),data.projekty),nazwa:n,link:l,teraz:'',kategorie:[],zadania:[]});cur=data.projekty.length-1;filter='all'}
+  persist()});
+$('pdel').onclick=function(){var p=pEditing;if(!p||!confirm('Usunąć projekt „'+p.nazwa+'” razem z '+p.zadania.length+' zadaniami?'))return;data.projekty.splice(data.projekty.indexOf(p),1);cur=0;$('pdlg').close('cancel');persist()};
+
+/* ---------- kategorie ---------- */
+function renderKat(){
+  var p=P();
+  $('katList').innerHTML=p.kategorie.map(function(k,i){var n=p.zadania.filter(function(t){return t.kategoria===k.id}).length;
+    return '<div class="katrow" data-i="'+i+'"><input type="color" value="'+esc(k.kolor)+'" data-k="kolor" aria-label="Kolor"><input type="text" value="'+esc(k.nazwa)+'" maxlength="30" data-k="nazwa" aria-label="Nazwa"><span class="cnt">'+n+' zad.</span><button class="btn danger" type="button" data-del aria-label="Usuń kategorię">✕</button></div>'}).join('')||'<p class="hint" style="margin-bottom:10px">Brak kategorii.</p>';
+}
+$('katBtn').onclick=function(){renderKat();$('kdlg').showModal()};
+$('katList').addEventListener('change',function(e){var r=e.target.closest('.katrow');if(!r)return;var k=P().kategorie[+r.dataset.i];var v=e.target.value.trim();if(e.target.dataset.k==='nazwa'&&!v)return renderKat();k[e.target.dataset.k]=v;persist()});
+$('katList').addEventListener('click',function(e){var b=e.target.closest('[data-del]');if(!b)return;var p=P(),k=p.kategorie[+b.closest('.katrow').dataset.i];
+  if(!confirm('Usunąć kategorię „'+k.nazwa+'”? Zadania zostaną, tylko bez kategorii.'))return;
+  p.kategorie.splice(p.kategorie.indexOf(k),1);p.zadania.forEach(function(t){if(t.kategoria===k.id)t.kategoria=''});persist();renderKat()});
+$('k_add').onclick=function(){var n=$('k_nazwa').value.trim();if(!n)return;var p=P();p.kategorie.push({id:uniq(slug(n),p.kategorie),nazwa:n,kolor:$('k_kolor').value});$('k_nazwa').value='';persist();renderKat()};
+$('k_nazwa').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();$('k_add').click()}});
+
+/* ---------- kolumny ---------- */
+function renderCols(){
+  var cl=cols();
+  $('colList').innerHTML=cl.map(function(c,i){var n=0;data.projekty.forEach(function(p){n+=p.zadania.filter(function(t){return t.status===c.id}).length});
+    return '<div class="katrow" data-i="'+i+'"><input type="color" value="'+esc(c.kolor||'#888888')+'" data-k="kolor" aria-label="Kolor"><input type="text" value="'+esc(c.nazwa)+'" maxlength="24" data-k="nazwa" aria-label="Nazwa"><span class="cnt">'+n+' zad.</span>'+
+      (i>0?'<button class="btn" type="button" data-up aria-label="Przesuń wcześniej">▲</button>':'')+'<button class="btn danger" type="button" data-del aria-label="Usuń kolumnę">✕</button></div>'}).join('');
+}
+$('colsBtn').onclick=function(){closeMenu();renderCols();$('cdlg').showModal()};
+$('colList').addEventListener('change',function(e){var r=e.target.closest('.katrow');if(!r)return;var c=cols()[+r.dataset.i];var v=e.target.value.trim();if(e.target.dataset.k==='nazwa'&&!v)return renderCols();c[e.target.dataset.k]=v;persist()});
+$('colList').addEventListener('click',function(e){var r=e.target.closest('.katrow');if(!r)return;var cl=cols(),i=+r.dataset.i,c=cl[i];
+  if(e.target.closest('[data-up]')){cl.splice(i,1);cl.splice(i-1,0,c);persist();return renderCols()}
+  if(!e.target.closest('[data-del]'))return;
+  if(cl.length<=2)return toast('Tablica musi mieć co najmniej 2 kolumny.');
+  var n=0;data.projekty.forEach(function(p){n+=p.zadania.filter(function(t){return t.status===c.id}).length});
+  var to=cl[i===0?1:i-1];
+  if(!confirm('Usunąć kolumnę „'+c.nazwa+'”?'+(n?' '+n+' zadań przejdzie do „'+to.nazwa+'”.':'')))return;
+  data.projekty.forEach(function(p){p.zadania.forEach(function(t){if(t.status===c.id)t.status=to.id})});cl.splice(i,1);persist();renderCols()});
+$('c_add').onclick=function(){var n=$('c_nazwa').value.trim();if(!n)return;var cl=cols();cl.splice(cl.length-1,0,{id:uniq(slug(n),cl),nazwa:n,kolor:$('c_kolor').value});$('c_nazwa').value='';persist();renderCols()};
+
+/* ---------- menu ---------- */
+function closeMenu(){$('menu').classList.remove('open');$('menuBtn').setAttribute('aria-expanded','false')}
+$('menuBtn').onclick=function(e){e.stopPropagation();var o=$('menu').classList.toggle('open');$('menuBtn').setAttribute('aria-expanded',o)};
+document.addEventListener('click',function(e){if(!e.target.closest('#menu'))closeMenu()});
+$('helpBtn').onclick=function(){closeMenu();$('hdlg').showModal()};
+$('save').onclick=function(){closeMenu();var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([json()],{type:'application/json'}));a.download='zadania.json';a.click();URL.revokeObjectURL(a.href);toast('Pobrano zadania.json')};
+$('copy').onclick=function(){closeMenu();navigator.clipboard.writeText(json()).then(function(){toast('Skopiowano JSON')})};
+$('importBtn').onclick=function(){closeMenu();$('importFile').click()};
+$('importFile').onchange=function(){var f=this.files[0];this.value='';if(!f)return;f.text().then(function(t){
+  var d;try{d=JSON.parse(t)}catch(e){return toast('❌ To nie jest poprawny plik JSON')}
+  if(!d||!Array.isArray(d.projekty))return toast('❌ W pliku brakuje listy „projekty”');
+  if(!confirm('Zastąpić obecne zadania zawartością pliku „'+f.name+'”?'))return;
+  data=normalize(d);cur=0;filter='all';persist();toast('Wczytano '+f.name)})};
+
+/* ---------- serwer / GitHub ---------- */
+function setSha(s){baseSha=s;if(s)localStorage.setItem(SHA,s);else localStorage.removeItem(SHA)}
+function isAdmin(){return !!(GH&&GH.token())}
+function adminUI(){var a=isAdmin();$('publish').hidden=!a;$('ghBtn').textContent=a?'Wyloguj':'🔑 Zaloguj jako admin'}
+function fileLoad(){return fetch('zadania.json',{cache:'no-cache'}).then(function(r){return r.json()})}
+function load(){
+  if(!isAdmin())return fileLoad();
+  return GH.load().then(function(res){if(!res.data){setSha(null);return fileLoad()}setSha(res.sha);return res.data})
+    .catch(function(e){toast(e.message);return fileLoad()});
+}
+$('reload').onclick=function(){closeMenu();if(localStorage.getItem(KEY)&&!confirm('Wczytać zadania z serwera? Niezapisane zmiany z tej przeglądarki przepadną.'))return;
+  load().then(function(d){data=normalize(d);cur=0;filter='all';localStorage.removeItem(KEY);$('dirty').textContent='';render();toast('Wczytano z serwera')}).catch(function(){toast('Nie udało się wczytać')})};
+$('ghBtn').onclick=function(){
+  if(isAdmin()){if(!confirm('Wylogować? Token zostanie usunięty z tej przeglądarki.'))return;GH.logout();adminUI();toast('Wylogowano');return}
+  $('ghTok').value='';$('ghMsg').textContent='';$('ghDlg').showModal();
+};
+$('ghOk').onclick=function(){
+  var t=$('ghTok').value.trim();if(!t)return;$('ghMsg').textContent='Sprawdzam token…';
+  GH.verify(t).then(function(){GH.setToken(t);$('ghDlg').close('ok');adminUI();
+    if(localStorage.getItem(KEY)){toast('Zalogowano. Twoje niezapisane zmiany zostały, możesz je zapisać na stronie.');return}
+    load().then(function(d){data=normalize(d);render();toast('Zalogowano jako admin')});
+  }).catch(function(e){$('ghMsg').textContent='❌ '+e.message});
+};
+function publish(sha){
+  $('publish').disabled=true;toast('Zapisuję…');
+  return GH.save(data,sha).then(function(n){setSha(n);localStorage.removeItem(KEY);$('dirty').textContent='';render();toast('✅ Zapisano na stronie. Widać za 1–2 minuty.')})
+    .catch(function(e){
+      if(/zmienił/.test(e.message)&&confirm('Zadania na stronie zmieniły się od czasu, gdy je wczytałeś (np. ktoś zmienił status na podstronie).\n\nOK = nadpisz je swoją wersją\nAnuluj = nic nie rób (potem możesz wybrać „Wczytaj z serwera”)')){
+        return GH.load().then(function(r){return publish(r.sha)});
+      }
+      toast('❌ '+e.message);
+    }).then(function(){$('publish').disabled=false});
+}
+$('publish').onclick=function(){publish(baseSha)};
+window.addEventListener('beforeunload',function(e){if(isAdmin()&&localStorage.getItem(KEY)){e.preventDefault();e.returnValue=''}});
+
+/* ---------- start ---------- */
+adminUI();
+var draft=localStorage.getItem(KEY);
+if(draft){data=normalize(JSON.parse(draft));$('dirty').textContent='• niezapisane na stronie';render()}
+else load().then(function(d){data=normalize(d);render()}).catch(function(){data=normalize({zaktualizowano:today(),projekty:[]});render()});
+</script>
+</body>
+</html>

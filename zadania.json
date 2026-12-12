@@ -1,0 +1,178 @@
+{
+  "zaktualizowano": "2026-12-12",
+  "kolumny": [
+    {
+      "id": "pomysly",
+      "nazwa": "Pomysły",
+      "kolor": "#8a8f98"
+    },
+    {
+      "id": "do-zrobienia",
+      "nazwa": "Do zrobienia",
+      "kolor": "#e8771e"
+    },
+    {
+      "id": "w-trakcie",
+      "nazwa": "W trakcie",
+      "kolor": "#d4a20c"
+    },
+    {
+      "id": "wstrzymane",
+      "nazwa": "Wstrzymane",
+      "kolor": "#d0453a"
+    },
+    {
+      "id": "zrobione",
+      "nazwa": "Zrobione",
+      "kolor": "#2e9d5a"
+    }
+  ],
+  "projekty": [
+    {
+      "id": "ogrod-lodowy",
+      "nazwa": "Ogród Lodowy",
+      "link": "pages/ogrod-lodowy.html",
+      "teraz": "Przygotowujemy nowe kolorowe figurki do zawieszania.",
+      "kategorie": [
+        {
+          "id": "materialy",
+          "nazwa": "Materiały",
+          "kolor": "#2f7fd8"
+        },
+        {
+          "id": "produkcja",
+          "nazwa": "Produkcja",
+          "kolor": "#8e44ad"
+        },
+        {
+          "id": "akcja",
+          "nazwa": "Akcja w terenie",
+          "kolor": "#2e9d5a"
+        },
+        {
+          "id": "promocja",
+          "nazwa": "Zdjęcia i promocja",
+          "kolor": "#c2185b"
+        }
+      ],
+      "zadania": [
+        {
+          "id": "t1",
+          "tytul": "Przygotować nowe kolorowe figurki do zawieszania",
+          "opis": "Lodowe kwiaty, serca i gwiazdy z form do mydełek i świec, z kroplą bezpiecznego barwnika.",
+          "status": "w-trakcie",
+          "kategoria": "produkcja",
+          "priorytet": "wysoki",
+          "termin": "",
+          "czas": "",
+          "kto": "",
+          "potrzeba": ""
+        },
+        {
+          "id": "t2",
+          "tytul": "Zebrać więcej silikonowych form",
+          "opis": "Formy do mydełek i świec: kwiaty, serca, gwiazdy i inne kształty. Masz w domu? Pożycz.",
+          "status": "do-zrobienia",
+          "kategoria": "materialy",
+          "priorytet": "sredni",
+          "termin": "",
+          "czas": "",
+          "kto": "",
+          "potrzeba": ""
+        },
+        {
+          "id": "t3",
+          "tytul": "Zrobić zawieszki i miękkie mocowania",
+          "opis": "Mocowania wielokrotnego użytku, które nie szkodzą drzewom.",
+          "status": "do-zrobienia",
+          "kategoria": "materialy",
+          "priorytet": "sredni",
+          "termin": "",
+          "czas": "",
+          "kto": "",
+          "potrzeba": ""
+        },
+        {
+          "id": "t4",
+          "tytul": "Zawieszanie figurek z dziećmi przed SP 25",
+          "opis": "Duża akcja przed Szkołą Podstawową nr 25 w Kielcach. Kiedy: przy następnym mrozie.",
+          "status": "do-zrobienia",
+          "kategoria": "akcja",
+          "priorytet": "wysoki",
+          "termin": "",
+          "czas": "",
+          "kto": "",
+          "potrzeba": ""
+        },
+        {
+          "id": "t5",
+          "tytul": "Zdjęcia i relacja z akcji",
+          "opis": "Zdjęcia i krótkie filmy na stronę, Facebooka i Instagram.",
+          "status": "do-zrobienia",
+          "kategoria": "promocja",
+          "priorytet": "sredni",
+          "termin": "",
+          "czas": "",
+          "kto": "",
+          "potrzeba": ""
+        },
+        {
+          "id": "t6",
+          "tytul": "Wystawa na ul. Dewońskiej",
+          "opis": "Pierwsze lodowe ozdoby zawieszone na drzewach.",
+          "status": "zrobione",
+          "kategoria": "akcja",
+          "priorytet": "",
+          "termin": "",
+          "czas": "",
+          "kto": "",
+          "potrzeba": ""
+        }
+      ]
+    },
+    {
+      "id": "wypozyczalnia",
+      "nazwa": "Wypożyczalnia Kreatywna",
+      "link": "pages/wypozyczalnia-kreatywna.html",
+      "teraz": "Trwają konsultacje: pytamy, co powinno znaleźć się w szafce.",
+      "kategorie": [
+        {
+          "id": "konsultacje",
+          "nazwa": "Konsultacje",
+          "kolor": "#16a2a0"
+        },
+        {
+          "id": "szafka",
+          "nazwa": "Szafka i pakiety",
+          "kolor": "#d9822b"
+        }
+      ],
+      "zadania": [
+        {
+          "id": "t1",
+          "tytul": "Konsultacje: co powinno być w szafce?",
+          "opis": "Zbieramy opinie w ankiecie, zanim ruszymy.",
+          "status": "w-trakcie",
+          "kategoria": "konsultacje",
+          "priorytet": "wysoki",
+          "termin": "",
+          "czas": "",
+          "kto": "",
+          "potrzeba": ""
+        },
+        {
+          "id": "t2",
+          "tytul": "Prototyp szafki",
+          "opis": "Szafka z pakietami stoi gotowa.",
+          "status": "zrobione",
+          "kategoria": "szafka",
+          "priorytet": "",
+          "termin": "",
+          "czas": "",
+          "kto": "",
+          "potrzeba": ""
+        }
+      ]
+    }
+  ]
+}
