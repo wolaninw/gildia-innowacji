@@ -10,7 +10,7 @@
  *   data-projekt  id projektu z zadania.json; bez niego pokazują się zakładki wszystkich projektów
  *   data-motyw    "jasny" (domyślnie) albo "ciemny"
  *   data-zrodlo   ścieżka do zadania.json (domyślnie wyliczana z adresu skryptu)
- * Tryb admina: wejdź na podstronę z #admin na końcu adresu i wklej token GitHuba
+ * Tryb admina: przycisk „🔧 Admin” pod tablicą (albo #admin na końcu adresu) i wklej token GitHuba
  *   (fine-grained, tylko repozytorium gildia-innowacji, uprawnienie Contents: Read and write).
  *   Token zostaje tylko w tej przeglądarce (localStorage), nigdy w repozytorium.
  *
@@ -82,6 +82,9 @@
 .gk-admin .gk-save:disabled{opacity:.45;cursor:default}\
 .gk-msg{flex-basis:100%;font-size:.82rem;color:var(--gk-muted);margin:0}\
 .gk-msg.err{color:#d0453a}\
+.gk-foot{display:flex;justify-content:flex-end;margin:10px 0 0}\
+.gk-adm{font:inherit;font-size:.78rem;font-weight:600;padding:5px 11px;border-radius:999px;border:1px solid var(--gk-line);background:transparent;color:var(--gk-muted);cursor:pointer;opacity:.8}\
+.gk-adm:hover,.gk-adm:focus-visible{opacity:1;color:var(--gk-text)}\
 .gk-st,.gk-now input,.gk-login input{font:inherit;font-size:.85rem;padding:7px 9px;border-radius:9px;border:1px solid var(--gk-line);background:var(--gk-bg);color:var(--gk-text);margin-top:8px;max-width:100%}\
 .gk-now input{width:100%;font-size:1rem;font-weight:700;margin-top:4px}\
 .gk-login{background:var(--gk-card);border:2px dashed var(--gk-accent);border-radius:14px;padding:14px;margin-bottom:14px;font-size:.9rem}\
@@ -299,6 +302,13 @@
     load(el.dataset.zrodlo || defaultSrc).then(function (data) {
       el.gk = null;
       mount(el, data);
+      el.insertAdjacentHTML('beforeend', '<p class="gk-foot"><button type="button" class="gk-adm" title="Logowanie dla zespołu Gildii">🔧 Admin</button></p>');
+      el.querySelector('.gk-adm').onclick = function () {
+        if (token()) { start(el); return; }
+        var box = el.querySelector('.gk-login');
+        if (!box) { loginBox(el); box = el.querySelector('.gk-login'); }
+        box.scrollIntoView({ block: 'center' }); box.querySelector('.gk-tok').focus();
+      };
       if (location.hash === '#admin' && !token()) loginBox(el);
       if (after) after();
       el.dispatchEvent(new CustomEvent('gk-ready', { detail: data, bubbles: true }));
