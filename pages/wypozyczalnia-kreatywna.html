@@ -111,6 +111,7 @@
 
   /* Cabinet */
   .section { padding: 4rem 0; }
+  #co-sie-dzieje .gk-kanban { --gk-accent: var(--leaf); --gk-bg: var(--paper-deep); --gk-card: var(--card); --gk-text: var(--ink); --gk-muted: var(--ink-soft); --gk-line: var(--line); --gk-chip: var(--paper); margin-top: 1.25rem; }
   .cab-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: 3rem; align-items: start; margin-top: 1.5rem; }
   .box {
     width: 100%; border: 3px solid rgba(74, 42, 18, .55); border-radius: 10px; cursor: pointer;
@@ -203,6 +204,7 @@
       <a href="#pakiety">Przykładowe pakiety</a>
       <a href="#jak">Jak to działa</a>
       <a href="#status">Status</a>
+      <a href="#co-sie-dzieje">Co się dzieje</a>
       <a href="#konsultacje">Konsultacje</a>
     </nav>
   </header>
@@ -280,6 +282,12 @@
     </ol>
   </section>
 
+  <section class="section" id="co-sie-dzieje">
+    <h2>Co się teraz dzieje?</h2>
+    <p>Tablica zadań projektu. Widzisz, nad czym pracujemy teraz i co jest przed nami. Chcesz pomóc? Kliknij „Pomogę” przy zadaniu.</p>
+    <div class="gk-kanban" data-projekt="wypozyczalnia" data-motyw="jasny"></div>
+  </section>
+
   <section class="band" id="konsultacje">
     <h2>Weź udział w konsultacjach!</h2>
     <p>Twoja opinia pomoże nam dopasować projekt do potrzeb mieszkańców Kielc. Wypełnienie formularza zajmie kilka minut.</p>
@@ -347,5 +355,6 @@
   Object.values(kits).forEach(k => { new Image().src = k.img; });
   show("podcast");
 </script>
+<script src="../assets/kanban.js?v=2" defer></script>
 </body>
 </html>

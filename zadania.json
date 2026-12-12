@@ -161,6 +161,42 @@
           "potrzeba": ""
         },
         {
+          "id": "t3",
+          "tytul": "Spakować pakiety na start",
+          "opis": "Pakiety są prawie gotowe, zostało pakowanie.",
+          "status": "w-trakcie",
+          "kategoria": "szafka",
+          "priorytet": "wysoki",
+          "termin": "",
+          "czas": "",
+          "kto": "",
+          "potrzeba": ""
+        },
+        {
+          "id": "t4",
+          "tytul": "Ustawić szafkę w SP nr 25",
+          "opis": "Ustawienie szafki w szkole i pierwsze wypożyczenia.",
+          "status": "do-zrobienia",
+          "kategoria": "szafka",
+          "priorytet": "sredni",
+          "termin": "",
+          "czas": "",
+          "kto": "",
+          "potrzeba": ""
+        },
+        {
+          "id": "t5",
+          "tytul": "Propozycja dla Szkoły Podstawowej nr 25",
+          "opis": "Wysłaliśmy propozycję do szkoły.",
+          "status": "zrobione",
+          "kategoria": "konsultacje",
+          "priorytet": "",
+          "termin": "",
+          "czas": "",
+          "kto": "",
+          "potrzeba": ""
+        },
+        {
           "id": "t2",
           "tytul": "Prototyp szafki",
           "opis": "Szafka z pakietami stoi gotowa.",
