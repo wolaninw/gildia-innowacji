@@ -114,11 +114,21 @@
     opt.headers = { Authorization: 'Bearer ' + (tok || token()), Accept: 'application/vnd.github+json' };
     return fetch('https://api.github.com/repos/' + GH.owner + '/' + GH.repo + url, opt);
   }
-  function ghErr(r) {
+  var BEZ_ZAPISU = 'Token ma tylko odczyt. Na github.com/settings/personal-access-tokens kliknij swój token → Edit → Repository permissions → Contents: „Read and write” → Update. Token zostaje ten sam, wystarczy zapisać jeszcze raz.';
+  function ghErr(r, msg) {
+    msg = msg || '';
     if (r.status === 401) return 'Token jest nieprawidłowy albo wygasł. Wyloguj się i wklej nowy.';
-    if (r.status === 403) return 'Token nie ma prawa zapisu (Contents: Read and write) albo GitHub chwilowo blokuje zapytania.';
+    if (r.status === 403 || r.status === 429) {
+      if (r.headers.get('x-ratelimit-remaining') === '0' || /rate limit/i.test(msg)) return 'GitHub chwilowo blokuje zapytania (limit). Spróbuj za kilka minut.';
+      if (/not accessible|permission/i.test(msg)) return BEZ_ZAPISU;
+      return 'GitHub odmówił (403' + (msg ? ': ' + msg : '') + '). Najczęściej token ma tylko odczyt — ustaw Contents: Read and write.';
+    }
     if (r.status === 409 || r.status === 422) return 'Ktoś zmienił zadania w międzyczasie. Odśwież stronę i wprowadź zmianę jeszcze raz.';
-    return 'Błąd GitHuba (' + r.status + '). Spróbuj ponownie.';
+    return 'Błąd GitHuba (' + r.status + (msg ? ': ' + msg : '') + '). Spróbuj ponownie.';
+  }
+  /* odrzuca obietnicę z czytelnym komunikatem (z treścią odpowiedzi GitHuba) */
+  function fail(r) {
+    return r.json().catch(function () { return {}; }).then(function (j) { throw new Error(ghErr(r, j && j.message)); });
   }
   var gh = {
     token: token,
@@ -127,15 +137,20 @@
     /* sprawdza, czy token ma prawo zapisu do repozytorium */
     verify: function (t) {
       return ghFetch('', {}, t).then(function (r) {
-        if (!r.ok) throw new Error(ghErr(r));
+        if (!r.ok) return fail(r);
         return r.json().then(function (j) { if (!j.permissions || !j.permissions.push) throw new Error('Ten token nie ma prawa zapisu do repozytorium.'); });
+      }).then(function () {
+        /* permissions.push mówi o koncie, nie o tokenie. Próba zapisu bez treści niczego nie zmienia:
+           token bez zapisu dostaje 403, token z zapisem — 422 (brak pola content). */
+        return ghFetch('/contents/' + GH.path, { method: 'PUT', body: JSON.stringify({ message: 'test uprawnień', branch: GH.branch }) }, t)
+          .then(function (r) { if (r.status === 401 || r.status === 403) return fail(r); });
       });
     },
     /* świeże dane prosto z repozytorium (bez czekania na odświeżenie strony) */
     load: function () {
       return ghFetch('/contents/' + GH.path + '?ref=' + GH.branch).then(function (r) {
         if (r.status === 404) return { data: null, sha: null };
-        if (!r.ok) throw new Error(ghErr(r));
+        if (!r.ok) return fail(r);
         return r.json().then(function (j) { return { data: JSON.parse(dec(j.content)), sha: j.sha }; });
       });
     },
@@ -145,7 +160,7 @@
       var body = { message: msg || 'Zadania: aktualizacja z panelu admina', content: enc(JSON.stringify(data, null, 2) + '\n'), branch: GH.branch };
       if (sha) body.sha = sha;
       return ghFetch('/contents/' + GH.path, { method: 'PUT', body: JSON.stringify(body) }).then(function (r) {
-        if (!r.ok) throw new Error(ghErr(r));
+        if (!r.ok) return fail(r);
         return r.json().then(function (j) { return j.content.sha; });
       });
     }
