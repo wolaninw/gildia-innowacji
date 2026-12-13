@@ -1,0 +1,2118 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Mapa parkingów — edytor warstw</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#F7F6F2;--surface:#FFFFFF;--surface2:#EFEDE6;--border:#DEDBD2;
+  --text:#1B1A17;--text2:#5C5B56;--text3:#8A8983;
+  --accent:#1D5FA6;--accent-bg:#E7F0FA;--danger:#B42318;
+  --radius:10px;--font:system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:14px;height:100vh;display:flex;flex-direction:column}
+header{background:var(--surface);border-bottom:1px solid var(--border);padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{font-size:16px;font-weight:650;letter-spacing:-.2px}
+.marka{display:flex;align-items:center;gap:10px}
+.marka img{width:46px;height:46px;object-fit:contain;flex-shrink:0}
+.licznik{font-weight:650;font-size:13px;background:#FFF4E5;border:1px solid #F5C27A;color:#7C2D12;border-radius:8px;padding:5px 10px;cursor:pointer;white-space:nowrap;font-variant-numeric:tabular-nums}
+kbd{font:600 10px ui-monospace,Consolas,monospace;border:1px solid currentColor;border-bottom-width:2px;border-radius:4px;padding:0 4px;margin-left:5px;opacity:.75}
+#ranking tr.ja td{background:#FFF4E5}
+#ranking td.m{width:26px;text-align:center}
+.reg h4{font-size:13px;margin:14px 0 4px}
+.reg p,.reg li{font-size:13px;line-height:1.55;color:var(--text2)}
+.reg ul,.reg ol{margin:4px 0 0 18px}
+header .sub{font-size:12px;color:var(--text3)}
+.who{margin-left:auto;display:flex;align-items:center;gap:8px}
+.who .pref{font:600 12px ui-monospace,Consolas,monospace;color:var(--text2);background:var(--surface2);border-radius:6px;padding:4px 7px;cursor:pointer}
+.who input{border:1px solid var(--border);border-radius:8px;padding:6px 10px;font:inherit;width:150px;background:var(--surface)}
+main{flex:1;display:flex;min-height:0}
+aside{width:340px;flex-shrink:0;background:var(--surface);border-right:1px solid var(--border);overflow-y:auto;overflow-x:hidden;padding:14px 16px 24px;transition:width .2s,padding .2s}
+aside.zwiniety{width:0!important;padding-left:0!important;padding-right:0!important;border:none!important}
+.uchwyt{position:absolute;top:50%;z-index:1001;width:18px;height:64px;margin-top:-32px;border:1px solid var(--border);background:var(--surface);color:var(--text2);font-size:14px;cursor:ew-resize;box-shadow:0 2px 8px rgba(0,0,0,.15);padding:0;touch-action:none}
+.uchwyt:hover{background:var(--surface2);color:var(--text)}
+#uchwyt-lewy{left:0;border-left:none;border-radius:0 8px 8px 0}
+#uchwyt-prawy{right:0;border-right:none;border-radius:8px 0 0 8px}
+.lyr .grip{cursor:grab;color:var(--text3);font-size:13px;user-select:none}
+.lyr.cel-gora{box-shadow:inset 0 2px 0 var(--accent)}.lyr.cel-dol{box-shadow:inset 0 -2px 0 var(--accent)}
+.mapwrap{flex:1;position:relative;min-height:300px}
+#map{position:absolute;inset:0}
+h2{font-size:12px;font-weight:650;text-transform:uppercase;letter-spacing:.06em;color:var(--text3);margin:20px 0 8px;display:flex;align-items:center;gap:8px}
+aside > h2:first-child{margin-top:0}
+h2 .btn{margin-left:auto;text-transform:none;letter-spacing:0;font-weight:500}
+h3.sub{font-size:13px;font-weight:600;margin:12px 0 6px}
+.note{font-size:12px;color:var(--text2);background:var(--surface2);border-radius:8px;padding:8px 10px;line-height:1.5}
+.muted{color:var(--text3)}
+.sw{width:12px;height:12px;border-radius:3px;flex-shrink:0;display:inline-block}
+code{font-size:11px;background:var(--surface2);padding:1px 4px;border-radius:4px}
+/* warstwy */
+.lyr{display:flex;align-items:center;gap:8px;padding:7px 8px;border:1px solid transparent;border-radius:8px;cursor:pointer}
+.lyr:hover{background:var(--surface2)}
+.lyr.on{border-color:var(--accent);background:var(--accent-bg)}
+.lyr input{accent-color:var(--accent)}
+.lyr-n{flex:1;font-weight:550}
+.lyr-n small{display:block;font-weight:400;font-size:11px;color:var(--text3)}
+.lyr .cnt{font-size:12px;color:var(--text3);font-variant-numeric:tabular-nums}
+.ib{border:none;background:transparent;cursor:pointer;width:26px;height:26px;border-radius:6px;color:var(--text2);font-size:14px;flex-shrink:0}
+.ib:hover{background:var(--border);color:var(--text)}
+/* narzędzia */
+.tools{display:flex;flex-wrap:wrap;gap:6px}
+.tool{font:inherit;font-size:13px;padding:7px 11px;border-radius:8px;border:1px solid var(--border);background:var(--surface);cursor:pointer}
+.tool:hover{background:var(--surface2)}
+.tool.on{background:var(--text);color:#fff;border-color:var(--text)}
+.chk{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text2);margin-top:8px}
+#hint{display:none;margin-top:8px}
+/* statystyki */
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stat{background:var(--surface2);border-radius:8px;padding:8px 10px}
+.stat .v{font-size:20px;font-weight:650;font-variant-numeric:tabular-nums}
+.stat .l{font-size:11px;color:var(--text2);line-height:1.4}
+.stat.wide{grid-column:span 2}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{padding:5px 4px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
+th{font-size:11px;color:var(--text3);font-weight:600}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.btn{font:inherit;font-size:13px;padding:6px 12px;border-radius:8px;border:1px solid var(--border);background:var(--surface);cursor:pointer;color:var(--text);text-decoration:none;display:inline-block}
+.btn:hover{background:var(--surface2)}
+.btn.primary{background:var(--text);color:#fff;border-color:var(--text)}
+.btn.danger{color:var(--danger)}
+.btn.sm{font-size:12px;padding:3px 9px}
+.btn:disabled{opacity:.5;cursor:wait}
+/* okna */
+dialog{margin:auto;border:none;border-radius:14px;padding:0;width:480px;max-width:calc(100vw - 32px);max-height:90vh;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+dialog::backdrop{background:rgba(0,0,0,.35)}
+dialog form{padding:18px 20px}
+dialog h3{font-size:16px;margin-bottom:12px}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:12px;font-weight:550;color:var(--text2);margin-bottom:4px}
+.field input,.field select,.field textarea{width:100%;border:1px solid var(--border);border-radius:8px;padding:8px 10px;font:inherit;background:var(--surface)}
+.field input[type=color]{padding:2px;height:36px}
+.field input[type=range]{padding:0}
+.field textarea{min-height:56px;resize:vertical}
+.help{font-size:11px;color:var(--text3);margin-top:3px;line-height:1.4}
+.dlg-foot{display:flex;justify-content:flex-end;gap:8px;margin-top:8px;align-items:center}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.le-row{display:grid;grid-template-columns:1fr 92px 92px 26px;gap:6px;margin-bottom:6px;align-items:center}
+.le-row input,.le-row select{border:1px solid var(--border);border-radius:6px;padding:5px 7px;font:inherit;font-size:12px;width:100%}
+.le-row .opts{grid-column:1 / 4}
+.le-head{display:grid;grid-template-columns:1fr 92px 92px 26px;gap:6px;font-size:11px;color:var(--text3);margin-bottom:4px}
+.map-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center;margin-bottom:6px;font-size:13px}
+.map-row select{border:1px solid var(--border);border-radius:6px;padding:5px 7px;font:inherit;font-size:12px;width:100%}
+.preview{max-height:140px;overflow:auto;border:1px solid var(--border);border-radius:8px;margin-bottom:12px}
+.preview table{font-size:11px}
+.preview td,.preview th{white-space:nowrap;padding:3px 6px}
+/* dymki i etykiety */
+.leaflet-tooltip.tip{min-width:210px;padding:8px 10px;border-radius:8px;border:1px solid var(--border);box-shadow:0 4px 14px rgba(0,0,0,.14);font:13px var(--font);color:var(--text);max-width:280px;white-space:normal}
+.tip-h{font-weight:650;display:flex;align-items:center;gap:6px;margin-bottom:4px}
+.wer{font-size:12px;line-height:1.5;border-radius:8px;padding:7px 9px;margin:6px 0;background:var(--surface2)}
+.wer.czeka{background:#FFF4E5;border:1px solid #F5C27A}
+.wer.ok{background:#E8F5EC}.wer.nie{background:#FDECEC}
+.wer ul{margin:3px 0 0 16px;color:#9A3412}
+.wer .row{margin-top:6px}
+.zad{background:#FFF4E5;border:1px solid #F5C27A;border-radius:10px;padding:10px 12px;margin-bottom:14px;font-size:13px;line-height:1.5}
+.zad .row{margin-top:8px}
+.pkt{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+#prawy{border-right:none;border-left:1px solid var(--border)}
+#prawy h2:first-child{margin-top:0}
+#prawy .popup .kv{font-size:14px}
+#prawy .popup .row{margin-top:10px}
+.kod{margin-left:auto;font:600 11px ui-monospace,Consolas,monospace;color:var(--text3);white-space:nowrap}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+/* wierzchołki przy rysowaniu i edycji kształtu: małe kółka zamiast kwadratów */
+.leaflet-div-icon.leaflet-editing-icon{border-radius:50%;background:#fff;border:2px solid var(--accent);box-shadow:0 0 0 1px rgba(255,255,255,.9),0 1px 3px rgba(0,0,0,.35)}
+.leaflet-div-icon.leaflet-editing-icon:hover{background:var(--accent)}
+.leaflet-edit-move,.leaflet-edit-resize{border-radius:50%}
+.tip table{font-size:12px}
+.tip td{border:none;padding:1px 8px 1px 0}
+.tip td:first-child{color:var(--text3)}
+.tip .ft{font-size:11px;color:var(--text3);margin-top:4px}
+.wsk{width:0!important;height:0!important;background:none;border:none}
+.wsk span{position:absolute;transform:translate(-50%,-50%);background:#fff;border:2px solid var(--c,#2563EB);color:#1B1A17;border-radius:12px;padding:0 7px;font:700 12px/18px var(--font);white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.25);pointer-events:none}
+.popup .kv{font-size:13px;line-height:1.55;margin:4px 0}
+.popup details{font-size:12px;margin:6px 0;color:var(--text2)}
+.popup .row{gap:6px;margin-top:8px}
+.rot{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:13px}
+.rot input{flex:1}
+#editbar{display:none;position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:1000;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:8px 10px;box-shadow:0 4px 18px rgba(0,0,0,.15);align-items:center;gap:8px;font-size:13px;max-width:calc(100% - 24px);flex-wrap:wrap}
+.toast{position:fixed;bottom:18px;left:50%;transform:translate(-50%,90px);background:var(--text);color:#fff;padding:9px 16px;border-radius:8px;font-size:13px;z-index:3000;transition:transform .25s;pointer-events:none;max-width:90vw}
+.toast.show{transform:translate(-50%,0)}
+@media(max-width:800px){
+  main{flex-direction:column-reverse}
+  aside{width:100%;border-right:none;border-top:1px solid var(--border);max-height:45vh}
+  #prawy{border-left:none;max-height:30vh}
+  aside, aside.zwiniety{width:100%!important;padding:14px 16px 24px!important;border-top:1px solid var(--border)!important}
+  .uchwyt{display:none}
+  .mapwrap{min-height:55vh}
+  .who{margin-left:0;width:100%}
+  .who input{width:100%}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="marka">
+    <img src="assets/logo-gildia.png" alt="Logo Gildii Innowacji">
+    <div>
+      <h1>🅿️ Mapa parkingów Kielc</h1>
+      <div class="sub">Projekt <b>Gildii Innowacji</b> · prototyp, dane zapisują się w tej przeglądarce</div>
+    </div>
+  </div>
+  <div class="who">
+    <span class="licznik" id="licznik" title="Twoje punkty — kliknij, aby zobaczyć ranking" onclick="$('ranking-sekcja').scrollIntoView({behavior:'smooth'})">⭐ 0 pkt</span>
+    <span class="pref" id="pref" title="Prefiks identyfikatora nowych obiektów — zmień w ustawieniach" onclick="otworzUstawienia()"></span>
+    <input id="nick" placeholder="Twój nick (autor zmian)" maxlength="30" autocomplete="nickname">
+    <button class="btn" onclick="otworzUstawienia()" title="Kody, podkład, widok startowy, wartości domyślne">⚙ Ustawienia</button>
+  </div>
+</header>
+
+<main>
+  <aside id="lewy">
+    <details id="instrukcja" class="note" style="margin-bottom:14px">
+      <summary style="cursor:pointer;font-weight:650;color:var(--text)">📖 Instrukcja</summary>
+      <ol style="margin:8px 0 0 18px;display:grid;gap:5px">
+        <li>Wpisz <b>nick</b> u góry — podpisuje Twoje zmiany. W <b>⚙ Ustawieniach</b> wpisz kod miejscowości, osiedla i swój numer — każdy nowy obiekt dostanie identyfikator, np. <code>KIE/SLI/07/0001</code>.</li>
+        <li>W <b>prawym panelu</b> kliknij warstwę, w której chcesz rysować. ☑ pokazuje/ukrywa, ⌖ przybliża, ✎ zmienia pola, ⇩ eksportuje, <b>⠿</b> przeciągnij — kolejność (wyżej = na wierzchu mapy). Panele zwijasz i poszerzasz uchwytami ‹ › na brzegach mapy.</li>
+        <li><b>Miejsca parkingowe</b> — obrysuj parking (<kbd>W</kbd> wielokąt, <kbd>P</kbd> prostokąt) i wpisz liczbę miejsc, w tym miejsca dla osób z niepełnosprawnością i dla rodzin z dziećmi.</li>
+        <li><b>Garaże podziemne</b> — obrysuj zasięg garażu (zwykle pod budynkiem) i wpisz liczbę miejsc.</li>
+        <li><b>Miejsca postojowe</b> — auta stojące poza wyznaczonymi miejscami. Kliknij 🚗 albo naciśnij <kbd>M</kbd>, potem: <b>LPM</b> stawia auto, <b>PPM przytrzymaj i przeciągnij</b> obraca (także auto przed chwilą postawione), <b>PPM klik</b> obraca o 15°, <b>Esc</b> kończy. Kolejne auta dostają kąt i opis poprzedniego.</li>
+        <li><b>Strefy</b> — obrysuj część osiedla i nazwij ją; tabela niżej porówna strefy.</li>
+        <li><b>Kliknij</b> obiekt — pojawi się dymek z danymi, a w panelu po prawej: dane, kształt, obrót, usuń i <b>🚶 Street View</b> (sprawdzisz, czy to naprawdę parking). Najechanie myszą niczego nie zasłania.</li>
+        <li><b>Skróty</b> rysowania: <kbd>W</kbd> wielokąt, <kbd>P</kbd> prostokąt, <kbd>M</kbd> miejsce postojowe (auto). Dla klikniętego obiektu: <kbd>D</kbd> dane, <kbd>E</kbd> edycja kształtu (w trakcie edycji <kbd>E</kbd> zapisuje), <kbd>S</kbd> Street View, <kbd>U</kbd> usuń, <kbd>Esc</kbd> przerwij.</li>
+        <li>Auta i miejsca najlepiej widać na <b>ortofotomapie</b> (przełącznik w prawym górnym rogu mapy).</li>
+        <li>Dane są tylko w tej przeglądarce — rób <b>eksport</b>.</li>
+      </ol>
+    </details>
+    <button class="btn" style="width:100%;margin:-4px 0 14px" onclick="pokazRegulamin()">📜 Regulamin konkursu</button>
+    <div id="zadanie" class="zad" style="display:none"></div>
+    <h2>Dodaj dane</h2>
+    <div class="row">
+      <button class="btn" onclick="otworzOSM()">🌍 Pobierz z OSM</button>
+      <label class="btn">⇧ Plik GeoJSON<input type="file" accept=".geojson,.json" onchange="wczytajPlik(event)" hidden></label>
+      <button class="btn" id="btn-projekt" onclick="wczytajDaneProjektu()">📦 Dane projektu</button>
+    </div>
+    <div id="sekcja-spoldzielnia" hidden><!-- budynki i dane spółdzielni: na razie ukryte (UKRYTE) -->
+    <h3 class="sub">Budynki — dane ze spółdzielni</h3>
+    <div class="row">
+      <label class="btn">📊 Wczytaj Excel z lokalami<input type="file" accept=".xlsx,.xls,.ods,.csv" onchange="wczytajExcel(event)" hidden></label>
+      <button class="btn" onclick="szablonSpoldzielni()">⇩ Szablon dla spółdzielni</button>
+    </div>
+    <p class="help" style="margin-top:6px">Excel jest dopasowywany do budynków po adresie (ulica + numer). Szablon to lista budynków z widocznej części mapy — do wysłania spółdzielni.</p>
+    </div>
+
+    <div id="konkurs">
+      <h2>Konkurs — przydziały i wyniki</h2>
+      <p class="help" style="margin-bottom:8px">Obrysuj region w warstwie <b>Przydziały</b>, wpisz numer osoby, kliknij region → <b>📦 Paczka dla uczestnika</b> i wyślij plik na WhatsApp. Pliki z wynikami wczytaj tutaj. Punkty liczą się po Twojej akceptacji.</p>
+      <div class="row">
+        <label class="btn">📥 Wczytaj wyniki<input type="file" accept=".geojson,.json" multiple onchange="wczytajWyniki(event)" hidden></label>
+        <button class="btn" id="btn-sprawdz" onclick="sprawdzanie = null; nastepnyDoSprawdzenia()">🔍 Sprawdzaj</button>
+      </div>
+    </div>
+    <div id="ranking-sekcja">
+      <h2>🏆 Ranking <button class="btn sm" onclick="kopiujRanking()" title="Kopiuj ranking do wklejenia na WhatsApp">📋</button></h2>
+      <div id="ranking"></div>
+    </div>
+
+    <h2>Statystyki</h2>
+    <div class="stats" id="stats"></div>
+    <div id="strefy-tab" style="margin-top:10px"></div>
+
+    <h2>Dane</h2>
+    <div class="row">
+      <button class="btn" onclick="eksport(null)">⇩ Eksport wszystkiego</button>
+      <button class="btn danger" onclick="wyczysc()">Wyczyść obiekty</button>
+    </div>
+    <p class="note" style="margin-top:12px">Uzupełnianie OpenStreetMap: obiekty z OSM mają przycisk <b>„Popraw w OSM”</b>, narysowane tutaj — <b>„Dodaj w OSM”</b> (edytor iD w tym miejscu, potrzebne konto OSM).</p>
+  </aside>
+  <div class="mapwrap">
+    <div id="map"></div>
+    <div id="editbar"><span id="editbar-txt"></span><span id="editbar-btns"></span></div>
+    <button class="uchwyt" id="uchwyt-lewy" title="Kliknij — zwiń / rozwiń panel; przeciągnij — zmień szerokość">‹</button>
+    <button class="uchwyt" id="uchwyt-prawy" title="Kliknij — zwiń / rozwiń panel; przeciągnij — zmień szerokość">›</button>
+  </div>
+  <aside id="prawy">
+    <h2>Wybrany obiekt <button class="ib" title="Odznacz" onclick="wybierz(null)">×</button></h2>
+    <div id="obiekt"></div>
+
+    <h2>Rysuj w: <span id="aktywna-nazwa" style="text-transform:none;letter-spacing:0;color:var(--text)"></span></h2>
+    <div class="tools" id="narzedzia"></div>
+    <label class="chk"><input type="checkbox" id="seria"> rysuj kolejne obiekty bez przerwy</label>
+    <div class="note" id="hint"></div>
+
+    <h2>Warstwy <button class="btn sm" onclick="edytujWarstwe(null)">+ Nowa warstwa</button></h2>
+    <div id="warstwy"></div>
+    <label class="chk" title="Na mapie zostają tylko parkingi i garaże z pustym polem liczby miejsc — do uzupełnienia"><input type="checkbox" id="tylko-puste" onchange="tylkoPuste = this.checked; renderMapa(); renderWarstwy(); podswietl()"> pokaż tylko obrysy bez liczby miejsc <span id="ile-pustych"></span></label>
+    <p class="help" style="margin-top:6px">Kliknij warstwę, aby w niej rysować. Przeciągnij za <b>⠿</b>, aby zmienić kolejność — wyżej na liście = na wierzchu mapy.</p>
+  </aside>
+</main>
+
+<!-- dane obiektu -->
+<dialog id="dlg-obj"><form method="dialog">
+  <h3 id="obj-title">Nowy obiekt</h3>
+  <div id="obj-fields"></div>
+  <div class="dlg-foot">
+    <button class="btn" value="cancel" formnovalidate>Anuluj</button>
+    <button class="btn primary" value="ok">Zapisz</button>
+  </div>
+</form></dialog>
+
+<!-- edycja warstwy -->
+<dialog id="dlg-lyr"><form method="dialog">
+  <h3 id="lyr-title">Warstwa</h3>
+  <div class="grid2">
+    <div class="field"><label for="le-nazwa">Nazwa</label><input id="le-nazwa" required maxlength="40"></div>
+    <div class="field"><label for="le-kolor">Kolor</label><input id="le-kolor" type="color"></div>
+  </div>
+  <div class="grid2">
+    <div class="field"><label for="le-geom">Co rysujemy</label>
+      <select id="le-geom"><option value="polygon">Obszary</option><option value="line">Linie</option><option value="point">Punkty</option><option value="auto">Auta (prostokąt 2,5×5 m)</option><option value="any">Wszystko</option></select>
+    </div>
+    <div class="field"><label for="le-wsk">Wskaźnik na mapie</label><select id="le-wsk"></select></div>
+  </div>
+  <label class="chk" style="margin:-4px 0 4px"><input type="checkbox" id="le-strefa"> warstwa stref — liczy obiekty w swoich granicach</label>
+  <label class="chk" style="margin:0 0 12px"><input type="checkbox" id="le-postoj"> każdy obiekt = 1 auto parkujące poza miejscem</label>
+  <div class="field"><label>Pola (dane obiektu)</label>
+    <div class="le-head"><span>nazwa pola</span><span>typ</span><span>liczy się jako</span><span></span></div>
+    <div id="le-pola"></div>
+    <button type="button" class="btn sm" onclick="dodajPoleWarstwy()">+ pole</button>
+    <div class="help">„Liczy się jako” — pola sumowane w statystykach i strefach. Wskaźnik pokazuje wartość pola na mapie od przybliżenia 17.</div>
+  </div>
+  <div class="dlg-foot">
+    <button type="button" class="btn danger" id="le-usun" style="margin-right:auto" onclick="usunWarstwe()">Usuń warstwę</button>
+    <button class="btn" value="cancel" formnovalidate>Anuluj</button>
+    <button class="btn primary" value="ok">Zapisz</button>
+  </div>
+</form></dialog>
+
+<!-- pobieranie z OSM -->
+<dialog id="dlg-osm"><form method="dialog">
+  <h3>Pobierz z OpenStreetMap</h3>
+  <div class="field"><label for="osm-preset">Co pobrać</label><select id="osm-preset" onchange="osmPresetZmiana()"></select></div>
+  <div class="grid2" id="osm-wlasny" style="display:none">
+    <div class="field"><label for="osm-k">Klucz</label><input id="osm-k" placeholder="np. amenity"></div>
+    <div class="field"><label for="osm-v">Wartość (puste = dowolna)</label><input id="osm-v" placeholder="np. parking"></div>
+  </div>
+  <div class="field"><label for="osm-cel">Do warstwy</label><select id="osm-cel"></select></div>
+  <p class="note" id="osm-info"></p>
+  <div class="dlg-foot">
+    <button class="btn" value="cancel" formnovalidate>Anuluj</button>
+    <button class="btn primary" value="ok">Pobierz</button>
+  </div>
+</form></dialog>
+
+<!-- import GeoJSON -->
+<dialog id="dlg-imp"><form method="dialog">
+  <h3>Wczytywanie pliku</h3>
+  <p class="note" id="imp-info" style="margin-bottom:12px"></p>
+  <div class="field"><label for="imp-cel">Do warstwy</label><select id="imp-cel" onchange="renderMapowanie()"></select></div>
+  <div id="imp-map"></div>
+  <div class="dlg-foot">
+    <button class="btn" value="cancel" formnovalidate>Anuluj</button>
+    <button class="btn primary" value="ok">Wczytaj</button>
+  </div>
+</form></dialog>
+
+<!-- import Excela -->
+<dialog id="dlg-xls"><form method="dialog">
+  <h3>Lokale w budynkach — Excel</h3>
+  <p class="note" id="xls-info" style="margin-bottom:12px"></p>
+  <div class="grid2">
+    <div class="field"><label for="xls-arkusz">Arkusz</label><select id="xls-arkusz" onchange="xlsArkusz()"></select></div>
+    <div class="field"><label for="xls-nag">Wiersz z nagłówkami</label><input id="xls-nag" type="number" min="1" onchange="xlsKolumny()"></div>
+  </div>
+  <div class="preview" id="xls-podglad"></div>
+  <div id="xls-map"></div>
+  <div class="field"><label for="xls-zrodlo">Źródło danych (zapisze się przy budynkach)</label><input id="xls-zrodlo" placeholder="np. SM Ślichowice, styczeń 2027"></div>
+  <div class="dlg-foot">
+    <button class="btn" value="cancel" formnovalidate>Anuluj</button>
+    <button class="btn primary" value="ok">Dopasuj do budynków</button>
+  </div>
+</form></dialog>
+
+<!-- ustawienia -->
+<dialog id="dlg-ust"><form method="dialog">
+  <h3>Ustawienia</h3>
+  <div class="field"><label>Identyfikator nowych obiektów</label>
+    <div class="grid3">
+      <input id="u-miasto" maxlength="10" placeholder="miejscowość, np. KIE" aria-label="Kod miejscowości" oninput="ustPrzyklad()">
+      <input id="u-osiedle" maxlength="10" placeholder="osiedle, np. SLI" aria-label="Kod osiedla" oninput="ustPrzyklad()">
+      <input id="u-osoba" maxlength="6" placeholder="Twój numer, np. 07" aria-label="Numer osoby zgłaszającej" oninput="ustPrzyklad()">
+    </div>
+    <div class="help" id="u-przyklad"></div>
+  </div>
+  <div class="grid2">
+    <div class="field"><label for="u-podklad">Podkład mapy</label><select id="u-podklad"></select></div>
+    <div class="field"><label for="u-warstwa">Warstwa na start</label><select id="u-warstwa"></select></div>
+  </div>
+  <div class="field"><label>Widok mapy na start</label>
+    <div class="row" style="align-items:center"><span id="u-widok" class="help" style="flex:1;margin:0"></span>
+      <button type="button" class="btn sm" onclick="ust.widokStart = {lat:+map.getCenter().lat.toFixed(6), lng:+map.getCenter().lng.toFixed(6), zoom:map.getZoom()}; ustWidok()">Zapamiętaj obecny</button>
+      <button type="button" class="btn sm" onclick="ust.widokStart = null; ustWidok()">Domyślny</button></div>
+  </div>
+  <div class="field"><label>Wartości domyślne pól</label>
+    <div id="u-dom"></div>
+    <div class="help">Ustawiasz je w formularzu obiektu zaznaczając „zapamiętaj jako domyślne”. Nowe obiekty w tej warstwie dostaną je od razu.</div>
+  </div>
+  <div class="dlg-foot">
+    <button class="btn" value="cancel" formnovalidate>Anuluj</button>
+    <button class="btn primary" value="ok">Zapisz</button>
+  </div>
+</form></dialog>
+
+<!-- komunikat z wynikiem -->
+<dialog id="dlg-info"><form method="dialog">
+  <h3 id="info-title"></h3>
+  <div id="info-body"></div>
+  <div class="dlg-foot"><span id="info-extra" style="margin-right:auto"></span><button class="btn primary" value="ok">OK</button></div>
+</form></dialog>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/proj4js/2.9.0/proj4.js"></script>
+<script>
+/* ============================================================
+   WARSTWY DOMYŚLNE
+   geometria: polygon | line | point | auto (punkt rysowany jako auto 2,5×5 m) | any
+   pole: {k, l, t: number|text|textarea|select, opts, rola: miejsca|inw|rodz|mieszkania|nazwa}
+     inw / rodz — „w tym” miejsca dla osób z niepełnosprawnością / dla rodzin z dziećmi (część liczby miejsc)
+   wskaznik: klucz pola pokazywanego na mapie;  postoj: każdy obiekt = 1 auto poza miejscem;  przerywana: obrys przerywany (np. pod ziemią)
+   ============================================================ */
+const POLA_SPECJALNE = [
+  {k:'miejsca_inw', l:'w tym dla osób z niepełnosprawnością', t:'number', rola:'inw'},
+  {k:'miejsca_rodz', l:'w tym dla rodzin z dziećmi', t:'number', rola:'rodz'}];
+const WARSTWY_DOMYSLNE = [
+  {id:'parkingi', nazwa:'Miejsca parkingowe', opis:'obszary z liczbą miejsc', kolor:'#2563EB', geometria:'polygon', z:2, widoczna:true, wskaznik:'miejsca', pola:[
+    {k:'nazwa', l:'Nazwa', t:'text', rola:'nazwa'},
+    {k:'miejsca', l:'Liczba miejsc', t:'number', rola:'miejsca'},
+    ...POLA_SPECJALNE,
+    {k:'rodzaj', l:'Rodzaj', t:'select', opts:['powierzchniowy','przy ulicy','wielopoziomowy','podziemny','garaże','nie wiem']},
+    {k:'dostep', l:'Dostęp', t:'select', opts:['ogólnodostępny','płatny','dla mieszkańców','dla klientów','prywatny','nie wiem']},
+    {k:'uwagi', l:'Uwagi', t:'textarea'}]},
+  {id:'postojowe', nazwa:'Miejsca postojowe', opis:'auta parkujące poza wyznaczonymi miejscami', kolor:'#DC2626', geometria:'auto', z:3, widoczna:true, postoj:true, pola:[
+    {k:'gdzie', l:'Gdzie stoi', t:'select', opts:['na chodniku','częściowo na chodniku','na trawniku','na jezdni (poza miejscem)','przy wjeździe / bramie','na placu bez oznaczeń','inne']},
+    {k:'kiedy', l:'Kiedy', t:'select', opts:['wieczorem i w nocy','w dzień','cały czas','w weekend','nie wiem']},
+    {k:'kat', l:'Obrót (°)', t:'number'},
+    {k:'uwagi', l:'Uwagi', t:'textarea'}]},
+  {id:'strefy', nazwa:'Strefy', opis:'podział obszaru do porównań', kolor:'#7C3AED', geometria:'polygon', z:0, widoczna:true, strefa:true, pola:[
+    {k:'nazwa', l:'Nazwa strefy', t:'text', rola:'nazwa'},
+    {k:'uwagi', l:'Uwagi', t:'textarea'}]},
+  {id:'budynki', nazwa:'Budynki mieszkalne', opis:'liczba mieszkań (dane spółdzielni)', kolor:'#16A34A', geometria:'polygon', z:1, widoczna:true, pola:[
+    {k:'adres', l:'Adres', t:'text', rola:'nazwa'},
+    {k:'mieszkania', l:'Liczba mieszkań', t:'number', rola:'mieszkania'},
+    {k:'miejsca_garaz', l:'Miejsca w garażu (informacyjnie)', t:'number'},
+    {k:'zarzadca', l:'Spółdzielnia / zarządca', t:'text'},
+    {k:'dzialka', l:'Działka ewidencyjna', t:'text'},
+    {k:'zrodlo', l:'Źródło danych o lokalach', t:'text'},
+    {k:'uwagi', l:'Uwagi', t:'textarea'}]},
+  {id:'garaze', nazwa:'Garaże podziemne', opis:'miejsca pod budynkami i placami', kolor:'#0891B2', geometria:'polygon', z:1.5, widoczna:true, wskaznik:'miejsca', przerywana:true, pola:[
+    {k:'nazwa', l:'Nazwa / adres wjazdu', t:'text', rola:'nazwa'},
+    {k:'miejsca', l:'Liczba miejsc', t:'number', rola:'miejsca'},
+    ...POLA_SPECJALNE,
+    {k:'poziomy', l:'Liczba poziomów', t:'number'},
+    {k:'dostep', l:'Dostęp', t:'select', opts:['dla mieszkańców','płatny','ogólnodostępny','prywatny','nie wiem']},
+    {k:'zarzadca', l:'Spółdzielnia / zarządca', t:'text'},
+    {k:'uwagi', l:'Uwagi', t:'textarea'}]},
+  {id:'przydzialy', nazwa:'Przydziały', opis:'regiony do uzupełnienia przez uczestników', kolor:'#EA580C', geometria:'polygon', z:-1, widoczna:true, przydzial:true, wskaznik:'osoba', pola:[
+    {k:'osoba', l:'Numer osoby', t:'text', rola:'nazwa'},
+    {k:'nick', l:'Nick uczestnika', t:'text'},
+    {k:'termin', l:'Termin', t:'text'},
+    {k:'status', l:'Status', t:'select', opts:['przydzielony','oddany','sprawdzony']},
+    {k:'uwagi', l:'Uwagi', t:'textarea'}]}
+];
+const WERSJA = 7;
+const UKRYTE = new Set(['budynki']);      // warstwy na razie ukryte w interfejsie (dane zostają, liczą się w statystykach)
+const ukryta = w => !!(w && UKRYTE.has(w.id));
+const KOLEJNOSC_DOMYSLNA = ['postojowe','parkingi','garaze','budynki','strefy','przydzialy']; // od góry = na wierzchu mapy
+/* punktacja konkursu — punkty liczą się dopiero po akceptacji koordynatora */
+const PUNKTY = {
+  uzupelnienie: 1,   // za każde miejsce wpisane w istniejący, pusty obrys
+  nowy: 2,           // za każde miejsce w nowo narysowanym obrysie
+  auto: 5,           // za każde auto parkujące poza miejscem
+  poprawka: 3,       // zmiana istniejącej liczby miejsc albo zgłoszenie, że obiektu nie ma (ryczałt)
+  specjalne: 1,      // za nowo wypełnione pole „w tym ♿ / 👶”
+  min_m2: 12,        // mniej m² na miejsce = podejrzane
+  duplikat_m: 1.5    // auta bliżej niż tyle metrów = duplikat
+};
+const PALETA = ['#2563EB','#D97706','#7C3AED','#16A34A','#DC2626','#0891B2','#DB2777','#65A30D','#9333EA','#EA580C'];
+const START = {lat:50.8832, lng:20.5855, zoom:16}; // Ślichowice
+const ZOOM_SZCZEGOLY = 17; // od tego przybliżenia: auta w skali, wskaźniki
+const AUTO = {szer:2.5, dl:5}; // metry
+const KEY = 'gildia_mapa_v3', KEY_STARY = 'gildia_parking_v2', KEY_USER = 'gildia_parking_user';
+const OVERPASS = 'https://overpass-api.de/api/interpreter';
+
+proj4.defs('EPSG:2180', '+proj=tmerc +lat_0=0 +lon_0=19 +k=0.9993 +x_0=500000 +y_0=-5300000 +ellps=GRS80 +towgs84=0,0,0,0,0,0,0 +units=m +no_defs');
+proj4.defs('EPSG:2178', '+proj=tmerc +lat_0=0 +lon_0=21 +k=0.999923 +x_0=7500000 +y_0=0 +ellps=GRS80 +towgs84=0,0,0,0,0,0,0 +units=m +no_defs');
+
+// tłumaczenie wartości OSM na listy wyboru
+const SLOWNIK = {
+  surface:'powierzchniowy', 'multi-storey':'wielopoziomowy', underground:'podziemny', garage_boxes:'garaże', rooftop:'wielopoziomowy',
+  lane:'przy ulicy', street_side:'przy ulicy', on_kerb:'przy ulicy', half_on_kerb:'przy ulicy', layby:'przy ulicy', shoulder:'przy ulicy',
+  parallel:'przy ulicy', diagonal:'przy ulicy', perpendicular:'przy ulicy', marked:'przy ulicy'
+};
+
+/* ============================================================
+   POMOCNICZE
+   ============================================================ */
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+const fmt = (n, d=0) => Number(n).toLocaleString('pl-PL', {maximumFractionDigits:d});
+const num = v => { if(v === null || v === undefined || v === '') return null; const n = parseFloat(String(v).replace(/\s/g,'').replace(',','.')); return isFinite(n) ? n : null; };
+const has = v => v !== null && v !== undefined && v !== '';
+const bezPl = s => String(s ?? '').toLowerCase().replace(/ł/g,'l').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const slug = s => bezPl(s).replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'') || 'pole';
+let tt;
+function toast(msg, ms=2800){ const el = $('toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => el.classList.remove('show'), ms); }
+function pobierzPlik(nazwa, tresc, typ){
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([tresc], {type:typ}));
+  a.download = nazwa; a.click();
+}
+function komunikat(tytul, html, extra=''){ $('info-title').textContent = tytul; $('info-body').innerHTML = html; $('info-extra').innerHTML = extra; $('dlg-info').showModal(); }
+
+/* ============================================================
+   STAN I ZAPIS (docelowo PocketBase: `warstwy`, `obiekty_mapy`)
+   obiekt: {id, w, geom, dane, atrybuty, osm:{type,id}|null, autor, utworzono, zmiany}
+   ============================================================ */
+const kopiaDomyslnej = id => JSON.parse(JSON.stringify(WARSTWY_DOMYSLNE.find(w => w.id === id)));
+let stan = null;
+try { stan = JSON.parse(localStorage.getItem(KEY)); } catch(e){}
+if(!stan || !Array.isArray(stan.warstwy)){
+  stan = {wersja:WERSJA, warstwy:JSON.parse(JSON.stringify(WARSTWY_DOMYSLNE)), obiekty:[]};
+  try {
+    const stare = JSON.parse(localStorage.getItem(KEY_STARY)) || [];
+    const mapa = {parking:'parkingi', ulica:'parkingi', budynek:'budynki'};
+    stare.forEach(o => { if(mapa[o.typ] && o.geom) stan.obiekty.push({id:o.id, w:mapa[o.typ], geom:o.geom, dane:o.dane || {}, atrybuty:o.atrybuty || {}, osm:null, autor:o.autor || '', utworzono:o.utworzono || new Date().toISOString(), zmiany:o.zmiany || []}); });
+  } catch(e){}
+}
+if((stan.wersja || 3) < 4){
+  // v3 -> v4: nowe definicje warstw domyślnych; obszary z „postojowych” przechodzą do parkingów
+  ['parkingi','postojowe','strefy','budynki'].forEach(id => {
+    const i = stan.warstwy.findIndex(w => w.id === id);
+    if(i >= 0) stan.warstwy[i] = {...kopiaDomyslnej(id), widoczna:stan.warstwy[i].widoczna};
+  });
+  stan.obiekty.forEach(o => {
+    if(o.w === 'postojowe' && o.geom.type !== 'Point'){ o.w = 'parkingi'; if(o.dane && o.dane.polozenie) o.dane.rodzaj = 'przy ulicy'; }
+    else if(o.w === 'postojowe'){ o.dane = o.dane || {}; if(!has(o.dane.kat)) o.dane.kat = 0; }
+  });
+  stan.wersja = 4;
+}
+if(stan.wersja < 5){
+  // v4 -> v5: warstwa garaży podziemnych, miejsca dla osób z niepełnosprawnością i rodzin w parkingach
+  if(!stan.warstwy.some(w => w.id === 'garaze')) stan.warstwy.push(kopiaDomyslnej('garaze'));
+  const p = stan.warstwy.find(w => w.id === 'parkingi');
+  if(p && !p.pola.some(x => x.rola === 'inw' || x.rola === 'rodz')){
+    const i = p.pola.findIndex(x => x.k === 'miejsca');
+    p.pola.splice(i >= 0 ? i + 1 : p.pola.length, 0, ...JSON.parse(JSON.stringify(POLA_SPECJALNE)));
+  }
+  stan.wersja = 5;
+}
+if(stan.wersja < 6){
+  // v5 -> v6: miejsca w garażu przy budynku tylko informacyjnie (garaże liczy osobna warstwa), warstwa przydziałów
+  const b = stan.warstwy.find(w => w.id === 'budynki'), g = b && b.pola.find(p => p.k === 'miejsca_garaz');
+  if(g && g.rola === 'miejsca'){ delete g.rola; g.l = 'Miejsca w garażu (informacyjnie)'; }
+  if(!stan.warstwy.some(w => w.przydzial)) stan.warstwy.push(kopiaDomyslnej('przydzialy'));
+  stan.wersja = 6;
+}
+if(stan.wersja < 7){
+  // v6 -> v7: kolejność warstw = kolejność na liście (wyżej = na wierzchu); własne warstwy na górze
+  const poz = w => { const i = KOLEJNOSC_DOMYSLNA.indexOf(w.id); return i < 0 ? -100 + (w.z || 0) * -1 : i; };
+  stan.warstwy.sort((a, b) => poz(a) - poz(b));
+  stan.wersja = 7;
+}
+// ustawienia osoby (zostają w tej przeglądarce)
+let user = {nick:'', kodMiasta:'KIE', kodOsiedla:'SLI', nrOsoby:'', podklad:'osm', warstwaStart:null, widokStart:null, domyslne:{}};
+try { Object.assign(user, JSON.parse(localStorage.getItem(KEY_USER)) || {}); } catch(e){}
+const zapiszUsera = () => { try { localStorage.setItem(KEY_USER, JSON.stringify(user)); } catch(e){} };
+$('nick').value = user.nick || '';
+$('nick').addEventListener('input', () => { user.nick = $('nick').value.trim(); zapiszUsera(); });
+
+/* identyfikator obiektu: kod_miejscowości/kod_osiedla/numer_osoby/kolejny_numer, np. KIE/SLI/07/0001 */
+const czystyKod = s => String(s ?? '').trim().toUpperCase().replace(/[^A-Z0-9ĄĆĘŁŃÓŚŹŻ_-]/g, '');
+const prefiks = () => stan.zadanie ? stan.zadanie.kod : [user.kodMiasta, user.kodOsiedla, user.nrOsoby].map(czystyKod).join('/');
+const prefiksGotowy = () => !!stan.zadanie || [user.kodMiasta, user.kodOsiedla, user.nrOsoby].every(s => czystyKod(s));
+function nastepnyKod(){
+  const p = prefiks() + '/'; let max = 0;
+  stan.obiekty.forEach(o => { if(o.kod && o.kod.startsWith(p)){ const n = parseInt(o.kod.slice(p.length), 10); if(n > max) max = n; } });
+  return p + String(max + 1).padStart(4, '0');
+}
+function pokazPrefiks(){ $('pref').textContent = prefiksGotowy() ? prefiks() + '/…' : 'ustaw kody'; }
+pokazPrefiks();
+
+function utrwal(){
+  try { localStorage.setItem(KEY, JSON.stringify(stan)); return true; }
+  catch(e){ toast('Za dużo danych dla przeglądarki — zrób eksport i usuń część obiektów', 5000); return false; }
+}
+function zapisz(){ utrwal(); render(); }
+const warstwa = id => stan.warstwy.find(w => w.id === id);
+let aktywna = (user.warstwaStart && warstwa(user.warstwaStart)) ? user.warstwaStart : warstwa('parkingi') ? 'parkingi' : (stan.warstwy[0] ? stan.warstwy[0].id : null);
+
+/* ============================================================
+   MAPA
+   ============================================================ */
+const ZOOM_MAX = 22; // powyżej natywnego zoomu podkładu kafelki są powiększane
+const widok = user.widokStart || START;
+const map = L.map('map', {preferCanvas:true, maxZoom:ZOOM_MAX}).setView([widok.lat, widok.lng], widok.zoom);
+const zPliku = location.protocol === 'file:';
+const osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxNativeZoom:19, maxZoom:ZOOM_MAX, attribution:'© współtwórcy OpenStreetMap'});
+const carto = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {maxNativeZoom:20, maxZoom:ZOOM_MAX, subdomains:'abcd', attribution:'© współtwórcy OpenStreetMap © CARTO'});
+const orto = L.tileLayer.wms('https://mapy.geoportal.gov.pl/wss/service/PZGIK/ORTO/WMS/StandardResolution', {layers:'Raster', format:'image/png', maxZoom:ZOOM_MAX, attribution:'Ortofotomapa © GUGiK'});
+const esri = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {maxNativeZoom:19, maxZoom:ZOOM_MAX, attribution:'Zdjęcia © Esri'});
+const PODKLADY = {osm:['OpenStreetMap', osm], orto:['Ortofotomapa (Geoportal)', orto], esri:['Zdjęcia satelitarne (Esri)', esri], carto:['CARTO (dane OSM)', carto]};
+function ustawPodklad(k){
+  Object.values(PODKLADY).forEach(([, l]) => { if(map.hasLayer(l)) map.removeLayer(l); });
+  // kafelki OSM nie działają z pliku otwartego dwuklikiem — wtedy CARTO
+  (PODKLADY[k] ? (k === 'osm' && zPliku ? carto : PODKLADY[k][1]) : (zPliku ? carto : osm)).addTo(map);
+}
+ustawPodklad(user.podklad);
+L.control.layers(Object.fromEntries(Object.values(PODKLADY))).addTo(map);
+L.control.scale({imperial:false}).addTo(map);
+if(zPliku) setTimeout(() => toast('Podkład OSM działa po uruchomieniu przez „uruchom-mape.bat”'), 600);
+
+const dl = L.drawLocal.draw.handlers;
+dl.polygon.tooltip = {start:'Kliknij, aby zacząć obrys', cont:'Klikaj kolejne rogi', end:'Kliknij pierwszy punkt, aby zamknąć'};
+dl.polyline.tooltip = {start:'Kliknij początek linii', cont:'Klikaj kolejne punkty', end:'Kliknij ostatni punkt ponownie, aby zakończyć'};
+dl.polyline.error = dl.polygon.error = 'Linie nie mogą się przecinać';
+dl.rectangle.tooltip = {start:'Przeciągnij, aby narysować prostokąt'};
+dl.simpleshape.tooltip = {end:'Puść, aby zakończyć'};
+dl.marker.tooltip = {start:'Kliknij, aby postawić'};
+
+// wierzchołki: małe kółka (wygląd w CSS). Leaflet.draw w przeglądarkach z PointerEvent bierze „touchIcon” 20×20 — zmniejszamy oba.
+const ikonaWierzcholka = r => new L.DivIcon({iconSize:new L.Point(r, r), className:'leaflet-div-icon leaflet-editing-icon'});
+[L.Draw.Polyline, L.Draw.Polygon, L.Edit.PolyVerticesEdit].forEach(K => { K.prototype.options.icon = ikonaWierzcholka(11); K.prototype.options.touchIcon = ikonaWierzcholka(13); });
+[L.Edit.SimpleShape, L.Edit.Rectangle].forEach(K => {
+  K.prototype.options.moveIcon = new L.DivIcon({iconSize:new L.Point(11, 11), className:'leaflet-div-icon leaflet-editing-icon leaflet-edit-move'});
+  K.prototype.options.resizeIcon = new L.DivIcon({iconSize:new L.Point(11, 11), className:'leaflet-div-icon leaflet-editing-icon leaflet-edit-resize'});
+  K.prototype.options.touchMoveIcon = K.prototype.options.moveIcon; K.prototype.options.touchResizeIcon = K.prototype.options.resizeIcon;
+});
+
+/* ============================================================
+   GEOMETRIA
+   ============================================================ */
+function srodek(g){
+  if(!g) return null;
+  if(g.type === 'Point') return g.coordinates;
+  if(g.type === 'LineString') return g.coordinates[Math.floor(g.coordinates.length / 2)];
+  const ring = g.type === 'Polygon' ? g.coordinates[0] : g.type === 'MultiPolygon' ? g.coordinates[0][0] : null;
+  if(!ring) return null;
+  const r = ring.length > 1 ? ring.slice(0, -1) : ring;
+  return [r.reduce((s,c) => s + c[0], 0) / r.length, r.reduce((s,c) => s + c[1], 0) / r.length];
+}
+function wRingu(p, r){
+  let ins = false;
+  for(let i = 0, j = r.length - 1; i < r.length; j = i++){
+    const [xi, yi] = r[i], [xj, yj] = r[j];
+    if(((yi > p[1]) !== (yj > p[1])) && p[0] < (xj - xi) * (p[1] - yi) / (yj - yi) + xi) ins = !ins;
+  }
+  return ins;
+}
+const wPoli = (p, rings) => wRingu(p, rings[0]) && !rings.slice(1).some(r => wRingu(p, r));
+function wPoligonie(p, g){
+  if(!p || !g) return false;
+  if(g.type === 'Polygon') return wPoli(p, g.coordinates);
+  if(g.type === 'MultiPolygon') return g.coordinates.some(c => wPoli(p, c));
+  return false;
+}
+function pole(g){
+  const a = rings => rings.reduce((s, r, i) => s + (i ? -1 : 1) * L.GeometryUtil.geodesicArea(r.map(([x,y]) => L.latLng(y, x))), 0);
+  if(g.type === 'Polygon') return a(g.coordinates);
+  if(g.type === 'MultiPolygon') return g.coordinates.reduce((s, c) => s + a(c), 0);
+  return null;
+}
+function dlugosc(g){
+  if(g.type !== 'LineString') return null;
+  let s = 0;
+  for(let i = 1; i < g.coordinates.length; i++) s += L.latLng(g.coordinates[i-1][1], g.coordinates[i-1][0]).distanceTo(L.latLng(g.coordinates[i][1], g.coordinates[i][0]));
+  return s;
+}
+// prostokąt auta 2,5×5 m wokół punktu; kąt = kierunek dłuższego boku od północy, zgodnie z zegarem
+function prostokatAuta(lng, lat, kat){
+  const t = (num(kat) || 0) * Math.PI / 180, mLat = 110574, mLng = 111320 * Math.cos(lat * Math.PI / 180);
+  return [[-1,-1],[1,-1],[1,1],[-1,1]].map(([sx, sy]) => {
+    const x = sx * AUTO.szer / 2, y = sy * AUTO.dl / 2;
+    const xe = x * Math.cos(t) + y * Math.sin(t), yn = -x * Math.sin(t) + y * Math.cos(t);
+    return [lat + yn / mLat, lng + xe / mLng];
+  });
+}
+
+/* ============================================================
+   ANALIZA: sumy i strefy
+   ============================================================ */
+let A = {tot:{miejsca:0, inw:0, rodz:0, mieszkania:0, postoje:0, wg:{}}, strefy:new Map(), przypisanie:new Map()};
+function sumyObiektu(o, w){
+  let mi = 0, mz = 0, inw = 0, rodz = 0;
+  w.pola.forEach(p => { const v = num(o.dane && o.dane[p.k]); if(v === null) return;
+    if(p.rola === 'miejsca') mi += v; if(p.rola === 'mieszkania') mz += v; if(p.rola === 'inw') inw += v; if(p.rola === 'rodz') rodz += v; });
+  return {mi, mz, inw, rodz, po: w.postoj ? 1 : 0};
+}
+function nazwaObiektu(o, w){
+  const p = w.pola.find(p => p.rola === 'nazwa' && has(o.dane && o.dane[p.k]));
+  return p ? String(o.dane[p.k]) : null;
+}
+function analiza(){
+  const strefy = stan.obiekty.filter(o => { const w = warstwa(o.w); return w && w.strefa && !wykluczony(o) && /Polygon/.test(o.geom.type); });
+  const S = new Map(strefy.map(s => [s.id, {nazwa:nazwaObiektu(s, warstwa(s.w)) || 'strefa bez nazwy', miejsca:0, inw:0, rodz:0, mieszkania:0, postoje:0}]));
+  const P = new Map(), tot = {miejsca:0, inw:0, rodz:0, mieszkania:0, postoje:0, wg:{}};
+  stan.obiekty.forEach(o => {
+    const w = warstwa(o.w); if(!w || w.strefa || w.przydzial || wykluczony(o)) return;
+    const {mi, mz, inw, rodz, po} = sumyObiektu(o, w);
+    tot.miejsca += mi; tot.mieszkania += mz; tot.postoje += po; tot.inw += inw; tot.rodz += rodz;
+    if(mi) tot.wg[w.id] = (tot.wg[w.id] || 0) + mi;
+    if(!strefy.length) return;
+    const c = srodek(o.geom), s = strefy.find(s => wPoligonie(c, s.geom));
+    if(s){ P.set(o.id, s.id); const r = S.get(s.id); r.miejsca += mi; r.mieszkania += mz; r.postoje += po; r.inw += inw; r.rodz += rodz; }
+  });
+  A = {tot, strefy:S, przypisanie:P};
+}
+
+/* ============================================================
+   RYSOWANIE MAPY
+   ============================================================ */
+const grupy = new Map();            // id warstwy -> obiekty
+const etykiety = new Map();         // id warstwy -> wskaźniki
+const warstwyObiektow = new Map();  // id obiektu -> warstwa Leaflet
+let obrysZadania = null, wybrany = null, podswietlony = null;
+let szczegoly = map.getZoom() >= ZOOM_SZCZEGOLY;
+// filtr: tylko obrysy z pustą liczbą miejsc (warstwy z polem o roli „miejsca”, bez stref i przydziałów)
+let tylkoPuste = false;
+const poleMiejsc = w => w && !w.strefa && !w.przydzial && w.pola.find(p => p.rola === 'miejsca');
+const bezMiejsc = (o, w) => { const p = poleMiejsc(w); return !!p && !has(o.dane && o.dane[p.k]); };
+const odfiltrowany = (o, w) => tylkoPuste && !!poleMiejsc(w) && !bezMiejsc(o, w);
+
+function tipHTML(o){
+  const w = warstwa(o.w); if(!w) return '';
+  const d = o.dane || {};
+  const wiersze = w.pola.filter(p => p.t !== 'textarea' && p.k !== 'kat' && has(d[p.k])).map(p => `<tr><td>${esc(p.l)}</td><td><b>${esc(d[p.k])}</b></td></tr>`);
+  if(w.strefa){
+    const s = A.strefy.get(o.id);
+    if(s) wiersze.push(
+      `<tr><td>Mieszkania</td><td><b>${fmt(s.mieszkania)}</b></td></tr>`,
+      `<tr><td>Miejsca parkingowe</td><td><b>${fmt(s.miejsca)}</b></td></tr>`,
+      ...(s.inw || s.rodz ? [`<tr><td>w tym ♿ / 👶</td><td><b>${fmt(s.inw)} / ${fmt(s.rodz)}</b></td></tr>`] : []),
+      `<tr><td>Auta poza miejscami</td><td><b>${fmt(s.postoje)}</b></td></tr>`,
+      `<tr><td>Mieszkań na miejsce</td><td><b>${s.miejsca ? fmt(s.mieszkania / s.miejsca, 2) : '—'}</b></td></tr>`);
+  }
+  if(w.geometria !== 'auto'){
+    const pw = pole(o.geom), dg = dlugosc(o.geom);
+    if(pw) wiersze.push(`<tr><td>Powierzchnia</td><td>${fmt(pw)} m²</td></tr>`);
+    if(dg) wiersze.push(`<tr><td>Długość</td><td>${fmt(dg)} m</td></tr>`);
+  }
+  const sid = A.przypisanie.get(o.id);
+  const stopka = [sid ? 'Strefa: ' + esc(A.strefy.get(sid).nazwa) : '', o.osm ? `OSM ${o.osm.type}/${o.osm.id}` : ''].filter(Boolean).join(' · ');
+  return `<div class="tip-h"><span class="sw" style="background:${w.kolor}"></span>${esc(w.nazwa)}${o.kod ? `<span class="kod">${esc(o.kod)}</span>` : ''}</div>
+    ${wiersze.length ? `<table>${wiersze.join('')}</table>` : '<div class="muted">brak danych — naciśnij D, aby uzupełnić</div>'}
+    ${stopka ? `<div class="ft">${stopka}</div>` : ''}`;
+}
+function styl(w, o){
+  if(w.przydzial) return {color:w.kolor, weight:3, dashArray:'2 7', fillColor:w.kolor, fillOpacity:.04};
+  const v = o.weryfikacja;
+  if(v && v.status === 'do sprawdzenia' && w.geometria !== 'auto') return {...stylBazowy(w, o), color:'#EA580C', weight:3, dashArray:'5 4'};
+  return stylBazowy(w, o);
+}
+function stylBazowy(w, o){
+  if(w.strefa) return {color:w.kolor, weight:2, dashArray:'8 6', fillOpacity:.06};
+  if(w.geometria === 'auto') return {color:'#fff', weight:1, fillColor:w.kolor, fillOpacity:.85};
+  if(w.przerywana) return {color:w.kolor, weight:2, dashArray:'6 4', fillColor:w.kolor, fillOpacity:.22};
+  const linia = o.geom.type === 'LineString';
+  return {color:w.kolor, weight: linia ? 5 : 1.5, fillColor:w.kolor, fillOpacity: linia ? 0 : .3};
+}
+function warstwaLeaflet(o, w, st){
+  if(w.geometria === 'auto' && o.geom.type === 'Point'){
+    const [lng, lat] = o.geom.coordinates;
+    return szczegoly
+      ? L.polygon(prostokatAuta(lng, lat, o.dane && o.dane.kat), st)
+      : L.circleMarker([lat, lng], {radius:4, color:'#fff', weight:1, fillColor:w.kolor, fillOpacity:.9});
+  }
+  return L.geoJSON({type:'Feature', geometry:o.geom}, {
+    style: st,
+    pointToLayer: (f, ll) => L.circleMarker(ll, {radius:7, color:'#fff', weight:2, fillColor:w.kolor, fillOpacity:.95})
+  }).getLayers()[0];
+}
+function renderMapa(){
+  grupy.forEach(g => map.removeLayer(g)); grupy.clear();
+  etykiety.forEach(g => map.removeLayer(g)); etykiety.clear();
+  warstwyObiektow.clear(); podswietlony = null;
+  if(obrysZadania){ map.removeLayer(obrysZadania); obrysZadania = null; }
+  if(stan.zadanie && stan.zadanie.granica) obrysZadania = L.geoJSON(stan.zadanie.granica, {interactive:false, style:{color:'#EA580C', weight:4, dashArray:'10 6', fill:false}}).addTo(map);
+  const posort = [...stan.warstwy].reverse(); // rysowane od dołu listy — warstwa wyżej na liście leży na wierzchu i łapie kliknięcia
+  posort.forEach(w => { const g = L.featureGroup(); grupy.set(w.id, g); if(w.widoczna && !ukryta(w)) g.addTo(map); });
+  posort.forEach(w => { const g = L.layerGroup(); etykiety.set(w.id, g); if(w.widoczna && !ukryta(w) && szczegoly && w.wskaznik) g.addTo(map); });
+  const kolejnosc = new Map(posort.map((w,i) => [w.id, i]));
+  [...stan.obiekty].sort((a,b) => (kolejnosc.get(a.w) ?? 99) - (kolejnosc.get(b.w) ?? 99)).forEach(o => {
+    const w = warstwa(o.w), g = grupy.get(o.w); if(!w || !g || !o.geom || wykluczony(o) || odfiltrowany(o, w)) return;
+    const st = styl(w, o), l = warstwaLeaflet(o, w, st);
+    if(!l) return;
+    const baza = (l.options && l.options.weight) || 1;
+    l.on('click', ev => {
+      if(trybSV){ L.DomEvent.stopPropagation(ev); otworzSV(ev.latlng); }
+      else if(trybAuta) postawAuto(ev.latlng);
+      else if(!przesuwany && !edytowany){ L.DomEvent.stopPropagation(ev); wybierz(o.id); pokazDymek(o, ev.latlng); }
+    });
+    l.on('mouseover', () => { if(l.setStyle && !edytowany) l.setStyle({weight:baza + 2}); });
+    l.on('mouseout', () => { if(l.setStyle && !edytowany) l.setStyle({weight: o.id === wybrany ? baza + 3 : baza}); });
+    l.addTo(g);
+    warstwyObiektow.set(o.id, l);
+    // wskaźnik (np. liczba miejsc) w środku obiektu
+    if(w.wskaznik && szczegoly && has(o.dane && o.dane[w.wskaznik])){
+      const c = srodek(o.geom);
+      if(c) L.marker([c[1], c[0]], {interactive:false, keyboard:false,
+        icon:L.divIcon({className:'wsk', html:`<span style="--c:${w.kolor}">${esc(o.dane[w.wskaznik])}</span>`, iconSize:null})}).addTo(etykiety.get(w.id));
+    }
+  });
+}
+// zaznaczenie wybranego obiektu na mapie
+function podswietl(){
+  if(podswietlony && podswietlony.l.setStyle) podswietlony.l.setStyle({weight:podswietlony.w});
+  podswietlony = null;
+  const l = wybrany && warstwyObiektow.get(wybrany);
+  if(l && l.setStyle){ const w = (l.options && l.options.weight) || 1; podswietlony = {l, w}; l.setStyle({weight:w + 3}); } // bez bringToFront — kolejność na mapie zawsze = kolejność warstw
+}
+function wybierz(id){ wybrany = id; if(!id) zamknijDymek(); renderPanel(); podswietl(); }
+// dymek z danymi pokazuje się po kliknięciu (nie po najechaniu — nie zasłania aut przy liczeniu)
+let dymek = null;
+function zamknijDymek(){ if(dymek){ map.removeLayer(dymek); dymek = null; } }
+function pokazDymek(o, ll){
+  zamknijDymek();
+  dymek = L.tooltip({className:'tip', direction:'top', offset:[0, -8]}).setLatLng(ll).setContent(tipHTML(o)).addTo(map);
+}
+map.on('click', zamknijDymek);
+
+/* Street View jak w Google Maps: wskazujesz na mapie, gdzie stanąć (ulica, chodnik), widok kieruje się na obiekt */
+let trybSV = null;
+function streetView(id){
+  const o = znajdz(id); if(!o) return;
+  if(handler){ handler.disable(); handler = null; }
+  if(trybAuta) wylaczTrybAuta();
+  zamknijDymek();
+  trybSV = {id, c:srodek(o.geom)};
+  map.getContainer().style.cursor = 'crosshair';
+  pasekEdycji('🚶 Kliknij na ulicy lub chodniku, skąd chcesz patrzeć — Street View otworzy się w nowej karcie, skierowany na obiekt.', '<button class="btn" onclick="przerwijSV()">Anuluj<kbd>Esc</kbd></button>');
+}
+function przerwijSV(){ trybSV = null; map.getContainer().style.cursor = ''; pasekEdycji('', ''); }
+function namiar(a, lat2, lng2){
+  const r = Math.PI / 180, f1 = a.lat * r, f2 = lat2 * r, dl = (lng2 - a.lng) * r;
+  return (Math.atan2(Math.sin(dl) * Math.cos(f2), Math.cos(f1) * Math.sin(f2) - Math.sin(f1) * Math.cos(f2) * Math.cos(dl)) / r + 360) % 360;
+}
+function otworzSV(ll){
+  const [lng, lat] = trybSV.c, h = Math.round(namiar(ll, lat, lng));
+  window.open(`https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${ll.lat.toFixed(6)},${ll.lng.toFixed(6)}&heading=${h}&pitch=-5&fov=80`, '_blank', 'noopener');
+  przerwijSV();
+}
+map.on('click', e => { if(trybSV) otworzSV(e.latlng); });
+function renderPanel(){
+  const o = wybrany && znajdz(wybrany);
+  if(!o || !warstwa(o.w) || wykluczony(o)){ wybrany = null; $('obiekt').innerHTML = '<p class="help">Kliknij obiekt na mapie — tu zobaczysz jego dane, akcje i link do Street View.</p>'; return; }
+  $('obiekt').innerHTML = popupHTML(o);
+  podepnijObrot(o.id);
+}
+map.on('zoomend', () => { const s = map.getZoom() >= ZOOM_SZCZEGOLY; if(s !== szczegoly){ szczegoly = s; if(!edytowany) renderMapa(); } });
+
+/* ============================================================
+   PANEL
+   ============================================================ */
+function renderWarstwy(){
+  const ile = id => { const w = warstwa(id), l = stan.obiekty.filter(o => o.w === id); return tylkoPuste && poleMiejsc(w) ? `${l.filter(o => !wykluczony(o) && bezMiejsc(o, w)).length} / ${l.length}` : l.length; };
+  $('ile-pustych').textContent = `(${stan.obiekty.filter(o => !wykluczony(o) && bezMiejsc(o, warstwa(o.w))).length})`;
+  $('warstwy').innerHTML = stan.warstwy.filter(w => !ukryta(w)).map(w => `
+    <div class="lyr ${w.id === aktywna ? 'on' : ''}" onclick="ustawAktywna('${w.id}')" draggable="true" data-id="${w.id}"
+      ondragstart="przeciagana = '${w.id}'; event.dataTransfer.effectAllowed = 'move'" ondragover="nadWarstwa(event)" ondragleave="this.classList.remove('cel-gora','cel-dol')" ondrop="upuscWarstwe(event, '${w.id}')">
+      <span class="grip" title="Przeciągnij, aby zmienić kolejność">⠿</span>
+      <input type="checkbox" ${w.widoczna ? 'checked' : ''} title="pokaż / ukryj" onclick="event.stopPropagation()" onchange="przelaczWidok('${w.id}', this.checked)">
+      <span class="sw" style="background:${w.kolor}"></span>
+      <span class="lyr-n">${esc(w.nazwa)}${w.opis ? `<small>${esc(w.opis)}</small>` : ''}</span>
+      <span class="cnt">${ile(w.id)}</span>
+      <button class="ib" title="Pokaż na mapie" onclick="event.stopPropagation();przybliz('${w.id}')">⌖</button>
+      <button class="ib" title="Edytuj warstwę i pola" onclick="event.stopPropagation();edytujWarstwe('${w.id}')">✎</button>
+      <button class="ib" title="Eksport warstwy" onclick="event.stopPropagation();eksport('${w.id}')">⇩</button>
+    </div>`).join('');
+}
+// przeciąganie warstw na liście: górna połowa wiersza = przed, dolna = za
+let przeciagana = null;
+const ponizej = e => { const r = e.currentTarget.getBoundingClientRect(); return e.clientY > r.top + r.height / 2; };
+function nadWarstwa(e){ if(!przeciagana) return; e.preventDefault(); const d = ponizej(e); e.currentTarget.classList.toggle('cel-dol', d); e.currentTarget.classList.toggle('cel-gora', !d); }
+function upuscWarstwe(e, celId){
+  e.preventDefault(); const z = przeciagana, po = ponizej(e); przeciagana = null;
+  if(!z || z === celId) return renderWarstwy();
+  const i = stan.warstwy.findIndex(w => w.id === z); const [w] = stan.warstwy.splice(i, 1);
+  const j = stan.warstwy.findIndex(x => x.id === celId); stan.warstwy.splice(j + (po ? 1 : 0), 0, w);
+  zapisz(); toast(`„${w.nazwa}” przeniesiona — wyżej na liście = na wierzchu mapy`, 2000);
+}
+const NARZ = {polygon:['polygon','rect'], line:['line'], point:['point'], auto:['auto'], any:['polygon','rect','line','point']};
+const NARZ_OPIS = {polygon:'▱ Wielokąt', rect:'▭ Prostokąt', line:'╱ Linia', point:'• Punkt', auto:'🚗 Postaw auto'};
+const NARZ_SKROT = {polygon:'W', rect:'P', auto:'M'};
+let narzedzieAktywne = null;
+function renderNarzedzia(){
+  const w = warstwa(aktywna);
+  $('aktywna-nazwa').textContent = w ? w.nazwa : '—';
+  $('narzedzia').innerHTML = w ? NARZ[w.geometria || 'any'].map(n =>
+    `<button class="tool ${narzedzieAktywne === n ? 'on' : ''}" onclick="rysuj('${n}')">${NARZ_OPIS[n]}${NARZ_SKROT[n] ? `<kbd>${NARZ_SKROT[n]}</kbd>` : ''}</button>`).join('') : '';
+}
+function renderStats(){
+  const t = A.tot;
+  const wg = Object.entries(t.wg).map(([id, v]) => `${fmt(v)} — ${esc((warstwa(id) || {}).nazwa || id)}`).join('<br>');
+  $('stats').innerHTML = `
+    <div class="stat"><div class="v">${fmt(t.miejsca)}</div><div class="l">miejsc parkingowych${wg ? '<br>' + wg : ''}${t.inw || t.rodz ? `<br>w tym ♿ ${fmt(t.inw)} dla osób z niepełnospr., 👶 ${fmt(t.rodz)} dla rodzin` : ''}</div></div>
+    <div class="stat"><div class="v">${fmt(t.mieszkania)}</div><div class="l">mieszkań</div></div>
+    <div class="stat"><div class="v">${fmt(t.postoje)}</div><div class="l">aut parkujących poza miejscami</div></div>
+    <div class="stat"><div class="v">${t.miejsca ? fmt(t.mieszkania / t.miejsca, 2) : '—'}</div><div class="l">mieszkań na 1 miejsce (porównuj w strefach)</div></div>`;
+  const rows = [...A.strefy.values()];
+  $('strefy-tab').innerHTML = rows.length
+    ? `<table><tr><th>Strefa</th><th class="n">mieszk.</th><th class="n">miejsc</th><th class="n">poza m.</th><th class="n">mieszk./ miejsce</th></tr>
+       ${rows.sort((a,b) => a.nazwa.localeCompare(b.nazwa, 'pl')).map(s => `<tr><td>${esc(s.nazwa)}</td><td class="n">${fmt(s.mieszkania)}</td><td class="n">${fmt(s.miejsca)}</td><td class="n">${fmt(s.postoje)}</td><td class="n"><b>${s.miejsca ? fmt(s.mieszkania / s.miejsca, 2) : '—'}</b></td></tr>`).join('')}</table>`
+    : '<p class="help">Narysuj obszary w warstwie „Strefy”, aby porównać części osiedla.</p>';
+}
+function render(){ if(edytowany) return; zamknijDymek(); analiza(); renderMapa(); renderWarstwy(); renderNarzedzia(); renderStats(); renderKonkurs(); renderPanel(); podswietl(); }
+
+function ustawAktywna(id){ aktywna = id; if(handler) handler.disable(); if(trybAuta) wylaczTrybAuta(); const w = warstwa(id); if(w && !w.widoczna) przelaczWidok(id, true); renderWarstwy(); renderNarzedzia(); }
+function przelaczWidok(id, on){
+  const w = warstwa(id); if(!w) return;
+  w.widoczna = on;
+  const g = grupy.get(id), e = etykiety.get(id);
+  if(g){ if(on) g.addTo(map); else map.removeLayer(g); }
+  if(e){ if(on && szczegoly && w.wskaznik) e.addTo(map); else map.removeLayer(e); }
+  utrwal(); renderWarstwy();
+}
+function przybliz(id){
+  const g = grupy.get(id);
+  if(g && g.getLayers().length){ if(!warstwa(id).widoczna) przelaczWidok(id, true); map.fitBounds(g.getBounds(), {maxZoom:18}); }
+  else toast('Ta warstwa jest pusta');
+}
+
+/* ============================================================
+   RYSOWANIE OBIEKTÓW
+   ============================================================ */
+let handler = null, pendingGeom = null, edytujeId = null, ostatniKat = 0, ostatnieNarzedzie = null;
+function wymagajNicka(){ if(!user.nick){ toast('Wpisz swój nick u góry'); $('nick').focus(); return false; } return true; }
+function wymagajKodow(){ if(prefiksGotowy()) return true; toast('Uzupełnij kody: miejscowość, osiedle i Twój numer'); otworzUstawienia(); return false; }
+const domyslneWarstwy = wId => (user.domyslne && user.domyslne[wId]) || {};
+// do wartości domyślnych nie trafiają: nazwa, liczby miejsc i mieszkań, opisy, obrót
+const pomijajWDomyslnych = p => p.t === 'textarea' || p.k === 'kat' || ['nazwa','miejsca','mieszkania'].includes(p.rola);
+const ikonaAuta = () => L.divIcon({className:'', html:'<div style="width:12px;height:22px;margin:-11px 0 0 -6px;background:#DC2626;border:2px solid #fff;border-radius:3px;box-shadow:0 1px 3px rgba(0,0,0,.4)"></div>', iconSize:[0,0]});
+function rysuj(n){
+  const w = warstwa(aktywna); if(!w || !wymagajNicka() || !wymagajKodow()) return;
+  if(edytowany) zakonczEdycje(false);
+  if(przesuwany) przerwijPrzesuwanie();
+  if(handler) handler.disable();
+  if(n === 'auto'){ if(trybAuta) wylaczTrybAuta(); else wlaczTrybAuta(); return; }
+  if(trybAuta) wylaczTrybAuta();
+  const s = {color:w.kolor, weight:3, fillOpacity:.25};
+  handler = n === 'polygon' ? new L.Draw.Polygon(map, {shapeOptions:s, allowIntersection:false, showArea:false})
+          : n === 'rect'    ? new L.Draw.Rectangle(map, {shapeOptions:s, showArea:false})
+          : n === 'line'    ? new L.Draw.Polyline(map, {shapeOptions:{...s, weight:5}})
+          : n === 'auto'    ? new L.Draw.Marker(map, {icon:ikonaAuta()})
+          :                   new L.Draw.Marker(map, {});
+  narzedzieAktywne = n;
+  handler.enable();
+  $('hint').textContent = {polygon:'Klikaj kolejne rogi, zamknij klikając pierwszy punkt.', rect:'Przeciągnij myszą po mapie.', line:'Klikaj kolejne punkty, zakończ klikając ostatni ponownie.', point:'Kliknij w miejscu obiektu.', auto:'Kliknij środek auta. Potem obróć je suwakiem, by leżało jak na zdjęciu (najlepiej na ortofotomapie).'}[n] + ' Esc — przerwij.';
+  $('hint').style.display = 'block';
+  renderNarzedzia();
+}
+/* ============================================================
+   TRYB STAWIANIA AUT: LPM — postaw, PPM przytrzymaj i przeciągnij — obróć, PPM klik — +15°
+   ============================================================ */
+let trybAuta = null, ostatnieWstawienie = 0;
+const INSTR_AUTA = '<b>LPM</b> — postaw auto · <b>PPM</b> przytrzymaj i przeciągnij — obróć · <b>PPM</b> klik — +15° · <b>Esc</b> — zakończ';
+function wlaczTrybAuta(){
+  map.closePopup();
+  if(map.getZoom() < 18) map.setZoom(18);
+  const c = map.getCenter();
+  trybAuta = {kat:ostatniKat, pos:c, obracanie:false, ruch:false};
+  trybAuta.duch = L.polygon(prostokatAuta(c.lng, c.lat, ostatniKat), {color:'#DC2626', weight:2, dashArray:'4 3', fillColor:'#DC2626', fillOpacity:.3, interactive:false}).addTo(map);
+  map.getContainer().style.cursor = 'crosshair';
+  pasekEdycji('', '');
+  $('editbar-txt').innerHTML = INSTR_AUTA;
+  $('editbar-btns').innerHTML = '<button class="btn" onclick="wylaczTrybAuta()">Zakończ</button>';
+  $('editbar').style.display = 'flex';
+  narzedzieAktywne = 'auto'; renderNarzedzia();
+}
+function wylaczTrybAuta(){
+  if(!trybAuta) return;
+  map.removeLayer(trybAuta.duch);
+  trybAuta = null;
+  map.getContainer().style.cursor = '';
+  pasekEdycji('', '');
+  narzedzieAktywne = null; renderNarzedzia();
+}
+function odswiezDucha(){ const {pos, kat, duch} = trybAuta; duch.setLatLngs(prostokatAuta(pos.lng, pos.lat, kat)); duch.bringToFront(); }
+function postawAuto(ll){
+  const teraz = Date.now(); if(teraz - ostatnieWstawienie < 200) return; ostatnieWstawienie = teraz;
+  const w = warstwa(aktywna); if(!w || w.geometria !== 'auto' || !wymagajNicka() || !wymagajKodow()) return;
+  // kolejne auto dostaje opis poprzedniego (gdzie, kiedy) — szybkie mapowanie rzędu aut
+  const poprzedni = [...stan.obiekty].reverse().find(o => o.w === w.id && o.autor === user.nick);
+  const dane = {}, dom = domyslneWarstwy(w.id);
+  w.pola.forEach(p => { dane[p.k] = ((poprzedni && p.t === 'select' && poprzedni.dane) ? poprzedni.dane[p.k] : null) ?? dom[p.k] ?? null; });
+  dane.kat = trybAuta.kat;
+  const id = uid();
+  stan.obiekty.push({id, kod:nastepnyKod(), w:w.id, geom:{type:'Point', coordinates:[ll.lng, ll.lat]}, dane, atrybuty:{}, osm:null, autor:user.nick, utworzono:new Date().toISOString(), zmiany:[]});
+  trybAuta.ostatni = id;
+  ostatniKat = trybAuta.kat;
+  zapisz();
+  if(pozaRegionem({type:'Point', coordinates:[ll.lng, ll.lat]})) toast('To auto jest POZA Twoim regionem — nie da punktów', 3000);
+  else toast(`Auto ${stan.obiekty.filter(o => o.w === w.id).length} postawione`, 1200);
+}
+(() => {
+  const k = map.getContainer();
+  k.addEventListener('contextmenu', e => { if(trybAuta) e.preventDefault(); });
+  k.addEventListener('mousedown', e => {
+    if(!trybAuta || e.button !== 2) return;
+    e.preventDefault(); trybAuta.obracanie = true; trybAuta.ruch = false; trybAuta.cel = null;
+    // PPM przy właśnie postawionym aucie obraca to auto (postaw → obróć)
+    const o = trybAuta.ostatni && znajdz(trybAuta.ostatni);
+    if(o){
+      const ll = map.mouseEventToLatLng(e), c = L.latLng(o.geom.coordinates[1], o.geom.coordinates[0]);
+      if(map.distance(ll, c) < 4){ trybAuta.cel = o.id; trybAuta.pos = c; trybAuta.kat = num(o.dane.kat) || 0; odswiezDucha(); }
+    }
+  });
+  k.addEventListener('mousemove', e => {
+    if(!trybAuta) return;
+    const ll = map.mouseEventToLatLng(e);
+    if(trybAuta.obracanie){
+      const p = trybAuta.pos, mLat = 110574, mLng = 111320 * Math.cos(p.lat * Math.PI / 180);
+      const dx = (ll.lng - p.lng) * mLng, dy = (ll.lat - p.lat) * mLat;
+      if(Math.hypot(dx, dy) > 0.6){
+        trybAuta.kat = ((Math.round(Math.atan2(dx, dy) * 180 / Math.PI) % 180) + 180) % 180; trybAuta.ruch = true;
+        if(trybAuta.cel) ustawKat(trybAuta.cel, trybAuta.kat, false);
+      }
+    } else trybAuta.pos = ll;
+    odswiezDucha();
+  });
+  window.addEventListener('mouseup', e => {
+    if(!trybAuta || e.button !== 2 || !trybAuta.obracanie) return;
+    trybAuta.obracanie = false;
+    if(!trybAuta.ruch){ trybAuta.kat = (trybAuta.kat + 15) % 180; odswiezDucha(); }
+    if(trybAuta.cel) ustawKat(trybAuta.cel, trybAuta.kat, true);
+    trybAuta.cel = null;
+    ostatniKat = trybAuta.kat;
+  });
+})();
+map.on('click', e => { if(trybAuta && !przesuwany) postawAuto(e.latlng); });
+
+map.on(L.Draw.Event.DRAWSTART, () => { ostatnieNarzedzie = narzedzieAktywne; });
+map.on(L.Draw.Event.DRAWSTOP, () => { $('hint').style.display = 'none'; narzedzieAktywne = null; renderNarzedzia(); });
+map.on(L.Draw.Event.CREATED, e => {
+  ostatnieNarzedzie = narzedzieAktywne || ostatnieNarzedzie;
+  handler = null;
+  pendingGeom = e.layer.toGeoJSON().geometry;
+  edytujeId = null;
+  const w = warstwa(aktywna);
+  otworzFormularz(w, w.geometria === 'auto' ? {kat:ostatniKat} : {});
+});
+
+function poleHTML(p, v){
+  const id = 'f-' + p.k, val = esc(v ?? '');
+  if(p.t === 'select') return `<div class="field"><label for="${id}">${esc(p.l)}</label><select id="${id}"><option value=""></option>${(p.opts || []).map(o => `<option${o === v ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select></div>`;
+  if(p.t === 'textarea') return `<div class="field"><label for="${id}">${esc(p.l)}</label><textarea id="${id}" maxlength="1000">${val}</textarea></div>`;
+  if(p.k === 'kat') return `<div class="field"><label for="${id}">${esc(p.l)} — dokładnie ustawisz po zapisaniu</label><input id="${id}" type="range" min="0" max="179" step="1" value="${num(v) || 0}"></div>`;
+  const ext = p.t === 'number' ? 'type="number" min="0" step="any" inputmode="decimal"' : 'maxlength="200"';
+  return `<div class="field"><label for="${id}">${esc(p.l)}</label><input id="${id}" ${ext} value="${val}"></div>`;
+}
+function otworzFormularz(w, dane){
+  const o = edytujeId ? znajdz(edytujeId) : null;
+  if(!o) dane = {...domyslneWarstwy(w.id), ...dane};
+  const kod = o ? (o.kod || '') : nastepnyKod();
+  $('obj-title').textContent = (edytujeId ? 'Edycja: ' : 'Nowy obiekt: ') + w.nazwa;
+  const moznaDomyslne = w.pola.some(p => !pomijajWDomyslnych(p));
+  $('obj-fields').innerHTML =
+    `<div class="field"><label for="f-__kod">Identyfikator</label><input id="f-__kod" maxlength="40" value="${esc(kod)}" placeholder="${o ? 'obiekt bez identyfikatora (np. z OSM)' : ''}" style="font-family:ui-monospace,Consolas,monospace"></div>` +
+    (w.pola.length ? w.pola.map(p => poleHTML(p, dane[p.k])).join('') : '<p class="muted">Ta warstwa nie ma pól — dodaj je w edycji warstwy (✎).</p>') +
+    (moznaDomyslne ? `<label class="chk" style="margin:0 0 4px"><input type="checkbox" id="f-__dom"> zapamiętaj wybrane wartości jako domyślne dla „${esc(w.nazwa)}”</label>` : '');
+  $('dlg-obj').returnValue = '';
+  $('dlg-obj').showModal();
+  setTimeout(() => { const f = $('obj-fields').querySelector('input:not([type=range]):not(#f-__kod),select,textarea'); if(f) f.focus(); }, 50);
+}
+$('dlg-obj').addEventListener('close', () => {
+  const ok = $('dlg-obj').returnValue === 'ok';
+  const wId = edytujeId ? znajdz(edytujeId).w : aktywna, w = warstwa(wId);
+  let nowyId = null;
+  if(ok && w){
+    const dane = {};
+    w.pola.forEach(p => { const el = $('f-' + p.k); const v = el ? el.value.trim() : ''; dane[p.k] = p.t === 'number' ? num(v) : (v || null); });
+    const kod = ($('f-__kod') ? $('f-__kod').value.trim() : '') || null;
+    if($('f-__dom') && $('f-__dom').checked){
+      user.domyslne = user.domyslne || {};
+      user.domyslne[w.id] = Object.fromEntries(w.pola.filter(p => !pomijajWDomyslnych(p) && has(dane[p.k])).map(p => [p.k, dane[p.k]]));
+      zapiszUsera();
+    }
+    if(edytujeId){
+      const o = znajdz(edytujeId);
+      o.dane = dane; o.kod = kod; o.zmiany = [...(o.zmiany || []), {kto:user.nick, kiedy:new Date().toISOString(), co:'dane'}];
+      toast('Zapisano');
+    } else if(pendingGeom){
+      nowyId = uid();
+      stan.obiekty.push({id:nowyId, kod, w:wId, geom:pendingGeom, dane, atrybuty:{}, osm:null, autor:user.nick, utworzono:new Date().toISOString(), zmiany:[]});
+      if(w.geometria === 'auto') ostatniKat = num(dane.kat) || 0;
+      toast(pozaRegionem(pendingGeom) ? 'Dodano, ale obiekt jest POZA Twoim regionem — nie da punktów' : 'Dodano do: ' + w.nazwa, pozaRegionem(pendingGeom) ? 4000 : 2800);
+    }
+    zapisz();
+  }
+  const seria = ok && !edytujeId && $('seria').checked && ostatnieNarzedzie;
+  pendingGeom = null; edytujeId = null;
+  if(seria) rysuj(ostatnieNarzedzie);
+  else if(nowyId){
+    // od razu pokaż suwak obrotu
+    if(w.geometria === 'auto' && map.getZoom() < ZOOM_SZCZEGOLY) map.setView(map.getCenter(), ZOOM_SZCZEGOLY);
+    setTimeout(() => wybierz(nowyId), 300);
+  }
+});
+
+/* ============================================================
+   AKCJE NA OBIEKTACH
+   ============================================================ */
+const znajdz = id => stan.obiekty.find(x => x.id === id);
+function popupHTML(o){
+  const w = warstwa(o.w), d = o.dane || {};
+  const auto = w.geometria === 'auto' && o.geom.type === 'Point';
+  const kv = w.pola.filter(p => p.k !== 'kat' && has(d[p.k])).map(p => `<div><span class="muted">${esc(p.l)}:</span> ${esc(d[p.k])}</div>`).join('');
+  const atr = Object.entries(o.atrybuty || {}).filter(([k,v]) => has(v));
+  const c = srodek(o.geom);
+  const osmLink = o.osm
+    ? `<a class="btn" target="_blank" rel="noopener" href="https://www.openstreetmap.org/edit?editor=id&${o.osm.type}=${o.osm.id}">Popraw w OSM</a>`
+    : (c ? `<a class="btn" target="_blank" rel="noopener" href="https://www.openstreetmap.org/edit?editor=id#map=19/${c[1].toFixed(6)}/${c[0].toFixed(6)}">Dodaj w OSM</a>` : '');
+  const obrot = auto ? `<div class="rot">
+      <button class="btn sm" onclick="obrocO('${o.id}',-15)" title="−15°">⟲</button>
+      <input type="range" min="0" max="179" step="1" value="${num(d.kat) || 0}" id="rot-${o.id}">
+      <button class="btn sm" onclick="obrocO('${o.id}',15)" title="+15°">⟳</button>
+      <span id="rotv-${o.id}" style="width:36px;text-align:right">${num(d.kat) || 0}°</span>
+    </div>${szczegoly ? '' : '<div class="help">Przybliż mapę, aby zobaczyć auto w skali.</div>'}` : '';
+  return `<div class="popup"><b><span class="sw" style="background:${w.kolor}"></span> ${esc(w.nazwa)}</b>${o.kod ? ` <span class="kod">${esc(o.kod)}</span>` : ''}
+    <div class="kv">${kv || '<span class="muted">brak danych</span>'}</div>
+    ${obrot}
+    ${werHTML(o)}
+    ${atr.length ? `<details><summary>Atrybuty źródłowe (${atr.length})</summary>${atr.slice(0,30).map(([k,v]) => `<div><span class="muted">${esc(k)}:</span> ${esc(v)}</div>`).join('')}</details>` : ''}
+    <div class="muted" style="font-size:12px">${o.autor ? 'autor: ' + esc(o.autor) : ''}${o.zmiany && o.zmiany.length ? ' · zmian: ' + o.zmiany.length : ''}</div>
+    <div class="row">
+      <button class="btn primary" onclick="edytujDane('${o.id}')">Dane<kbd>D</kbd></button>
+      ${auto ? `<button class="btn" onclick="przesun('${o.id}')">Przesuń<kbd>E</kbd></button>` : `<button class="btn" onclick="edytujKsztalt('${o.id}')">Kształt<kbd>E</kbd></button>`}
+      ${c ? `<button class="btn" onclick="streetView('${o.id}')" title="Kliknij na ulicy, skąd chcesz patrzeć — Street View otworzy się skierowany na obiekt">🚶 Street View<kbd>S</kbd></button>
+      <a class="btn" target="_blank" rel="noopener" title="Google Maps (zdjęcia satelitarne) w tym miejscu — możesz przeciągnąć ludzika jak zwykle" href="https://www.google.com/maps/@?api=1&map_action=map&center=${c[1].toFixed(6)},${c[0].toFixed(6)}&zoom=20&basemap=satellite">🗺 Google Maps</a>` : ''}
+      ${w.przydzial ? `<button class="btn" onclick="paczkaDlaUczestnika('${o.id}')">📦 Paczka dla uczestnika</button>` : osmLink}
+      <button class="btn danger" onclick="usun('${o.id}')">Usuń<kbd>U</kbd></button>
+    </div></div>`;
+}
+function edytujDane(id){ const o = znajdz(id); if(!o || !wymagajNicka()) return; map.closePopup(); edytujeId = id; otworzFormularz(warstwa(o.w), o.dane || {}); }
+function usun(id){
+  const o = znajdz(id);
+  if(stan.zadanie && o && o.baza){
+    if(!confirm('Tego obiektu nie ma w terenie? Zniknie z Twojej mapy, a koordynator dostanie zgłoszenie do sprawdzenia.')) return;
+    stan.usuniete = [...(stan.usuniete || []), {id, kod:o.kod || null, w:o.w, srodek:srodek(o.geom)}];
+  } else if(!confirm('Usunąć ten obiekt?')) return;
+  stan.obiekty = stan.obiekty.filter(x => x.id !== id);
+  map.closePopup(); zapisz();
+}
+
+/* obracanie auta — na żywo, bez przerysowania całej mapy */
+function ustawKat(id, kat, trwale){
+  const o = znajdz(id); if(!o) return;
+  kat = ((Math.round(num(kat) || 0) % 180) + 180) % 180;
+  o.dane = o.dane || {}; o.dane.kat = kat; ostatniKat = kat;
+  const l = warstwyObiektow.get(id);
+  if(l && l.setLatLngs && szczegoly) l.setLatLngs(prostokatAuta(o.geom.coordinates[0], o.geom.coordinates[1], kat));
+  const s = $('rot-' + id), v = $('rotv-' + id);
+  if(s) s.value = kat; if(v) v.textContent = kat + '°';
+  if(trwale){ o.zmiany = [...(o.zmiany || []), {kto:user.nick, kiedy:new Date().toISOString(), co:'obrót'}]; utrwal(); }
+}
+function obrocO(id, d){ const o = znajdz(id); if(o) ustawKat(id, (num(o.dane && o.dane.kat) || 0) + d, true); }
+function podepnijObrot(id){
+  const s = $('rot-' + id); if(!s) return;
+  s.addEventListener('input', () => ustawKat(id, s.value, false));
+  s.addEventListener('change', () => ustawKat(id, s.value, true));
+}
+
+/* przesuwanie auta: kliknij nowe miejsce */
+let przesuwany = null;
+function pasekEdycji(tekst, przyciski){ $('editbar-txt').textContent = tekst; $('editbar-btns').innerHTML = przyciski; $('editbar').style.display = tekst ? 'flex' : 'none'; }
+function przesun(id){
+  if(!wymagajNicka()) return;
+  if(handler){ handler.disable(); handler = null; }
+  map.closePopup(); przesuwany = id;
+  map.getContainer().style.cursor = 'crosshair';
+  pasekEdycji('Kliknij nowe miejsce auta.', '<button class="btn" onclick="przerwijPrzesuwanie()">Anuluj</button>');
+}
+function przerwijPrzesuwanie(){ przesuwany = null; map.getContainer().style.cursor = ''; pasekEdycji('', ''); }
+map.on('click', e => {
+  if(!przesuwany) return;
+  const o = znajdz(przesuwany);
+  if(o){ o.geom = {type:'Point', coordinates:[e.latlng.lng, e.latlng.lat]}; o.zmiany = [...(o.zmiany || []), {kto:user.nick, kiedy:new Date().toISOString(), co:'położenie'}]; }
+  const id = przesuwany;
+  przerwijPrzesuwanie(); zapisz();
+  wybierz(id);
+});
+
+/* edycja kształtu obszarów i linii */
+let edytowany = null;
+function edytujKsztalt(id){
+  const l = warstwyObiektow.get(id);
+  if(!wymagajNicka()) return;
+  if(!l || !l.editing){ toast('Tego kształtu nie da się tu edytować'); return; }
+  if(handler){ handler.disable(); handler = null; }
+  map.closePopup();
+  try { l.editing.enable(); } catch(e){ toast('Tego kształtu nie da się tu edytować'); return; }
+  edytowany = {id, l};
+  pasekEdycji('Przeciągaj wierzchołki, by zmienić kształt. Klik w wierzchołek usuwa go.', '<button class="btn primary" onclick="zakonczEdycje(true)">Zapisz kształt<kbd>E</kbd></button> <button class="btn" onclick="zakonczEdycje(false)">Anuluj<kbd>Esc</kbd></button>');
+}
+function zakonczEdycje(zapiszZmiany){
+  if(!edytowany) return;
+  const {id, l} = edytowany;
+  try { l.editing.disable(); } catch(e){}
+  edytowany = null;
+  pasekEdycji('', '');
+  if(zapiszZmiany){
+    const o = znajdz(id);
+    o.geom = l.toGeoJSON().geometry;
+    o.zmiany = [...(o.zmiany || []), {kto:user.nick, kiedy:new Date().toISOString(), co:'kształt'}];
+    toast('Zapisano kształt');
+  }
+  zapisz();
+}
+
+/* ============================================================
+   EDYCJA WARSTW
+   ============================================================ */
+let edytowanaWarstwa = null;
+const TYPY_POL = {number:'liczba', text:'tekst', select:'lista', textarea:'długi tekst'};
+const ROLE = {'':'—', miejsca:'miejsca', inw:'w tym ♿', rodz:'w tym 👶', mieszkania:'mieszkania', nazwa:'nazwa'};
+function wierszPola(p){
+  return `<div class="le-row" data-k="${esc(p.k || '')}">
+    <input class="le-l" value="${esc(p.l || '')}" placeholder="np. Liczba miejsc" required>
+    <select class="le-t" onchange="this.closest('.le-row').querySelector('.opts').style.display = this.value === 'select' ? '' : 'none'">${Object.entries(TYPY_POL).map(([k,v]) => `<option value="${k}"${p.t === k ? ' selected' : ''}>${v}</option>`).join('')}</select>
+    <select class="le-r">${Object.entries(ROLE).map(([k,v]) => `<option value="${k}"${(p.rola || '') === k ? ' selected' : ''}>${v}</option>`).join('')}</select>
+    <button type="button" class="ib" title="Usuń pole" onclick="this.closest('.le-row').remove()">×</button>
+    <input class="opts" placeholder="opcje listy, po przecinku" value="${esc((p.opts || []).join(', '))}" style="${p.t === 'select' ? '' : 'display:none'}">
+  </div>`;
+}
+function edytujWarstwe(id){
+  const w = id ? warstwa(id) : {nazwa:'', kolor:PALETA[stan.warstwy.length % PALETA.length], geometria:'polygon', pola:[{k:'', l:'Nazwa', t:'text', rola:'nazwa'}]};
+  edytowanaWarstwa = id || '__nowa';
+  $('lyr-title').textContent = id ? 'Edycja warstwy' : 'Nowa warstwa';
+  $('le-nazwa').value = w.nazwa; $('le-kolor').value = w.kolor; $('le-geom').value = w.geometria || 'any';
+  $('le-strefa').checked = !!w.strefa; $('le-postoj').checked = !!w.postoj;
+  $('le-wsk').innerHTML = '<option value="">— brak —</option>' + w.pola.filter(p => p.k).map(p => `<option value="${p.k}"${w.wskaznik === p.k ? ' selected' : ''}>${esc(p.l)}</option>`).join('');
+  $('le-pola').innerHTML = w.pola.map(wierszPola).join('');
+  $('le-usun').style.display = id ? '' : 'none';
+  $('dlg-lyr').returnValue = '';
+  $('dlg-lyr').showModal();
+}
+function dodajPoleWarstwy(){ $('le-pola').insertAdjacentHTML('beforeend', wierszPola({l:'', t:'text'})); $('le-pola').lastElementChild.querySelector('input').focus(); }
+$('dlg-lyr').addEventListener('close', () => {
+  if($('dlg-lyr').returnValue !== 'ok'){ edytowanaWarstwa = null; return; }
+  const uzyte = new Set();
+  const pola = [...$('le-pola').querySelectorAll('.le-row')].map(r => {
+    const l = r.querySelector('.le-l').value.trim(); if(!l) return null;
+    let k = r.dataset.k || slug(l);
+    while(uzyte.has(k)) k += '_2';
+    uzyte.add(k);
+    const t = r.querySelector('.le-t').value, rola = r.querySelector('.le-r').value || undefined;
+    const p = {k, l, t}; if(rola) p.rola = rola;
+    if(t === 'select') p.opts = r.querySelector('.opts').value.split(',').map(s => s.trim()).filter(Boolean);
+    return p;
+  }).filter(Boolean);
+  const geometria = $('le-geom').value;
+  if(geometria === 'auto' && !pola.some(p => p.k === 'kat')) pola.push({k:'kat', l:'Obrót (°)', t:'number'});
+  const wsk = $('le-wsk').value;
+  const dane = {nazwa:$('le-nazwa').value.trim(), kolor:$('le-kolor').value, geometria, strefa:$('le-strefa').checked, postoj:$('le-postoj').checked,
+    wskaznik: pola.some(p => p.k === wsk) ? wsk : null, pola};
+  if(edytowanaWarstwa === '__nowa'){
+    let id = slug(dane.nazwa); while(warstwa(id)) id += '_2';
+    stan.warstwy.unshift({id, widoczna:true, ...dane});
+    aktywna = id;
+    toast('Dodano warstwę: ' + dane.nazwa);
+  } else {
+    Object.assign(warstwa(edytowanaWarstwa), dane);
+  }
+  edytowanaWarstwa = null;
+  zapisz();
+});
+function usunWarstwe(){
+  const w = warstwa(edytowanaWarstwa); if(!w) return;
+  const n = stan.obiekty.filter(o => o.w === w.id).length;
+  if(!confirm(`Usunąć warstwę „${w.nazwa}”${n ? ` razem z ${n} obiektami` : ''}?`)) return;
+  stan.warstwy = stan.warstwy.filter(x => x.id !== w.id);
+  stan.obiekty = stan.obiekty.filter(o => o.w !== w.id);
+  if(aktywna === w.id) aktywna = stan.warstwy[0] ? stan.warstwy[0].id : null;
+  edytowanaWarstwa = null;
+  $('dlg-lyr').close('cancel');
+  zapisz();
+}
+
+/* ============================================================
+   WARTOŚCI DO PÓL (OSM, GeoJSON, Excel)
+   ============================================================ */
+function normalizuj(p, v){
+  if(!has(v)) return null;
+  if(p.t === 'number') return num(v);
+  if(p.t === 'select'){
+    const s = String(v);
+    if((p.opts || []).includes(s)) return s;
+    if(SLOWNIK[s] && (p.opts || []).includes(SLOWNIK[s])) return SLOWNIK[s];
+    return null;
+  }
+  return String(v).trim();
+}
+function osmZIdentyfikatora(p){
+  const s = String(p['@id'] || p.id || '');
+  const m = s.match(/^(node|way|relation)\/(\d+)$/);
+  if(m) return {type:m[1], id:+m[2]};
+  if(typeof p.osm_id === 'number' && p.osm_id > 0) return {type:'way', id:p.osm_id};
+  return null;
+}
+const kluczOsm = o => o.osm ? o.w + ':' + o.osm.type + '/' + o.osm.id : null;
+
+/* ============================================================
+   POBIERANIE Z OSM (Overpass, obszar = widok mapy)
+   ============================================================ */
+const ULICZNE = '^(street_side|lane|on_kerb|half_on_kerb|layby)$';
+const OSM_PRESETY = {
+  parkingi:   {nazwa:'Parkingi (amenity=parking)', warstwa:'parkingi', q:b => `nwr["amenity"="parking"]["parking"!~"${ULICZNE}"]["parking"!="underground"](${b});`},
+  garaze:     {nazwa:'Garaże podziemne (parking=underground)', warstwa:'garaze', q:b => `nwr["amenity"="parking"]["parking"="underground"](${b});`},
+  ulica:      {nazwa:'Wyznaczone miejsca przy ulicach', warstwa:'parkingi', q:b => `nwr["amenity"="parking"]["parking"~"${ULICZNE}"](${b});way["highway"][~"^parking:(both|left|right)$"~"^(lane|street_side|on_kerb|half_on_kerb|shoulder)$"](${b});way["highway"][~"^parking:lane:(both|left|right)$"~"^(parallel|diagonal|perpendicular|marked)$"](${b});`},
+  stanowiska: {nazwa:'Pojedyncze stanowiska (amenity=parking_space)', warstwa:'parkingi', q:b => `nwr["amenity"="parking_space"](${b});`},
+  budynki:    {nazwa:'Budynki mieszkalne', warstwa:'budynki', q:b => `nwr["building"~"^(apartments|residential|house|detached|semidetached_house|terrace|dormitory)$"](${b});`},
+  wlasny:     {nazwa:'Własny tag…', warstwa:null, q:null}
+};
+function opcjeWarstw(wybrana){ return stan.warstwy.filter(w => !ukryta(w)).map(w => `<option value="${w.id}"${w.id === wybrana ? ' selected' : ''}>${esc(w.nazwa)}</option>`).join(''); }
+function otworzOSM(){
+  $('osm-preset').innerHTML = Object.entries(OSM_PRESETY).filter(([, p]) => !ukryta(warstwa(p.warstwa))).map(([k,p]) => `<option value="${k}">${esc(p.nazwa)}</option>`).join('');
+  osmPresetZmiana();
+  $('osm-info').innerHTML = map.getZoom() < 14
+    ? '⚠️ Przybliż mapę (obszar jest za duży). Pobieramy obiekty z <b>widocznej części mapy</b>.'
+    : 'Pobieramy obiekty z <b>widocznej części mapy</b>. Obiekty pobrane wcześniej zostaną pominięte. Dane: © współtwórcy OpenStreetMap (ODbL).';
+  $('dlg-osm').returnValue = '';
+  $('dlg-osm').showModal();
+}
+function osmPresetZmiana(){
+  const p = OSM_PRESETY[$('osm-preset').value];
+  $('osm-wlasny').style.display = p.q ? 'none' : '';
+  $('osm-cel').innerHTML = opcjeWarstw(p.warstwa || aktywna);
+}
+$('dlg-osm').addEventListener('close', () => { if($('dlg-osm').returnValue === 'ok') pobierzOSM(); });
+
+function osmGeom(el){
+  const zamk = c => c.length >= 4 && c[0][0] === c[c.length-1][0] && c[0][1] === c[c.length-1][1];
+  if(el.type === 'node') return {type:'Point', coordinates:[el.lon, el.lat]};
+  if(el.type === 'way'){
+    const c = (el.geometry || []).filter(Boolean).map(p => [p.lon, p.lat]);
+    if(c.length < 2) return null;
+    return zamk(c) && !(el.tags && el.tags.highway) ? {type:'Polygon', coordinates:[c]} : {type:'LineString', coordinates:c};
+  }
+  if(el.type === 'relation'){
+    const r = (el.members || []).filter(m => m.type === 'way' && m.role !== 'inner' && m.geometry)
+      .map(m => m.geometry.filter(Boolean).map(p => [p.lon, p.lat])).filter(zamk);
+    if(!r.length) return null;
+    return r.length === 1 ? {type:'Polygon', coordinates:[r[0]]} : {type:'MultiPolygon', coordinates:r.map(x => [x])};
+  }
+  return null;
+}
+function osmDane(t, w){
+  const pojemnosc = () => {
+    if(num(t.capacity) !== null) return num(t.capacity);
+    let s = 0, f = false;
+    Object.entries(t).forEach(([k,v]) => { if(/^parking:.*capacity$/.test(k) && num(v) !== null){ s += num(v); f = true; } });
+    return f ? s : null;
+  };
+  const rodzaj = () => t.parking || Object.entries(t).filter(([k]) => /^parking:(lane:)?(both|left|right)$/.test(k)).map(([,v]) => v).find(v => SLOWNIK[v]) || null;
+  const dostep = t.fee === 'yes' ? 'płatny' : t.access === 'private' ? 'prywatny' : t.access === 'customers' ? 'dla klientów'
+               : ['residents','permissive','permit'].includes(t.access) ? 'dla mieszkańców' : ['yes','public'].includes(t.access) ? 'ogólnodostępny' : null;
+  const d = {};
+  w.pola.forEach(p => {
+    let v = null;
+    if(p.rola === 'inw') v = t['capacity:disabled'];
+    else if(p.rola === 'rodz') v = t['capacity:parent'];
+    else if(p.k === 'miejsca' || (p.rola === 'miejsca' && p.k !== 'miejsca_garaz')) v = pojemnosc();
+    else if(p.k === 'mieszkania' || p.rola === 'mieszkania') v = t['building:flats'];
+    else if(p.k === 'adres') v = [t['addr:street'], t['addr:housenumber']].filter(Boolean).join(' ') || null;
+    else if(p.k === 'nazwa') v = t.name || null;
+    else if(p.k === 'rodzaj') v = rodzaj();
+    else if(p.k === 'dostep') v = dostep;
+    else if(p.k === 'zarzadca') v = t.operator || null;
+    else if(has(t[p.k])) v = t[p.k];
+    d[p.k] = normalizuj(p, v);
+  });
+  return d;
+}
+async function pobierzOSM(){
+  const p = OSM_PRESETY[$('osm-preset').value], wId = $('osm-cel').value, w = warstwa(wId);
+  if(map.getZoom() < 14){ toast('Przybliż mapę i spróbuj ponownie'); return; }
+  const b = map.getBounds(), bb = [b.getSouth(), b.getWest(), b.getNorth(), b.getEast()].map(x => x.toFixed(6)).join(',');
+  let q;
+  if(p.q) q = p.q(bb);
+  else {
+    const k = $('osm-k').value.replace(/["\\]/g, '').trim(), v = $('osm-v').value.replace(/["\\]/g, '').trim();
+    if(!k){ toast('Podaj klucz tagu'); return; }
+    q = `nwr["${k}"${v ? `="${v}"` : ''}](${bb});`;
+  }
+  toast('Pobieram dane z OpenStreetMap…', 20000);
+  try {
+    const r = await fetch(OVERPASS, {method:'POST', body:'data=' + encodeURIComponent(`[out:json][timeout:60];(${q});out geom;`), headers:{'Content-Type':'application/x-www-form-urlencoded'}});
+    if(!r.ok) throw new Error('HTTP ' + r.status);
+    const js = await r.json();
+    const juz = new Set(stan.obiekty.map(kluczOsm).filter(Boolean));
+    let n = 0, pom = 0;
+    (js.elements || []).forEach(el => {
+      let g = osmGeom(el); if(!g){ pom++; return; }
+      if(juz.has(wId + ':' + el.type + '/' + el.id)){ pom++; return; }
+      if(w.geometria === 'auto' && g.type !== 'Point') g = {type:'Point', coordinates:srodek(g)};
+      const dane = osmDane(el.tags || {}, w);
+      if(w.geometria === 'auto') dane.kat = 0;
+      stan.obiekty.push({id:uid(), w:wId, geom:g, dane, atrybuty:el.tags || {}, osm:{type:el.type, id:el.id}, autor:'OSM', utworzono:new Date().toISOString(), zmiany:[]});
+      n++;
+    });
+    zapisz();
+    toast(`OSM: dodano ${n} obiektów do „${w.nazwa}”` + (pom ? `, pominięto ${pom} (już są albo bez kształtu)` : ''), 4000);
+  } catch(e){
+    toast('Nie udało się pobrać z OSM (' + e.message + '). Spróbuj za chwilę lub przybliż mapę.', 5000);
+  }
+}
+
+/* ============================================================
+   IMPORT GeoJSON
+   ============================================================ */
+function pierwszaWspolrzedna(g){
+  let c = g && (g.coordinates || (g.geometries && g.geometries[0] && g.geometries[0].coordinates));
+  while(Array.isArray(c) && Array.isArray(c[0])) c = c[0];
+  return c;
+}
+function wykryjUklad(fc){
+  const nazwa = (fc.crs && fc.crs.properties && fc.crs.properties.name) || '';
+  if(/2180/.test(nazwa)) return 'EPSG:2180';
+  if(/2178/.test(nazwa)) return 'EPSG:2178';
+  const f = (fc.features || []).find(f => f.geometry), c = f && pierwszaWspolrzedna(f.geometry);
+  if(!c) return null;
+  if(Math.abs(c[0]) <= 180 && Math.abs(c[1]) <= 90) return 'EPSG:4326';
+  return c[0] > 1e6 ? 'EPSG:2178' : 'EPSG:2180';
+}
+function przelicz(g, z){
+  if(z === 'EPSG:4326' || !g) return g;
+  const p = c => Array.isArray(c[0]) ? c.map(p) : proj4(z, 'EPSG:4326', [c[0], c[1]]);
+  if(g.type === 'GeometryCollection') return {...g, geometries:g.geometries.map(x => przelicz(x, z))};
+  return {...g, coordinates:p(g.coordinates)};
+}
+function zgadnijPole(p, klucze){
+  const low = s => bezPl(s);
+  let k = klucze.find(k => low(k) === low(p.k) || low(k) === low(p.l));
+  if(k) return k;
+  const re = p.rola === 'inw' ? /niepeln|inwal|disabled/i : p.rola === 'rodz' ? /rodzin|dziec|parent/i
+           : (p.k === 'miejsca' || (p.rola === 'miejsca' && p.k !== 'miejsca_garaz')) ? /miejsc|capacity|pojemn/i
+           : p.k === 'miejsca_garaz' ? /gara|podziem/i
+           : (p.k === 'mieszkania' || p.rola === 'mieszkania') ? /mieszk|lokal|flats/i
+           : p.k === 'adres' ? /adres|address/i : p.k === 'nazwa' ? /^name$|nazwa/i : p.k === 'rodzaj' ? /rodzaj|^parking$/i
+           : p.k === 'dzialka' ? /dzia/i : p.k === 'zarzadca' ? /spoldz|zarzad|operator/i : null;
+  return re ? (klucze.find(k => re.test(bezPl(k))) || '') : '';
+}
+function importujDoWarstwy(features, uklad, wId, mapa, zrodlo){
+  const w = warstwa(wId), juz = new Set(stan.obiekty.map(kluczOsm).filter(Boolean));
+  let n = 0, pom = 0;
+  features.forEach(ft => {
+    if(!ft.geometry){ pom++; return; }
+    const p = ft.properties || {}, osmId = osmZIdentyfikatora(p);
+    if(osmId && juz.has(wId + ':' + osmId.type + '/' + osmId.id)){ pom++; return; }
+    const dane = {};
+    w.pola.forEach(pl => { dane[pl.k] = mapa[pl.k] ? normalizuj(pl, p[mapa[pl.k]]) : null; });
+    let g = przelicz(ft.geometry, uklad);
+    if(w.geometria === 'auto' && g.type !== 'Point') g = {type:'Point', coordinates:srodek(g)};
+    stan.obiekty.push({id:uid(), w:wId, geom:g, dane, atrybuty:p, osm:osmId, autor:zrodlo, utworzono:new Date().toISOString(), zmiany:[]});
+    n++;
+  });
+  return {n, pom};
+}
+
+let imp = null;
+function wczytajPlik(e){
+  const f = e.target.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = ev => {
+    e.target.value = '';
+    let fc;
+    try { fc = JSON.parse(ev.target.result); } catch(err){ toast('To nie jest poprawny plik GeoJSON'); return; }
+    if(fc.type === 'Feature') fc = {type:'FeatureCollection', features:[fc]};
+    if(fc.typ === 'gildia-zadanie'){ fc.features = fc.features || []; wczytajZadanie(fc); return; }
+    if(fc.typ === 'gildia-wynik'){ if(stan.zadanie){ toast('To plik z wynikiem — wczytuje go koordynator na swojej mapie', 5000); return; } komunikatWynikow([przyjmijWynik(fc, f.name)]); return; }
+    if(!fc.features || !fc.features.length){ toast('W pliku nie ma obiektów'); return; }
+    const uklad = wykryjUklad(fc);
+    if(!uklad){ toast('Nie rozpoznano współrzędnych'); return; }
+    if(fc.features.every(ft => ft.properties && ft.properties.warstwa && ft.properties.id)){
+      (fc.warstwy || []).forEach(w => { if(!warstwa(w.id)) stan.warstwy.push(w); });
+      fc.features.forEach(ft => {
+        const p = ft.properties; let w = warstwa(p.warstwa);
+        if(!w){ w = {id:p.warstwa, nazwa:p.warstwa, kolor:PALETA[stan.warstwy.length % PALETA.length], geometria:'any', z:stan.warstwy.length, widoczna:true, pola:[]}; stan.warstwy.push(w); }
+        const dane = {}; w.pola.forEach(pl => { dane[pl.k] = p[pl.k] ?? null; });
+        const o = {id:p.id, kod:p.kod || null, w:w.id, geom:przelicz(ft.geometry, uklad), dane, atrybuty:p.atrybuty || {}, osm:osmZIdentyfikatora({id:p.osm}), autor:p.autor || '', utworzono:p.utworzono || new Date().toISOString(), zmiany:[]};
+        const i = stan.obiekty.findIndex(x => x.id === o.id);
+        if(i >= 0) stan.obiekty[i] = o; else stan.obiekty.push(o);
+      });
+      zapisz(); toast('Wczytano obiektów: ' + fc.features.length); return;
+    }
+    const klucze = [...new Set(fc.features.flatMap(ft => Object.keys(ft.properties || {})))];
+    imp = {fc, uklad, nazwa:f.name.replace(/\.(geo)?json$/i, ''), klucze};
+    const typy = [...new Set(fc.features.map(ft => ft.geometry && ft.geometry.type).filter(Boolean))].join(', ');
+    $('imp-info').innerHTML = `Plik <b>${esc(f.name)}</b>: ${fc.features.length} obiektów (${esc(typy)}), układ <b>${uklad}</b>, ${klucze.length} pól.`;
+    $('imp-cel').innerHTML = opcjeWarstw(aktywna) + `<option value="__nowa">➕ Nowa warstwa „${esc(imp.nazwa)}”</option>`;
+    renderMapowanie();
+    $('dlg-imp').returnValue = '';
+    $('dlg-imp').showModal();
+  };
+  r.readAsText(f);
+}
+function przyklad(k){ const ft = imp.fc.features.find(ft => ft.properties && has(ft.properties[k])); return ft ? String(ft.properties[k]).slice(0, 18) : ''; }
+function renderMapowanie(){
+  const cel = $('imp-cel').value;
+  if(cel === '__nowa'){ $('imp-map').innerHTML = `<p class="help">Powstanie nowa warstwa z polami: ${imp.klucze.map(esc).join(', ') || '(brak)'}. Nazwy i role pól zmienisz potem przyciskiem ✎.</p>`; return; }
+  const w = warstwa(cel);
+  const opcje = wyb => '<option value="">— nie wczytuj —</option>' + imp.klucze.map(k => `<option value="${esc(k)}"${k === wyb ? ' selected' : ''}>${esc(k)}${przyklad(k) ? ' (np. ' + esc(przyklad(k)) + ')' : ''}</option>`).join('');
+  $('imp-map').innerHTML = '<div class="help" style="margin-bottom:6px">Które pole z pliku trafia do którego pola warstwy:</div>' +
+    w.pola.map(p => `<div class="map-row"><span>${esc(p.l)}</span><select data-k="${p.k}">${opcje(zgadnijPole(p, imp.klucze))}</select></div>`).join('');
+}
+$('dlg-imp').addEventListener('close', () => {
+  if($('dlg-imp').returnValue !== 'ok' || !imp){ imp = null; return; }
+  let wId = $('imp-cel').value; const mapa = {};
+  if(wId === '__nowa'){
+    const pola = imp.klucze.slice(0, 25).map(k => {
+      const wart = imp.fc.features.map(ft => ft.properties && ft.properties[k]).filter(has);
+      const p = {k:slug(k), l:k, t:(wart.length && wart.every(v => num(v) !== null)) ? 'number' : 'text'};
+      if(/miejsc|capacity/i.test(k)) p.rola = 'miejsca';
+      else if(/mieszk|lokal|flats/i.test(k)) p.rola = 'mieszkania';
+      else if(/^name$|nazwa|adres/i.test(k)) p.rola = 'nazwa';
+      mapa[p.k] = k;
+      return p;
+    });
+    wId = slug(imp.nazwa); while(warstwa(wId)) wId += '_2';
+    stan.warstwy.unshift({id:wId, nazwa:imp.nazwa, kolor:PALETA[stan.warstwy.length % PALETA.length], geometria:'any', widoczna:true, pola});
+  } else {
+    $('imp-map').querySelectorAll('select[data-k]').forEach(s => { mapa[s.dataset.k] = s.value; });
+  }
+  const {n, pom} = importujDoWarstwy(imp.fc.features, imp.uklad, wId, mapa, 'import: ' + imp.nazwa);
+  imp = null;
+  zapisz(); przybliz(wId);
+  toast(`Wczytano ${n} obiektów` + (pom ? `, pominięto ${pom}` : ''));
+});
+
+async function wczytajDaneProjektu(){
+  if(zPliku){ toast('Uruchom mapę przez „uruchom-mape.bat”, aby wczytać dane projektu'); return; }
+  const btn = $('btn-projekt'); btn.disabled = true;
+  const wynik = [];
+  for(const [plik, wId] of [['dane/budynki-slichowice.geojson', 'budynki'], ['dane/parkingi-kielce-osm.geojson', 'parkingi']]){
+    const w = warstwa(wId);
+    if(!w){ wynik.push(`brak warstwy ${wId}`); continue; }
+    try {
+      const fc = await (await fetch(plik)).json();
+      const klucze = [...new Set(fc.features.flatMap(ft => Object.keys(ft.properties || {})))];
+      const mapa = {}; w.pola.forEach(p => { mapa[p.k] = zgadnijPole(p, klucze); });
+      if(wId === 'parkingi') mapa.rodzaj = 'rodzaj_osm';
+      if(wId === 'budynki') mapa.zrodlo = '';
+      const {n, pom} = importujDoWarstwy(fc.features, wykryjUklad(fc), wId, mapa, 'projekt 2020');
+      if(wId === 'budynki') stan.obiekty.forEach(o => { if(o.w === 'budynki' && o.autor === 'projekt 2020' && has(o.dane.mieszkania) && !o.dane.zrodlo) o.dane.zrodlo = 'projekt 2020'; });
+      wynik.push(`${w.nazwa}: +${n}` + (pom ? ` (pominięto ${pom})` : ''));
+    } catch(e){ wynik.push(`${plik}: błąd`); }
+  }
+  btn.disabled = false;
+  zapisz(); przybliz('budynki');
+  toast(wynik.join(' · '), 5000);
+}
+
+/* ============================================================
+   EXCEL ZE SPÓŁDZIELNI → budynki (dopasowanie po adresie)
+   ============================================================ */
+function zaladujXLSX(){
+  if(window.XLSX) return Promise.resolve();
+  return new Promise((ok, err) => {
+    const s = document.createElement('script');
+    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+    s.onload = ok; s.onerror = () => err(new Error('nie udało się wczytać obsługi Excela'));
+    document.head.appendChild(s);
+  });
+}
+// klucz adresu: ostatnie słowo nazwy ulicy + numer, np. „ul. M. Raciborskiego 16 A” -> „raciborskiego|16a”
+function rozbijAdres(a){
+  const m = String(a ?? '').trim().match(/^(.*?\D)[\s,]*(\d+\s*[a-zA-Z]?(?:\s*[\/-]\s*\d+\s*[a-zA-Z]?)?)\s*$/);
+  return m ? [m[1], m[2]] : [String(a ?? ''), ''];
+}
+function kluczAdresu(ulica, numer){
+  const slowa = bezPl(ulica).replace(/\b(ul|al|os|pl|aleja|ulica|osiedle)\b\.?/g, ' ').replace(/[^a-z0-9 ]/g, ' ').trim().split(/\s+/).filter(Boolean);
+  const nr = bezPl(numer).replace(/^nr\.?/, '').replace(/\s+/g, '');
+  return slowa.length && nr ? slowa[slowa.length - 1] + '|' + nr : null;
+}
+function kluczBudynku(o){
+  const a = o.atrybuty || {};
+  if(has(a['addr:street']) && has(a['addr:housenumber'])) return kluczAdresu(a['addr:street'], a['addr:housenumber']);
+  if(has(o.dane && o.dane.adres)){ const [u, n] = rozbijAdres(o.dane.adres); return kluczAdresu(u, n); }
+  return null;
+}
+
+let xls = null;
+async function wczytajExcel(e){
+  const f = e.target.files[0]; if(!f) return;
+  e.target.value = '';
+  if(!warstwa('budynki')){ toast('Brak warstwy „Budynki mieszkalne”'); return; }
+  try {
+    await zaladujXLSX();
+    const wb = XLSX.read(await f.arrayBuffer(), {type:'array'});
+    xls = {wb, nazwa:f.name};
+    $('xls-info').innerHTML = `Plik <b>${esc(f.name)}</b>. Wskaż kolumny — narzędzie dopasuje wiersze do budynków po adresie (ulica + numer).`;
+    $('xls-arkusz').innerHTML = wb.SheetNames.map(n => `<option>${esc(n)}</option>`).join('');
+    $('xls-zrodlo').value = f.name.replace(/\.[^.]+$/, '');
+    xlsArkusz();
+    $('dlg-xls').returnValue = '';
+    $('dlg-xls').showModal();
+  } catch(err){ toast('Nie udało się otworzyć pliku: ' + err.message, 5000); }
+}
+function xlsArkusz(){
+  const ws = xls.wb.Sheets[$('xls-arkusz').value];
+  xls.wiersze = XLSX.utils.sheet_to_json(ws, {header:1, defval:'', raw:false}).filter(r => r.some(c => has(String(c).trim())));
+  const i = xls.wiersze.slice(0, 15).findIndex(r => r.some(c => /ulica|adres|mieszk|lokal|numer/i.test(bezPl(c))));
+  $('xls-nag').value = (i >= 0 ? i : 0) + 1;
+  xlsKolumny();
+}
+function xlsKolumny(){
+  const h = Math.max(1, num($('xls-nag').value) || 1) - 1;
+  const nag = (xls.wiersze[h] || []).map((c, i) => String(c).trim() || 'Kolumna ' + XLSX.utils.encode_col(i));
+  xls.h = h; xls.nag = nag;
+  const dane = xls.wiersze.slice(h + 1, h + 6);
+  $('xls-podglad').innerHTML = `<table><tr>${nag.map(c => `<th>${esc(c)}</th>`).join('')}</tr>${dane.map(r => `<tr>${nag.map((_, i) => `<td>${esc(r[i] ?? '')}</td>`).join('')}</tr>`).join('')}</table>`;
+  const zgad = re => { const i = nag.findIndex(c => re.test(bezPl(c))); return i; };
+  const kol = [
+    ['ulica', 'Ulica', zgad(/^ulica|street/)],
+    ['numer', 'Numer budynku', zgad(/numer|number|^nr|budynk/)],
+    ['adres', 'Albo: pełny adres w jednej kolumnie', zgad(/adres/)],
+    ['mieszkania', 'Liczba mieszkań', zgad(/mieszk|lokal/)],
+    ['miejsca_garaz', 'Miejsca w garażu podziemnym', zgad(/gara|podziem/)],
+    ['dzialka', 'Działka ewidencyjna', zgad(/dzia/)],
+    ['zarzadca', 'Spółdzielnia / zarządca', zgad(/spoldz|zarzad|^nazwa/)]
+  ];
+  const opcje = wyb => '<option value="-1">— brak —</option>' + nag.map((c, i) => `<option value="${i}"${i === wyb ? ' selected' : ''}>${esc(c)}</option>`).join('');
+  $('xls-map').innerHTML = kol.map(([k, l, i]) => `<div class="map-row"><span>${l}</span><select data-k="${k}">${opcje(i)}</select></div>`).join('');
+}
+$('dlg-xls').addEventListener('close', () => {
+  if($('dlg-xls').returnValue !== 'ok' || !xls){ xls = null; return; }
+  const kol = {}; $('xls-map').querySelectorAll('select[data-k]').forEach(s => { kol[s.dataset.k] = +s.value; });
+  if(kol.mieszkania < 0){ toast('Wskaż kolumnę z liczbą mieszkań'); xls = null; return; }
+  if(kol.adres < 0 && (kol.ulica < 0 || kol.numer < 0)){ toast('Wskaż ulicę i numer albo pełny adres'); xls = null; return; }
+  const zrodlo = $('xls-zrodlo').value.trim();
+  // indeks budynków
+  const indeks = new Map();
+  stan.obiekty.filter(o => o.w === 'budynki').forEach(o => { const k = kluczBudynku(o); if(k){ if(!indeks.has(k)) indeks.set(k, []); indeks.get(k).push(o); } });
+  const brak = [], wiele = []; let dop = 0;
+  xls.wiersze.slice(xls.h + 1).forEach(r => {
+    const v = i => i >= 0 ? String(r[i] ?? '').trim() : '';
+    let ulica = v(kol.ulica), numer = v(kol.numer);
+    if((!ulica || !numer) && kol.adres >= 0) [ulica, numer] = rozbijAdres(v(kol.adres));
+    if(!ulica && !numer) return;
+    const k = kluczAdresu(ulica, numer), cele = k ? indeks.get(k) : null;
+    const opis = `${ulica} ${numer}`.trim();
+    if(!cele){ brak.push([opis, v(kol.mieszkania)]); return; }
+    if(cele.length > 1) wiele.push(opis);
+    const o = cele[0];
+    const ustaw = (pole, i, liczba) => { const x = v(i); if(i >= 0 && has(x)) o.dane[pole] = liczba ? num(x) : x; };
+    ustaw('mieszkania', kol.mieszkania, true);
+    ustaw('miejsca_garaz', kol.miejsca_garaz, true);
+    ustaw('dzialka', kol.dzialka, false);
+    ustaw('zarzadca', kol.zarzadca, false);
+    if(zrodlo) o.dane.zrodlo = zrodlo;
+    if(!has(o.dane.adres)) o.dane.adres = opis;
+    o.zmiany = [...(o.zmiany || []), {kto:user.nick || 'excel', kiedy:new Date().toISOString(), co:'excel: ' + xls.nazwa}];
+    dop++;
+  });
+  xls = null;
+  zapisz();
+  window._csvBrak = '\ufeff' + 'Adres;Liczba mieszkań\n' + brak.map(([a, m]) => `"${a.replace(/"/g,'""')}";${m}`).join('\n');
+  komunikat('Wynik dopasowania',
+    `<p><b>${dop}</b> budynków uzupełnionych.</p>
+     ${brak.length ? `<p style="margin-top:8px"><b>${brak.length}</b> adresów bez budynku na mapie — najczęściej budynku nie ma jeszcze w warstwie. Pobierz budynki z OSM dla tego obszaru i wczytaj Excel ponownie albo obrysuj brakujące.</p>
+       <div class="preview" style="margin-top:8px"><table>${brak.slice(0, 60).map(([a, m]) => `<tr><td>${esc(a)}</td><td class="n">${esc(m)}</td></tr>`).join('')}</table></div>` : ''}
+     ${wiele.length ? `<p class="help">Adresy pasujące do kilku obiektów (uzupełniono pierwszy): ${wiele.slice(0, 10).map(esc).join(', ')}</p>` : ''}`,
+    brak.length ? `<button type="button" class="btn" onclick="pobierzPlik('niedopasowane-adresy.csv', window._csvBrak, 'text/csv')">⇩ Lista niedopasowanych</button>` : '');
+});
+
+function szablonSpoldzielni(){
+  const b = map.getBounds();
+  const bud = stan.obiekty.filter(o => o.w === 'budynki' && (c => c && b.contains([c[1], c[0]]))(srodek(o.geom)));
+  if(!bud.length){ toast('Brak budynków w widocznej części mapy — pobierz je z OSM'); return; }
+  const wiersze = bud.map(o => {
+    const a = o.atrybuty || {};
+    const [u, n] = has(a['addr:street']) ? [a['addr:street'], a['addr:housenumber'] || ''] : rozbijAdres(o.dane.adres || '');
+    return [o.dane.zarzadca || '', u, n, o.dane.mieszkania ?? '', o.dane.miejsca_garaz ?? '', o.dane.dzialka || ''];
+  }).filter(r => r[1]).sort((x, y) => (x[1] + x[2]).localeCompare(y[1] + y[2], 'pl', {numeric:true}));
+  const q = v => `"${String(v).replace(/"/g, '""')}"`;
+  const csv = '\ufeff' + ['Spółdzielnia / zarządca','Ulica','Numer budynku','Liczba mieszkań','Miejsca w garażu podziemnym','Działka ewidencyjna'].map(q).join(';') + '\n' + wiersze.map(r => r.map(q).join(';')).join('\n');
+  pobierzPlik('szablon-lokale-spoldzielnia.csv', csv, 'text/csv');
+  toast(`Szablon: ${wiersze.length} budynków z adresem`);
+}
+
+/* ============================================================
+   EKSPORT
+   ============================================================ */
+function featureZObiektu(o){
+  return {type:'Feature', geometry:o.geom, properties:{id:o.id, kod:o.kod || null, warstwa:o.w, ...(o.dane || {}),
+    osm: o.osm ? o.osm.type + '/' + o.osm.id : null, autor:o.autor, utworzono:o.utworzono, zmian:(o.zmiany || []).length}};
+}
+function obiektZFeature(ft, w){
+  const p = ft.properties || {}, dane = {};
+  w.pola.forEach(pl => { dane[pl.k] = p[pl.k] ?? null; });
+  return {id:p.id, kod:p.kod || null, w:w.id, geom:ft.geometry, dane, atrybuty:{}, osm:osmZIdentyfikatora({id:p.osm}), autor:p.autor || '', utworzono:p.utworzono || new Date().toISOString(), zmiany:[]};
+}
+function eksport(wId){
+  const obj = stan.obiekty.filter(o => !wId || o.w === wId);
+  if(!obj.length){ toast('Brak obiektów do eksportu'); return; }
+  const fc = {type:'FeatureCollection', warstwy: wId ? [warstwa(wId)] : stan.warstwy,
+    features: obj.map(featureZObiektu)};
+  pobierzPlik((wId ? slug(warstwa(wId).nazwa) : 'mapa-parkingow') + '-' + new Date().toISOString().slice(0,10) + '.geojson', JSON.stringify(fc), 'application/geo+json');
+}
+function wyczysc(){
+  if(!confirm('Usunąć wszystkie obiekty ze wszystkich warstw? Warstwy i ich pola zostaną. Najpierw zrób eksport, jeśli chcesz zachować dane.')) return;
+  stan.obiekty = []; zapisz();
+}
+
+document.addEventListener('keydown', e => {
+  if(e.key !== 'Escape'){ skrot(e); return; }
+  zamknijDymek();
+  if(handler){ handler.disable(); handler = null; }
+  if(edytowany) zakonczEdycje(false);
+  if(przesuwany) przerwijPrzesuwanie();
+  if(trybAuta) wylaczTrybAuta();
+  if(trybSV) przerwijSV();
+});
+
+// skróty dla wybranego obiektu: D — dane, E — edycja kształtu (auto: przesuń; w trakcie edycji: zapisz), U — usuń
+function skrot(e){
+  if(e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+  const t = e.target;
+  if(t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable)) return;
+  if(document.querySelector('dialog[open]')) return;
+  const k = e.key.toLowerCase();
+  if(!['d','e','u','s','w','p','m'].includes(k)) return;
+  if(edytowany){ if(k === 'e'){ e.preventDefault(); zakonczEdycje(true); } return; }
+  if(przesuwany || trybSV || (handler && handler.enabled && handler.enabled())) return;
+  // rysowanie: W — wielokąt, P — prostokąt, M — auto (miejsce postojowe)
+  if(k === 'w' || k === 'p'){ e.preventDefault(); zamknijDymek(); rysujNarzedziem(k === 'w' ? 'polygon' : 'rect'); return; }
+  if(k === 'm'){ e.preventDefault(); zamknijDymek(); rysujNarzedziem('auto'); return; }
+  if(!wybrany || trybAuta) return;
+  const o = znajdz(wybrany), w = o && warstwa(o.w); if(!o || !w) return;
+  e.preventDefault(); zamknijDymek();
+  if(k === 'd') edytujDane(o.id);
+  else if(k === 'e'){ if(w.geometria === 'auto' && o.geom.type === 'Point') przesun(o.id); else edytujKsztalt(o.id); }
+  else if(k === 'u') usun(o.id);
+  else if(k === 's') streetView(o.id);
+}
+// narzędzie ze skrótu; jeśli aktywna warstwa go nie ma — przełącz na pierwszą, która ma (dla obszarów najpierw parkingi)
+function rysujNarzedziem(n){
+  if(n === 'auto' && trybAuta){ wylaczTrybAuta(); return; }
+  const ma = w => w && !ukryta(w) && NARZ[w.geometria || 'any'].includes(n);
+  if(!ma(warstwa(aktywna))){
+    const c = (n !== 'auto' && ma(warstwa('parkingi'))) ? warstwa('parkingi') : stan.warstwy.find(ma);
+    if(!c){ toast('Żadna warstwa nie ma tego narzędzia'); return; }
+    ustawAktywna(c.id); toast('Rysujesz w: ' + c.nazwa, 1500);
+  }
+  rysuj(n);
+}
+
+/* panele boczne: uchwyt — klik zwija / rozwija, przeciągnięcie zmienia szerokość (zapamiętane w ustawieniach) */
+function ustawPanele(){
+  ['lewy', 'prawy'].forEach(s => {
+    const el = $(s), u = (user.panele || {})[s] || {};
+    el.classList.toggle('zwiniety', !!u.zwiniety);
+    el.style.width = u.szer ? u.szer + 'px' : '';
+    $('uchwyt-' + s).textContent = s === 'lewy' ? (u.zwiniety ? '›' : '‹') : (u.zwiniety ? '‹' : '›');
+  });
+  setTimeout(() => map.invalidateSize(), 230);
+}
+['lewy', 'prawy'].forEach(s => {
+  const u = $('uchwyt-' + s);
+  u.addEventListener('pointerdown', e => {
+    e.preventDefault(); u.setPointerCapture(e.pointerId);
+    const el = $(s), x0 = e.clientX, w0 = el.classList.contains('zwiniety') ? 0 : el.getBoundingClientRect().width;
+    let ruch = false;
+    const mv = ev => {
+      const dx = ev.clientX - x0; if(Math.abs(dx) > 4) ruch = true; if(!ruch) return;
+      el.classList.remove('zwiniety'); el.style.transition = 'none';
+      el.style.width = Math.max(0, Math.min(640, w0 + (s === 'lewy' ? dx : -dx))) + 'px';
+      map.invalidateSize();
+    };
+    const up = () => {
+      u.removeEventListener('pointermove', mv); u.removeEventListener('pointerup', up); el.style.transition = '';
+      user.panele = user.panele || {}; const pn = user.panele[s] = user.panele[s] || {};
+      if(!ruch) pn.zwiniety = !pn.zwiniety;
+      else { const w = el.getBoundingClientRect().width; if(w < 200) pn.zwiniety = true; else { pn.zwiniety = false; pn.szer = Math.round(w); } }
+      zapiszUsera(); ustawPanele();
+    };
+    u.addEventListener('pointermove', mv); u.addEventListener('pointerup', up);
+  });
+});
+ustawPanele();
+
+// instrukcja otwarta przy pierwszej wizycie
+try {
+  if(!localStorage.getItem('gildia_instrukcja')) $('instrukcja').open = true;
+  $('instrukcja').addEventListener('toggle', () => { try { localStorage.setItem('gildia_instrukcja', '1'); } catch(e){} });
+} catch(e){ $('instrukcja').open = true; }
+
+/* ============================================================
+   KONKURS: przydział → paczka dla uczestnika → wynik → sprawdzenie → punkty
+   Uczestnik: stan.zadanie = {kod, nick, termin, przydzialId, granica}; obiekty z paczki mają o.baza (dane w chwili wydania)
+   Koordynator: o.weryfikacja = {status: 'do sprawdzenia'|'przyjęty'|'odrzucony', punkty, opis, flagi, osoba, nick, nowy, usun, baza, bazaGeom, region}
+   ============================================================ */
+const wykluczony = o => !!(o.weryfikacja && ((o.weryfikacja.status === 'odrzucony' && o.weryfikacja.nowy) || (o.weryfikacja.status === 'przyjęty' && o.weryfikacja.usun)));
+const czeka = o => !!(o.weryfikacja && o.weryfikacja.status === 'do sprawdzenia');
+const pozaRegionem = g => !!(stan.zadanie && stan.zadanie.granica && g && !wPoligonie(srodek(g), stan.zadanie.granica));
+function wierzcholki(g){ const out = []; const f = c => typeof c[0] === 'number' ? out.push(c) : c.forEach(f); if(g && g.coordinates) f(g.coordinates); return out; }
+const dystans = (a, b) => L.latLng(a[1], a[0]).distanceTo(L.latLng(b[1], b[0]));
+const maMiejsca = w => !!(w && !w.strefa && !w.przydzial && w.pola.some(p => p.rola === 'miejsca'));
+
+// ile punktów jest wart obiekt względem danych bazowych (baza = null → obiekt nowy)
+function ocen(o, baza, region, lista = stan.obiekty){
+  const w = warstwa(o.w), r = {punkty:0, opis:'', flagi:[]};
+  if(!w || w.przydzial || w.strefa || !o.geom) return r;
+  const c = srodek(o.geom);
+  if(region && !wPoligonie(c, region)){ r.flagi.push('poza przydzielonym regionem — 0 pkt'); return r; }
+  const d = o.dane || {}, i = lista.indexOf(o);
+  if(w.postoj){
+    if(baza) return r;
+    const dup = lista.some((x, j) => j < i && x.w === o.w && !wykluczony(x) && x.geom.type === 'Point' && o.geom.type === 'Point' && dystans(c, x.geom.coordinates) < PUNKTY.duplikat_m);
+    if(dup){ r.flagi.push('duplikat — inne auto stoi w tym samym miejscu'); return r; }
+    r.punkty = PUNKTY.auto; r.opis = 'auto poza miejscem'; return r;
+  }
+  const pMi = w.pola.find(p => p.rola === 'miejsca'); if(!pMi) return r;
+  const mi = num(d[pMi.k]) || 0, mi0 = baza ? num(baza[pMi.k]) : null;
+  const spec = w.pola.filter(p => (p.rola === 'inw' || p.rola === 'rodz') && num(d[p.k]) !== null && !(baza && num(baza[p.k]) !== null)).length;
+  if(!baza){
+    if(!mi){ r.flagi.push('brak liczby miejsc — 0 pkt'); return r; }
+    const poli = /Polygon/.test(o.geom.type);
+    const nakl = poli && lista.find((x, j) => j < i && !wykluczony(x) && x.geom && /Polygon/.test(x.geom.type) && maMiejsca(warstwa(x.w)) && (wPoligonie(c, x.geom) || wPoligonie(srodek(x.geom), o.geom)));
+    if(nakl){ r.punkty = mi * PUNKTY.uzupelnienie; r.opis = `${mi} miejsc × ${PUNKTY.uzupelnienie} (nakłada się na istniejący obrys)`; r.flagi.push('nakłada się na istniejący obrys — policzone jak uzupełnienie'); }
+    else { r.punkty = mi * PUNKTY.nowy; r.opis = `nowy obrys: ${mi} miejsc × ${PUNKTY.nowy}`; }
+  } else if(mi && mi0 === null){ r.punkty = mi * PUNKTY.uzupelnienie; r.opis = `uzupełnione: ${mi} miejsc × ${PUNKTY.uzupelnienie}`; }
+  else if(mi0 !== null && mi !== mi0){ r.punkty = PUNKTY.poprawka; r.opis = 'poprawka liczby miejsc (ryczałt)'; r.flagi.push(`zmiana liczby miejsc: ${mi0} → ${mi || 'puste'}`); }
+  if(spec){ r.punkty += spec * PUNKTY.specjalne; r.opis += (r.opis ? ' + ' : '') + `${spec} × pole ♿/👶`; }
+  const pw = /Polygon/.test(o.geom.type) ? pole(o.geom) : null;
+  if(pw && mi && pw / mi < PUNKTY.min_m2) r.flagi.push(`dużo miejsc jak na powierzchnię: ${fmt(pw / mi, 1)} m² na miejsce`);
+  return r;
+}
+const flagiHTML = f => f && f.length ? `<ul>${f.map(x => `<li>⚠ ${esc(x)}</li>`).join('')}</ul>` : '';
+
+function werHTML(o){
+  if(stan.zadanie){
+    if(o.baza && !(o.zmiany && o.zmiany.length)) return '';
+    const r = ocen(o, o.baza || null, stan.zadanie.granica);
+    return `<div class="wer">Wstępnie <b>+${r.punkty} pkt</b>${r.opis ? ' — ' + esc(r.opis) : ''} <span class="muted">· liczą się po sprawdzeniu</span>${flagiHTML(r.flagi)}</div>`;
+  }
+  const v = o.weryfikacja; if(!v) return '';
+  if(v.status === 'do sprawdzenia') return `<div class="wer czeka"><b>Do sprawdzenia</b> · ${esc(v.nick || '')} <span class="kod" style="margin:0">${esc(v.osoba || '')}</span><br>
+    ${esc(v.opis || 'bez punktów')} → <b>+${v.punkty || 0} pkt</b>${flagiHTML(v.flagi)}
+    <div class="row"><button class="btn primary sm" onclick="decyzja('${o.id}', true)">✓ Przyjmij</button><button class="btn danger sm" onclick="decyzja('${o.id}', false)">✗ Odrzuć</button>
+    ${sprawdzanie ? '<button class="btn sm" onclick="nastepnyDoSprawdzenia()">Pomiń →</button>' : ''}</div></div>`;
+  return `<div class="wer ${v.status === 'przyjęty' ? 'ok' : 'nie'}">${v.status === 'przyjęty' ? '✓ Przyjęty' : '✗ Odrzucony'} · ${esc(v.nick || '')} · ${v.status === 'przyjęty' ? '+' + (v.punkty || 0) : 0} pkt</div>`;
+}
+
+/* --- koordynator: paczka dla uczestnika --- */
+function paczkaDlaUczestnika(id){
+  const o = znajdz(id); if(!o) return;
+  const d = o.dane || {}, nr = czystyKod(d.osoba);
+  if(!nr){ toast('Najpierw wpisz numer osoby w danych przydziału'); edytujDane(id); return; }
+  if(!czystyKod(user.kodMiasta) || !czystyKod(user.kodOsiedla)){ toast('Ustaw kod miejscowości i osiedla w ustawieniach'); otworzUstawienia(); return; }
+  const kod = [user.kodMiasta, user.kodOsiedla, nr].map(czystyKod).join('/');
+  const wRegionie = x => { const w = warstwa(x.w); if(!w || w.przydzial || wykluczony(x) || !x.geom) return false;
+    return wPoligonie(srodek(x.geom), o.geom) || wierzcholki(x.geom).some(c => wPoligonie(c, o.geom)); };
+  const obj = stan.obiekty.filter(wRegionie);
+  const fc = {type:'FeatureCollection', typ:'gildia-zadanie', wersja:WERSJA,
+    zadanie:{kod, nick:d.nick || '', termin:d.termin || '', przydzialId:o.id, granica:o.geom, wydano:new Date().toISOString()},
+    ranking: rankingOsob().filter(r => r.pkt > 0).map(r => ({nick:r.nick, pkt:r.pkt})),
+    warstwy: stan.warstwy.filter(w => !w.przydzial), features: obj.map(featureZObiektu)};
+  const plik = `zadanie-${kod.replace(/\//g, '-')}.geojson`;
+  pobierzPlik(plik, JSON.stringify(fc), 'application/geo+json');
+  if(!has(d.status)){ o.dane = d; d.status = 'przydzielony'; zapisz(); }
+  komunikat('Paczka gotowa', `<p>Plik <b>${esc(plik)}</b> pobrał się do folderu Pobrane: region <b>${esc(kod)}</b>${d.nick ? ' dla <b>' + esc(d.nick) + '</b>' : ''}, ${obj.length} obiektów na start.</p>
+    <p style="margin-top:8px">Wyślij go uczestnikowi na WhatsApp (📎 → Dokument). Uczestnik otwiera mapę i wczytuje plik przyciskiem <b>⇧ Plik GeoJSON</b>.</p>`);
+}
+
+/* --- uczestnik: wczytanie zadania, wynik --- */
+const KEY_KOPIA = 'gildia_mapa_kopia_przed_zadaniem';
+function wczytajZadanie(fc){
+  const z = fc.zadanie || {};
+  if(!z.kod || !z.granica){ toast('Plik zadania jest niekompletny'); return; }
+  if(stan.obiekty.length && !stan.zadanie){
+    if(!confirm(`Wczytać zadanie ${z.kod}? Mapa pokaże tylko Twój region. Obecne dane (${stan.obiekty.length} obiektów) zapiszą się jako kopia i wrócą po „Zakończ zadanie”. Dodatkowo pobierze się plik z kopią.`)) return;
+    eksport(null);
+    try { localStorage.setItem(KEY_KOPIA, JSON.stringify(stan)); } catch(e){ toast('Kopia nie zmieściła się w przeglądarce — zachowaj pobrany plik', 5000); }
+  } else if(stan.zadanie && !confirm(`Zastąpić obecne zadanie ${stan.zadanie.kod} zadaniem ${z.kod}? Niewysłane zmiany przepadną.`)) return;
+  const warstwy = (fc.warstwy || []).length ? fc.warstwy : JSON.parse(JSON.stringify(WARSTWY_DOMYSLNE.filter(w => !w.przydzial)));
+  const obiekty = [];
+  fc.features.forEach(ft => { const w = warstwy.find(x => x.id === (ft.properties || {}).warstwa); if(!w || !ft.geometry) return;
+    const o = obiektZFeature(ft, w); o.baza = JSON.parse(JSON.stringify(o.dane)); obiekty.push(o); });
+  z.ranking = Array.isArray(fc.ranking) ? fc.ranking : [];
+  stan = {wersja:WERSJA, warstwy, obiekty, zadanie:z, usuniete:[]};
+  if(!user.nick && z.nick){ user.nick = z.nick; $('nick').value = z.nick; zapiszUsera(); }
+  aktywna = (warstwy.find(w => w.id === 'parkingi') || warstwy[0] || {}).id || null;
+  wybrany = null; pokazPrefiks(); zapisz();
+  map.fitBounds(L.geoJSON(z.granica).getBounds(), {padding:[30, 30]});
+  komunikat(`Twoje zadanie: ${z.kod}`, `<p>Uzupełnij dane w obrysowanym na pomarańczowo regionie${z.termin ? ' do <b>' + esc(z.termin) + '</b>' : ''}.</p>
+    <ul style="margin:8px 0 0 18px;line-height:1.6"><li>wpisz liczbę miejsc w pustym obrysie — <b>${PUNKTY.uzupelnienie} pkt</b> za miejsce</li>
+    <li>narysuj brakujący parking z liczbą miejsc — <b>${PUNKTY.nowy} pkt</b> za miejsce</li>
+    <li>postaw auto parkujące poza miejscem — <b>${PUNKTY.auto} pkt</b></li>
+    <li>popraw złą liczbę albo zgłoś parking, którego nie ma — <b>${PUNKTY.poprawka} pkt</b></li></ul>
+    <p class="help" style="margin-top:8px">Nie masz pewności? Kliknij obiekt i otwórz <b>🚶 Street View</b>. Punkty liczą się po sprawdzeniu przez koordynatora. Na koniec kliknij „📤 Zapisz wynik” i wyślij plik na grupę WhatsApp.</p>`);
+}
+const obiektyWyniku = () => stan.obiekty.filter(o => !o.baza || (o.zmiany && o.zmiany.length));
+function wyslijWynik(){
+  const z = stan.zadanie; if(!z) return;
+  const ob = obiektyWyniku(), us = stan.usuniete || [];
+  if(!ob.length && !us.length){ toast('Nie ma jeszcze zmian do wysłania'); return; }
+  const pkt = ob.reduce((s, o) => s + ocen(o, o.baza || null, z.granica).punkty, 0) + us.length * PUNKTY.poprawka;
+  const fc = {type:'FeatureCollection', typ:'gildia-wynik', wersja:WERSJA, zadanie:z, autor:user.nick, wyslano:new Date().toISOString(),
+    wstepnie_punkty:pkt, usuniete:us, warstwy:stan.warstwy, features:ob.map(featureZObiektu)};
+  const plik = `wynik-${z.kod.replace(/\//g, '-')}-${new Date().toISOString().slice(0, 10)}.geojson`;
+  pobierzPlik(plik, JSON.stringify(fc), 'application/geo+json');
+  komunikat('Wynik zapisany', `<p>Plik <b>${esc(plik)}</b> pobrał się do folderu Pobrane: ${ob.length} obiektów${us.length ? `, ${us.length} zgłoszeń usunięcia` : ''}, wstępnie <b>${pkt} pkt</b>.</p>
+    <p style="margin-top:8px">Wyślij go na grupę WhatsApp (📎 → Dokument). Możesz dalej pracować i wysłać nowszy plik — koordynator weźmie ostatnią wersję.</p>`);
+}
+function zakonczZadanie(){
+  let kopia = null; try { kopia = localStorage.getItem(KEY_KOPIA); } catch(e){}
+  if(!confirm(kopia ? 'Zakończyć zadanie i przywrócić dane sprzed zadania? Najpierw wyślij wynik.' : 'Zakończyć zadanie? Dane zostaną na mapie, ale bez regionu i punktów. Najpierw wyślij wynik.')) return;
+  if(kopia){ stan = JSON.parse(kopia); try { localStorage.removeItem(KEY_KOPIA); } catch(e){} }
+  else { delete stan.zadanie; delete stan.usuniete; stan.obiekty.forEach(o => { delete o.baza; }); }
+  aktywna = stan.warstwy[0] ? stan.warstwy[0].id : null;
+  wybrany = null; pokazPrefiks(); zapisz(); toast('Zadanie zakończone');
+}
+
+/* --- koordynator: wczytanie wyników --- */
+function przyjmijWynik(fc, plik){
+  const z = fc.zadanie || {}, osoba = z.kod || '?', nick = fc.autor || z.nick || '';
+  const prz = z.przydzialId && znajdz(z.przydzialId);
+  const region = (prz && prz.geom) || z.granica || null;
+  (fc.warstwy || []).forEach(w => { if(!warstwa(w.id)) stan.warstwy.push(w); });
+  const kiedy = new Date().toISOString(); let nowe = 0, zm = 0, pom = 0;
+  (fc.features || []).forEach(ft => {
+    const p = ft.properties || {}, w = warstwa(p.warstwa);
+    if(!w || w.przydzial || !ft.geometry || !p.id){ pom++; return; }
+    const n = obiektZFeature(ft, w), o = znajdz(p.id);
+    if(o){
+      const v = o.weryfikacja;
+      if(JSON.stringify(n.dane) === JSON.stringify(o.dane) && JSON.stringify(n.geom) === JSON.stringify(o.geom)){ pom++; return; }
+      o.weryfikacja = {status:'do sprawdzenia', osoba, nick, plik, kiedy, region, nowy: v ? v.nowy : false,
+        baza: v ? v.baza : JSON.parse(JSON.stringify(o.dane || {})), bazaGeom: v ? v.bazaGeom : o.geom};
+      o.dane = n.dane; o.geom = n.geom; o.kod = o.kod || n.kod;
+      o.zmiany = [...(o.zmiany || []), {kto:nick, kiedy, co:'wynik ' + osoba}];
+      zm++;
+    } else {
+      n.autor = n.autor || nick;
+      n.weryfikacja = {status:'do sprawdzenia', osoba, nick, plik, kiedy, region, nowy:true, baza:null, bazaGeom:null};
+      stan.obiekty.push(n); nowe++;
+    }
+  });
+  let us = 0;
+  (fc.usuniete || []).forEach(u => {
+    const o = znajdz(u.id); if(!o || wykluczony(o)) return;
+    o.weryfikacja = {status:'do sprawdzenia', osoba, nick, plik, kiedy, region, nowy:false, usun:true, baza:JSON.parse(JSON.stringify(o.dane || {})), bazaGeom:o.geom,
+      punkty:PUNKTY.poprawka, opis:'zgłoszenie: tego obiektu nie ma w terenie', flagi:['uczestnik zgłasza, że obiekt nie istnieje — po akceptacji zniknie z mapy']};
+    us++;
+  });
+  stan.obiekty.forEach(o => { const v = o.weryfikacja; if(v && v.osoba === osoba && v.status === 'do sprawdzenia' && !v.usun) Object.assign(v, ocen(o, v.nowy ? null : v.baza, v.region)); });
+  if(prz){ prz.dane = prz.dane || {}; prz.dane.status = 'oddany'; if(!has(prz.dane.nick)) prz.dane.nick = nick; }
+  zapisz();
+  const pkt = stan.obiekty.filter(o => czeka(o) && o.weryfikacja.osoba === osoba).reduce((s, o) => s + (o.weryfikacja.punkty || 0), 0);
+  return {plik, osoba, nick, nowe, zm, us, pom, pkt};
+}
+async function wczytajWyniki(e){
+  const pliki = [...e.target.files]; e.target.value = '';
+  if(stan.zadanie){ toast('Wyniki wczytuje koordynator — ta mapa ma wczytane zadanie uczestnika', 5000); return; }
+  const raporty = [];
+  for(const f of pliki){
+    try { const fc = JSON.parse(await f.text());
+      if(fc.typ !== 'gildia-wynik'){ raporty.push({plik:f.name, blad:'to nie jest plik wyniku'}); continue; }
+      raporty.push(przyjmijWynik(fc, f.name));
+    } catch(err){ raporty.push({plik:f.name, blad:'nie da się odczytać'}); }
+  }
+  komunikatWynikow(raporty);
+}
+function komunikatWynikow(raporty){
+  komunikat('Wczytane wyniki', raporty.map(r => r.blad ? `<p>⚠ <b>${esc(r.plik)}</b>: ${esc(r.blad)}</p>` :
+    `<p style="margin-bottom:6px"><b>${esc(r.osoba)}</b> ${esc(r.nick)}: ${r.nowe} nowych, ${r.zm} zmienionych${r.us ? `, ${r.us} zgłoszeń usunięcia` : ''}${r.pom ? `, ${r.pom} bez zmian` : ''} → <b>${r.pkt} pkt</b> czeka na sprawdzenie</p>`).join('') +
+    '<p class="help">Kliknij „🔍 Sprawdzaj”, aby przejść po kolei przez obiekty, albo „✓ bez uwag” w rankingu, aby przyjąć te bez ostrzeżeń.</p>');
+}
+
+/* --- koordynator: sprawdzanie i ranking --- */
+let sprawdzanie = null;
+function pokazObiekt(o){
+  const w = warstwa(o.w); if(w && !w.widoczna) przelaczWidok(w.id, true);
+  const g = o.geom;
+  if(g.type === 'Point') map.setView([g.coordinates[1], g.coordinates[0]], Math.max(map.getZoom(), 19));
+  else map.fitBounds(L.geoJSON(g).getBounds(), {maxZoom:20, padding:[60, 60]});
+  setTimeout(() => wybierz(o.id), 450);
+}
+function nastepnyDoSprawdzenia(){
+  const kol = stan.obiekty.map((o, i) => [o, i]).filter(([o]) => czeka(o));
+  if(!kol.length){ sprawdzanie = null; toast('Wszystko sprawdzone 🎉'); renderKonkurs(); renderPanel(); return; }
+  const idx = sprawdzanie ? stan.obiekty.findIndex(o => o.id === sprawdzanie) : -1;
+  const o = (kol.find(([, i]) => i > idx) || kol[0])[0];
+  sprawdzanie = o.id; pokazObiekt(o);
+}
+function decyzja(id, ok){
+  const o = znajdz(id), v = o && o.weryfikacja; if(!v) return;
+  if(ok) v.status = 'przyjęty';
+  else { v.status = 'odrzucony'; if(!v.nowy && !v.usun){ o.dane = JSON.parse(JSON.stringify(v.baza || {})); o.geom = v.bazaGeom || o.geom; } }
+  v.sprawdzil = user.nick || 'koordynator'; v.sprawdzono = new Date().toISOString();
+  zapisz();
+  if(sprawdzanie) nastepnyDoSprawdzenia();
+}
+function przyjmijBezUwag(osoba){
+  const ob = stan.obiekty.filter(o => czeka(o) && o.weryfikacja.osoba === osoba && !(o.weryfikacja.flagi || []).length && !o.weryfikacja.usun);
+  if(!ob.length){ toast('Brak obiektów bez ostrzeżeń'); return; }
+  const pkt = ob.reduce((s, o) => s + (o.weryfikacja.punkty || 0), 0);
+  if(!confirm(`Przyjąć ${ob.length} obiektów bez ostrzeżeń od ${osoba} (${pkt} pkt)? Obiekty z ostrzeżeniami zostaną do sprawdzenia.`)) return;
+  const kiedy = new Date().toISOString();
+  ob.forEach(o => Object.assign(o.weryfikacja, {status:'przyjęty', sprawdzil:user.nick || 'koordynator', sprawdzono:kiedy}));
+  zapisz(); toast(`Przyjęto ${ob.length} obiektów`);
+}
+// ranking osób dodających dane: punkty przyjęte w konkursie + liczba dodanych / zmienionych obiektów
+const autorSystemowy = a => !a || a === 'OSM' || a === 'projekt 2020' || /^(import|excel)/i.test(a);
+function rankingOsob(){
+  const R = new Map();
+  const wiersz = nick => { if(!R.has(nick)) R.set(nick, {nick, osoba:'', pkt:0, czeka:0, czekaPkt:0, dodane:0, odrz:0, wstepnie:0}); return R.get(nick); };
+  if(stan.zadanie){
+    (stan.zadanie.ranking || []).forEach(r => { wiersz(r.nick).pkt = r.pkt || 0; });
+    const ja = wiersz(user.nick || stan.zadanie.nick || 'Ty'), w = punktyWstepne();
+    ja.osoba = stan.zadanie.kod; ja.wstepnie = w.pkt; ja.dodane = w.n + w.us;
+  } else stan.obiekty.forEach(o => {
+    const w = warstwa(o.w); if(!w || w.przydzial) return;
+    const v = o.weryfikacja;
+    if(v && v.osoba){
+      const r = wiersz(v.nick || v.osoba); r.osoba = v.osoba;
+      if(v.status === 'przyjęty'){ r.pkt += v.punkty || 0; r.dodane++; }
+      else if(v.status === 'do sprawdzenia'){ r.czeka++; r.czekaPkt += v.punkty || 0; r.dodane++; }
+      else r.odrz++;
+    } else if(!autorSystemowy(o.autor)) wiersz(o.autor).dodane++;
+  });
+  return [...R.values()].sort((a, b) => b.pkt - a.pkt || b.wstepnie - a.wstepnie || b.dodane - a.dodane || a.nick.localeCompare(b.nick, 'pl'));
+}
+const ranking = rankingOsob;
+function punktyWstepne(){
+  const z = stan.zadanie; if(!z) return {pkt:0, n:0, us:0, fl:0};
+  const ob = obiektyWyniku(), us = (stan.usuniete || []).length; let pkt = us * PUNKTY.poprawka, fl = 0;
+  ob.forEach(o => { const r = ocen(o, o.baza || null, z.granica); pkt += r.punkty; if(r.flagi.length) fl++; });
+  return {pkt, n:ob.length, us, fl};
+}
+function renderRanking(){
+  const R = rankingOsob(), mojNick = user.nick || (stan.zadanie && stan.zadanie.nick) || '';
+  const ja = R.find(r => r.nick === mojNick) || (stan.zadanie ? R.find(r => r.osoba === stan.zadanie.kod) : null);
+  $('licznik').textContent = `⭐ ${fmt(ja ? ja.pkt : 0)} pkt` + (ja && ja.wstepnie ? ` · +${fmt(ja.wstepnie)} wstępnie` : '') + (ja && ja.czekaPkt ? ` · ${fmt(ja.czekaPkt)} czeka` : '');
+  const medal = ['🥇','🥈','🥉'], koord = !stan.zadanie;
+  $('ranking').innerHTML = R.length ? `<table><tr><th></th><th>Osoba</th><th class="n">pkt</th><th class="n">dodane</th>${koord ? '<th></th>' : ''}</tr>
+    ${R.map((r, i) => `<tr class="${r === ja ? 'ja' : ''}"><td class="m">${medal[i] && (r.pkt || r.wstepnie) ? medal[i] : i + 1}</td>
+      <td>${esc(r.nick)}${r === ja ? ' <span class="muted">(Ty)</span>' : ''}${r.osoba ? `<br><span class="kod" style="margin:0">${esc(r.osoba)}</span>` : ''}</td>
+      <td class="n"><b>${fmt(r.pkt)}</b>${r.wstepnie ? `<br><span class="muted">+${fmt(r.wstepnie)} wstępnie</span>` : ''}</td>
+      <td class="n">${fmt(r.dodane)}</td>
+      ${koord ? `<td>${r.czeka ? `<span class="muted">⏳ ${r.czeka} (${fmt(r.czekaPkt)} pkt)</span><br><button class="btn sm" onclick="przyjmijBezUwag('${esc(r.osoba)}')" title="Przyjmij obiekty bez ostrzeżeń">✓ bez uwag</button>` : ''}</td>` : ''}</tr>`).join('')}</table>
+    <p class="help" style="margin-top:6px">Punkty liczą się po sprawdzeniu przez koordynatora. „Dodane” — obiekty dodane lub poprawione.</p>`
+    : '<p class="help">Nikt jeszcze nie dodał danych. Bądź pierwszy!</p>';
+}
+function kopiujRanking(){
+  const R = rankingOsob().filter(r => r.pkt || r.wstepnie || r.dodane); if(!R.length){ toast('Ranking jest pusty'); return; }
+  const medal = ['🥇','🥈','🥉'];
+  const txt = `🅿️ Mapa parkingów — ranking (${new Date().toLocaleDateString('pl-PL')})\n` +
+    R.map((r, i) => `${medal[i] || (i + 1) + '.'} ${r.nick || r.osoba} — ${r.pkt} pkt${r.wstepnie ? ` (+${r.wstepnie} wstępnie)` : ''}`).join('\n') +
+    (R.some(r => r.czeka) ? `\n\n⏳ Czeka na sprawdzenie: ${R.reduce((s, r) => s + r.czeka, 0)} obiektów` : '');
+  const pokaz = () => komunikat('Ranking do wklejenia', `<textarea style="width:100%;min-height:180px;font:13px var(--font);border:1px solid var(--border);border-radius:8px;padding:8px" readonly onfocus="this.select()">${esc(txt)}</textarea>`);
+  if(navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(txt).then(() => toast('Skopiowano — wklej na grupę WhatsApp'), pokaz);
+  else pokaz();
+}
+function renderKonkurs(){
+  const z = stan.zadanie;
+  $('konkurs').style.display = z ? 'none' : '';
+  $('zadanie').style.display = z ? '' : 'none';
+  renderRanking();
+  if(z){
+    const {pkt, n, us, fl} = punktyWstepne();
+    $('zadanie').innerHTML = `🎯 <b>Twoje zadanie ${esc(z.kod)}</b>${z.termin ? ' · termin ' + esc(z.termin) : ''}
+      <div><span class="pkt">${pkt}</span> pkt wstępnie <span class="muted">(${n} obiektów${us ? `, ${us} zgłoszeń usunięcia` : ''}${fl ? `, ⚠ ${fl} z uwagami` : ''})</span></div>
+      <div class="help">Miejsce w pustym obrysie ${PUNKTY.uzupelnienie} pkt · miejsce w nowym obrysie ${PUNKTY.nowy} pkt · auto poza miejscem ${PUNKTY.auto} pkt. Punkty liczą się po sprawdzeniu.</div>
+      <div class="row"><button class="btn primary" onclick="wyslijWynik()">📤 Zapisz wynik do wysłania</button>
+      <button class="btn" onclick="map.fitBounds(L.geoJSON(stan.zadanie.granica).getBounds(), {padding:[30,30]})">⌖ Mój region</button>
+      <button class="btn sm" onclick="zakonczZadanie()">Zakończ zadanie</button></div>`;
+    return;
+  }
+  const cz = stan.obiekty.filter(czeka).length;
+  $('btn-sprawdz').textContent = `🔍 Sprawdzaj (${cz})`; $('btn-sprawdz').disabled = !cz;
+}
+
+/* regulamin — skrót zasad; wartości punktów z PUNKTY */
+function pokazRegulamin(){
+  komunikat('📜 Regulamin konkursu', `<div class="reg">
+    <h4>Po co zbieramy dane</h4>
+    <p>Na wielu kieleckich osiedlach wieczorem brakuje miejsc do parkowania. Nikt nie ma pełnej mapy: ile jest miejsc, ile mieszkań i gdzie auta stoją na trawnikach czy chodnikach. Zbieramy te dane razem, żeby:</p>
+    <ul><li>policzyć, gdzie i ile miejsc brakuje,</li><li>porównać części osiedli,</li><li>dać mieszkańcom, spółdzielniom i radom osiedli rzetelną podstawę do rozmów z miastem (np. wniosków do budżetu obywatelskiego).</li></ul>
+    <h4>Co zbieramy, a czego nie</h4>
+    <p>Zbieramy obrysy parkingów i liczbę miejsc (także dla osób z niepełnosprawnością i rodzin z dziećmi), garaże podziemne i auta parkujące poza miejscami. <b>Nie zbieramy</b> numerów rejestracyjnych, zdjęć ludzi ani danych właścicieli aut. Przy obiektach widać tylko Twój nick.</p>
+    <h4>Jak działa konkurs</h4>
+    <ol><li>Zgłaszasz się na grupie WhatsApp i dostajesz numer uczestnika oraz plik z regionem.</li>
+      <li>Uzupełniasz dane w swoim regionie — z obserwacji w terenie, ortofotomapy albo Street View.</li>
+      <li>Klikasz „📤 Zapisz wynik” i wysyłasz plik na grupę.</li>
+      <li>Koordynator sprawdza dane. <b>Punkty liczą się dopiero po akceptacji.</b></li></ol>
+    <h4>Punkty</h4>
+    <table><tr><td>miejsce wpisane w pusty obrys parkingu</td><td class="n"><b>${PUNKTY.uzupelnienie}</b> pkt / miejsce</td></tr>
+      <tr><td>miejsce w nowo narysowanym parkingu</td><td class="n"><b>${PUNKTY.nowy}</b> pkt / miejsce</td></tr>
+      <tr><td>auto parkujące poza wyznaczonym miejscem</td><td class="n"><b>${PUNKTY.auto}</b> pkt</td></tr>
+      <tr><td>poprawka błędnej liczby albo zgłoszenie parkingu, którego nie ma</td><td class="n"><b>${PUNKTY.poprawka}</b> pkt</td></tr>
+      <tr><td>wypełnione pole „w tym ♿” lub „w tym 👶”</td><td class="n">+<b>${PUNKTY.specjalne}</b> pkt</td></tr></table>
+    <h4>Fair play</h4>
+    <ul><li>Wpisuj tylko to, co widzisz. Zawyżone liczby, duplikaty i obiekty poza Twoim regionem nie dostają punktów.</li>
+      <li>Koordynator może odrzucić dane, a osobę, która celowo wpisuje nieprawdę, wykluczyć z konkursu.</li>
+      <li>Mapując w terenie, nie wchodź na teren prywatny i uważaj na ruch.</li></ul>
+    <h4>Dane i prywatność</h4>
+    <p>Zebrane dane (bez nicków) mogą zostać opublikowane jako otwarte dane i przekazane miastu, spółdzielniom oraz do OpenStreetMap. Osoby poniżej 16 lat biorą udział za zgodą rodzica lub opiekuna.</p>
+    <h4>Organizator</h4>
+    <p><b>Gildia Innowacji</b>. Termin zakończenia i nagrody ogłasza koordynator na grupie WhatsApp. Pytania zadawaj na grupie.</p>
+  </div>`);
+  setTimeout(() => { $('dlg-info').scrollTop = 0; }, 0);
+}
+
+/* ============================================================
+   USTAWIENIA
+   ============================================================ */
+let ust = null;
+function otworzUstawienia(){
+  ust = JSON.parse(JSON.stringify(user));
+  $('u-miasto').value = ust.kodMiasta || ''; $('u-osiedle').value = ust.kodOsiedla || ''; $('u-osoba').value = ust.nrOsoby || '';
+  $('u-podklad').innerHTML = Object.entries(PODKLADY).map(([k, [n]]) => `<option value="${k}"${k === (ust.podklad || 'osm') ? ' selected' : ''}>${esc(n)}</option>`).join('');
+  $('u-warstwa').innerHTML = '<option value="">pierwsza na liście</option>' + opcjeWarstw(ust.warstwaStart);
+  ustPrzyklad(); ustWidok(); ustDomyslne();
+  $('dlg-ust').returnValue = '';
+  $('dlg-ust').showModal();
+}
+function ustPrzyklad(){
+  const k = ['u-miasto','u-osiedle','u-osoba'].map(id => czystyKod($(id).value));
+  $('u-przyklad').innerHTML = k.every(Boolean)
+    ? `Nowe obiekty dostaną numery <code>${esc(k.join('/'))}/0001</code>, <code>…/0002</code> itd. Numer osoby nadaje koordynator — każdy uczestnik ma inny.`
+    : 'Uzupełnij wszystkie trzy kody (litery i cyfry), np. KIE · SLI · 07.';
+}
+function ustWidok(){ const v = ust.widokStart; $('u-widok').textContent = v ? `zapamiętany (przybliżenie ${v.zoom})` : 'domyślny: Ślichowice / wszystkie obiekty'; }
+function ustDomyslne(){
+  const wpisy = Object.entries(ust.domyslne || {}).filter(([wId, d]) => warstwa(wId) && Object.keys(d).length);
+  $('u-dom').innerHTML = wpisy.length ? wpisy.map(([wId, d]) => {
+    const w = warstwa(wId);
+    const opis = Object.entries(d).map(([k, v]) => `${esc((w.pola.find(p => p.k === k) || {l:k}).l)}: <b>${esc(v)}</b>`).join(', ');
+    return `<div class="row" style="align-items:flex-start;margin-bottom:6px;font-size:13px"><span style="flex:1"><span class="sw" style="background:${w.kolor}"></span> ${esc(w.nazwa)} — ${opis}</span>
+      <button type="button" class="btn sm" onclick="delete ust.domyslne['${wId}']; ustDomyslne()">Wyczyść</button></div>`;
+  }).join('') : '<p class="help" style="margin:0">Brak zapamiętanych wartości.</p>';
+}
+$('dlg-ust').addEventListener('close', () => {
+  if($('dlg-ust').returnValue !== 'ok' || !ust){ ust = null; return; }
+  ust.kodMiasta = czystyKod($('u-miasto').value); ust.kodOsiedla = czystyKod($('u-osiedle').value); ust.nrOsoby = czystyKod($('u-osoba').value);
+  const zmianaPodkladu = $('u-podklad').value !== user.podklad;
+  ust.podklad = $('u-podklad').value; ust.warstwaStart = $('u-warstwa').value || null;
+  ust.nick = user.nick;
+  Object.assign(user, ust); ust = null;
+  zapiszUsera(); pokazPrefiks();
+  if(zmianaPodkladu) ustawPodklad(user.podklad);
+  toast('Zapisano ustawienia');
+});
+
+utrwal();
+render();
+if(!user.widokStart && stan.obiekty.length){ const b = L.featureGroup([...grupy.values()].filter(g => map.hasLayer(g))).getBounds(); if(b.isValid()) map.fitBounds(b, {maxZoom:17}); }
+</script>
+</body>
+</html>
