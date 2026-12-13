@@ -1,5 +1,5 @@
 {
-  "zaktualizowano": "2026-12-12",
+  "zaktualizowano": "2026-12-13",
   "kolumny": [
     {
       "id": "pomysly",
@@ -145,16 +145,21 @@
           "id": "szafka",
           "nazwa": "Szafka i pakiety",
           "kolor": "#d9822b"
+        },
+        {
+          "id": "promocja",
+          "nazwa": "Promocja",
+          "kolor": "#d83163"
         }
       ],
       "zadania": [
         {
-          "id": "t1",
-          "tytul": "Konsultacje: co powinno być w szafce?",
-          "opis": "Zbieramy opinie w ankiecie, zanim ruszymy.",
-          "status": "w-trakcie",
+          "id": "t5",
+          "tytul": "Propozycja dla Szkoły Podstawowej nr 25",
+          "opis": "Wysłaliśmy propozycję do szkoły.",
+          "status": "wstrzymane",
           "kategoria": "konsultacje",
-          "priorytet": "wysoki",
+          "priorytet": "",
           "termin": "",
           "czas": "",
           "kto": "",
@@ -173,8 +178,56 @@
           "potrzeba": ""
         },
         {
+          "id": "t1",
+          "tytul": "Konsultacje: co powinno być w szafce?",
+          "opis": "Zbieramy opinie w ankiecie, zanim ruszymy.",
+          "status": "w-trakcie",
+          "kategoria": "konsultacje",
+          "priorytet": "wysoki",
+          "termin": "",
+          "czas": "",
+          "kto": "",
+          "potrzeba": ""
+        },
+        {
+          "id": "t9",
+          "status": "do-zrobienia",
+          "tytul": "Nagrać filmik z instruktarzem wykonania zestawów",
+          "opis": "Plan filmiku: \n1. Jak wygląda zestaw (co znajdziemy w środku)\n2. jak się robi świece czy mydełka \n3. Jak wygląda proces zamawiania",
+          "priorytet": "sredni",
+          "termin": "2026-12-31",
+          "czas": "16h",
+          "kto": "",
+          "potrzeba": "",
+          "kategoria": "promocja"
+        },
+        {
+          "id": "t7",
+          "status": "do-zrobienia",
+          "tytul": "Przygotować po 3 pakiety testowe",
+          "opis": "mydełka świece i lego",
+          "priorytet": "wysoki",
+          "termin": "2026-12-20",
+          "czas": "5h",
+          "kto": "",
+          "potrzeba": "",
+          "kategoria": "szafka"
+        },
+        {
+          "id": "t6",
+          "status": "do-zrobienia",
+          "tytul": "Zadzwonić do prezesa spółdzielni z prośbą o udostepnienie przestrzeni",
+          "opis": "zadzwonić po świętach",
+          "priorytet": "sredni",
+          "termin": "2027-01-08",
+          "czas": "1",
+          "kto": "",
+          "potrzeba": "",
+          "kategoria": "konsultacje"
+        },
+        {
           "id": "t4",
-          "tytul": "Ustawić szafkę w SP nr 25",
+          "tytul": "Ustawić szafkę w klubiku Domatork",
           "opis": "Ustawienie szafki w szkole i pierwsze wypożyczenia.",
           "status": "do-zrobienia",
           "kategoria": "szafka",
@@ -185,16 +238,16 @@
           "potrzeba": ""
         },
         {
-          "id": "t5",
-          "tytul": "Propozycja dla Szkoły Podstawowej nr 25",
-          "opis": "Wysłaliśmy propozycję do szkoły.",
+          "id": "t10",
           "status": "zrobione",
-          "kategoria": "konsultacje",
+          "tytul": "Wykonanie strony projektu",
+          "opis": "dodanie do gildii innowacji\nzamodelowanie systemu zamówień",
           "priorytet": "",
           "termin": "",
-          "czas": "",
+          "czas": "12h",
           "kto": "",
-          "potrzeba": ""
+          "potrzeba": "",
+          "kategoria": "szafka"
         },
         {
           "id": "t2",
@@ -207,6 +260,18 @@
           "czas": "",
           "kto": "",
           "potrzeba": ""
+        },
+        {
+          "id": "t8",
+          "status": "pomysly",
+          "tytul": "dodać do pakietów Pakiet form lodowych",
+          "opis": "",
+          "priorytet": "sredni",
+          "termin": "2026-12-27",
+          "czas": "",
+          "kto": "",
+          "potrzeba": "",
+          "kategoria": "konsultacje"
         }
       ]
     }
