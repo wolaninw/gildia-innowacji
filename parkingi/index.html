@@ -143,14 +143,28 @@ dialog h3{font-size:16px;margin-bottom:12px}
 .toast{position:fixed;bottom:18px;left:50%;transform:translate(-50%,90px);background:var(--text);color:#fff;padding:9px 16px;border-radius:8px;font-size:13px;z-index:3000;transition:transform .25s;pointer-events:none;max-width:90vw}
 .toast.show{transform:translate(-50%,0)}
 @media(max-width:800px){
-  main{flex-direction:column-reverse}
-  aside{width:100%;border-right:none;border-top:1px solid var(--border);max-height:45vh}
-  #prawy{border-left:none;max-height:30vh}
-  aside, aside.zwiniety{width:100%!important;padding:14px 16px 24px!important;border-top:1px solid var(--border)!important}
-  .uchwyt{display:none}
-  .mapwrap{min-height:55vh}
-  .who{margin-left:0;width:100%}
-  .who input{width:100%}
+  /* telefon: mapa na cały ekran, panele wysuwane z boków (szuflady) uchwytami ‹ › lub przesunięciem palca */
+  body{height:100vh;height:100dvh;overflow:hidden}
+  header{padding:6px 10px;gap:6px 8px}
+  header .sub{display:none}
+  .marka img{width:32px;height:32px}
+  header h1{font-size:15px}
+  .who{margin-left:auto;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+  .who .pref{display:none}
+  .who input{width:110px;padding:5px 8px}
+  main{position:relative;min-height:0;--dw:min(84vw,360px)}
+  .mapwrap{flex:1;min-height:0}
+  aside, aside.zwiniety{position:absolute;top:0;bottom:0;z-index:1100;width:var(--dw)!important;padding:12px 14px 20px!important;border:none!important;overflow-y:auto;box-shadow:0 0 24px rgba(0,0,0,.22);transition:transform .25s ease;will-change:transform}
+  #lewy{left:0;transform:translateX(-105%)}
+  #prawy{right:0;transform:translateX(105%)}
+  body.mob-lewy #lewy, body.mob-prawy #prawy{transform:none}
+  .uchwyt{width:30px;height:84px;margin-top:-42px;font-size:20px;z-index:1101;transition:left .25s ease,right .25s ease;cursor:pointer}
+  body.mob-lewy #uchwyt-lewy{left:var(--dw)}
+  body.mob-prawy #uchwyt-prawy{right:var(--dw)}
+  body.mob-lewy #uchwyt-prawy, body.mob-prawy #uchwyt-lewy{display:none}
+  .tool, .btn{padding:9px 12px}
+  .ib{width:34px;height:34px}
+  .lyr{padding:9px 8px}
 }
 </style>
 </head>
@@ -165,7 +179,7 @@ dialog h3{font-size:16px;margin-bottom:12px}
     </div>
   </div>
   <div class="who">
-    <span class="licznik" id="licznik" title="Twoje punkty — kliknij, aby zobaczyć ranking" onclick="$('ranking-sekcja').scrollIntoView({behavior:'smooth'})">⭐ 0 pkt</span>
+    <span class="licznik" id="licznik" title="Twoje punkty — kliknij, aby zobaczyć ranking" onclick="if(mobilny()) mobZakladka('lewy'); $('ranking-sekcja').scrollIntoView({behavior:'smooth'})">⭐ 0 pkt</span>
     <span class="pref" id="pref" title="Prefiks identyfikatora nowych obiektów — zmień w ustawieniach" onclick="otworzUstawienia()"></span>
     <input id="nick" placeholder="Twój nick (autor zmian)" maxlength="30" autocomplete="nickname">
     <button class="btn" onclick="otworzUstawienia()" title="Kody, podkład, widok startowy, wartości domyślne">⚙ Ustawienia</button>
@@ -586,11 +600,12 @@ dl.simpleshape.tooltip = {end:'Puść, aby zakończyć'};
 dl.marker.tooltip = {start:'Kliknij, aby postawić'};
 
 // wierzchołki: małe kółka (wygląd w CSS). Leaflet.draw w przeglądarkach z PointerEvent bierze „touchIcon” 20×20 — zmniejszamy oba.
+const DOTYK = matchMedia('(pointer:coarse)').matches; // palec: większe uchwyty
 const ikonaWierzcholka = r => new L.DivIcon({iconSize:new L.Point(r, r), className:'leaflet-div-icon leaflet-editing-icon'});
-[L.Draw.Polyline, L.Draw.Polygon, L.Edit.PolyVerticesEdit].forEach(K => { K.prototype.options.icon = ikonaWierzcholka(11); K.prototype.options.touchIcon = ikonaWierzcholka(13); });
+[L.Draw.Polyline, L.Draw.Polygon, L.Edit.PolyVerticesEdit].forEach(K => { K.prototype.options.icon = ikonaWierzcholka(11); K.prototype.options.touchIcon = ikonaWierzcholka(DOTYK ? 22 : 13); });
 [L.Edit.SimpleShape, L.Edit.Rectangle].forEach(K => {
-  K.prototype.options.moveIcon = new L.DivIcon({iconSize:new L.Point(11, 11), className:'leaflet-div-icon leaflet-editing-icon leaflet-edit-move'});
-  K.prototype.options.resizeIcon = new L.DivIcon({iconSize:new L.Point(11, 11), className:'leaflet-div-icon leaflet-editing-icon leaflet-edit-resize'});
+  K.prototype.options.moveIcon = new L.DivIcon({iconSize:new L.Point(DOTYK ? 22 : 11, DOTYK ? 22 : 11), className:'leaflet-div-icon leaflet-editing-icon leaflet-edit-move'});
+  K.prototype.options.resizeIcon = new L.DivIcon({iconSize:new L.Point(DOTYK ? 22 : 11, DOTYK ? 22 : 11), className:'leaflet-div-icon leaflet-editing-icon leaflet-edit-resize'});
   K.prototype.options.touchMoveIcon = K.prototype.options.moveIcon; K.prototype.options.touchResizeIcon = K.prototype.options.resizeIcon;
 });
 
@@ -775,7 +790,7 @@ function podswietl(){
   const l = wybrany && warstwyObiektow.get(wybrany);
   if(l && l.setStyle){ const w = (l.options && l.options.weight) || 1; podswietlony = {l, w}; l.setStyle({weight:w + 3}); } // bez bringToFront — kolejność na mapie zawsze = kolejność warstw
 }
-function wybierz(id){ wybrany = id; if(!id) zamknijDymek(); renderPanel(); podswietl(); }
+function wybierz(id){ wybrany = id; if(!id) zamknijDymek(); renderPanel(); podswietl(); if(id && mobilny()){ mobZakladka('prawy'); $('prawy').scrollTop = 0; } }
 // dymek z danymi pokazuje się po kliknięciu (nie po najechaniu — nie zasłania aut przy liczeniu)
 let dymek = null;
 function zamknijDymek(){ if(dymek){ map.removeLayer(dymek); dymek = null; } }
@@ -789,6 +804,7 @@ map.on('click', zamknijDymek);
 let trybSV = null;
 function streetView(id){
   const o = znajdz(id); if(!o) return;
+  mobSchowaj();
   if(handler){ handler.disable(); handler = null; }
   if(trybAuta) wylaczTrybAuta();
   zamknijDymek();
@@ -898,6 +914,7 @@ const pomijajWDomyslnych = p => p.t === 'textarea' || p.k === 'kat' || ['nazwa',
 const ikonaAuta = () => L.divIcon({className:'', html:'<div style="width:12px;height:22px;margin:-11px 0 0 -6px;background:#DC2626;border:2px solid #fff;border-radius:3px;box-shadow:0 1px 3px rgba(0,0,0,.4)"></div>', iconSize:[0,0]});
 function rysuj(n){
   const w = warstwa(aktywna); if(!w || !wymagajNicka() || !wymagajKodow()) return;
+  mobSchowaj();
   if(edytowany) zakonczEdycje(false);
   if(przesuwany) przerwijPrzesuwanie();
   if(handler) handler.disable();
@@ -921,7 +938,7 @@ function rysuj(n){
 let trybAuta = null, ostatnieWstawienie = 0;
 const INSTR_AUTA = '<b>LPM</b> — postaw auto · <b>PPM</b> przytrzymaj i przeciągnij — obróć · <b>PPM</b> klik — +15° · <b>Esc</b> — zakończ';
 function wlaczTrybAuta(){
-  map.closePopup();
+  map.closePopup(); mobSchowaj();
   if(map.getZoom() < 18) map.setZoom(18);
   const c = map.getCenter();
   trybAuta = {kat:ostatniKat, pos:c, obracanie:false, ruch:false};
@@ -1128,7 +1145,7 @@ function podepnijObrot(id){
 
 /* przesuwanie auta: kliknij nowe miejsce */
 let przesuwany = null;
-function pasekEdycji(tekst, przyciski){ $('editbar-txt').textContent = tekst; $('editbar-btns').innerHTML = przyciski; $('editbar').style.display = tekst ? 'flex' : 'none'; }
+function pasekEdycji(tekst, przyciski){ if(tekst) mobSchowaj(); $('editbar-txt').textContent = tekst; $('editbar-btns').innerHTML = przyciski; $('editbar').style.display = tekst ? 'flex' : 'none'; }
 function przesun(id){
   if(!wymagajNicka()) return;
   if(handler){ handler.disable(); handler = null; }
@@ -1724,6 +1741,7 @@ function ustawPanele(){
 ['lewy', 'prawy'].forEach(s => {
   const u = $('uchwyt-' + s);
   u.addEventListener('pointerdown', e => {
+    if(mobilny()){ e.preventDefault(); mobZakladka(document.body.classList.contains('mob-' + s) ? 'mapa' : s); return; }
     e.preventDefault(); u.setPointerCapture(e.pointerId);
     const el = $(s), x0 = e.clientX, w0 = el.classList.contains('zwiniety') ? 0 : el.getBoundingClientRect().width;
     let ruch = false;
@@ -1744,6 +1762,29 @@ function ustawPanele(){
   });
 });
 ustawPanele();
+
+/* telefon (≤ 800 px): panele to szuflady wysuwane z boków; otwarta najwyżej jedna ('lewy' | 'prawy' | 'mapa' = obie schowane) */
+function mobilny(){ return matchMedia('(max-width:800px)').matches; }
+function mobZakladka(z){
+  ['prawy', 'mapa', 'lewy'].forEach(k => document.body.classList.toggle('mob-' + k, k === z));
+  if(mobilny()){
+    $('uchwyt-lewy').textContent = z === 'lewy' ? '‹' : '☰';
+    $('uchwyt-prawy').textContent = z === 'prawy' ? '›' : '✏️';
+  } else ustawPanele();
+}
+function mobSchowaj(){ if(mobilny()) mobZakladka('mapa'); }
+mobZakladka('prawy'); // na start panel rysowania otwarty — nie „znika” przy zwężeniu okna
+matchMedia('(max-width:800px)').addEventListener('change', () => { mobZakladka('prawy'); setTimeout(() => map.invalidateSize(), 50); });
+// przesunięcie palcem w stronę krawędzi chowa szufladę
+['lewy', 'prawy'].forEach(s => {
+  let x0 = null, y0 = 0;
+  $(s).addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, {passive:true});
+  $(s).addEventListener('touchend', e => {
+    if(x0 === null || !mobilny()) return;
+    const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
+    if(Math.abs(dx) > 60 && Math.abs(dy) < 50 && (s === 'lewy' ? dx < 0 : dx > 0)) mobSchowaj();
+  }, {passive:true});
+});
 
 // instrukcja otwarta przy pierwszej wizycie
 try {
