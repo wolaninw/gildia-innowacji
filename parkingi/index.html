@@ -142,6 +142,10 @@ dialog h3{font-size:16px;margin-bottom:12px}
 #editbar{display:none;position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:1000;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:8px 10px;box-shadow:0 4px 18px rgba(0,0,0,.15);align-items:center;gap:8px;font-size:13px;max-width:calc(100% - 24px);flex-wrap:wrap}
 .toast{position:fixed;bottom:18px;left:50%;transform:translate(-50%,90px);background:var(--text);color:#fff;padding:9px 16px;border-radius:8px;font-size:13px;z-index:3000;transition:transform .25s;pointer-events:none;max-width:90vw}
 .toast.show{transform:translate(-50%,0)}
+#mob-narzedzia{display:none}
+#przyklad-info{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);z-index:999;background:#FFF8E1;border:1px solid #F5C27A;color:#7C2D12;border-radius:10px;padding:5px 6px 5px 10px;font-size:12.5px;display:flex;align-items:center;gap:6px;box-shadow:0 2px 10px rgba(0,0,0,.15);white-space:nowrap}
+#przyklad-info[hidden]{display:none}
+#przyklad-info .btn{padding:3px 8px;font-size:12px}
 @media(max-width:800px){
   /* telefon: mapa na cały ekran, panele wysuwane z boków (szuflady) uchwytami ‹ › lub przesunięciem palca */
   body{height:100vh;height:100dvh;overflow:hidden}
@@ -165,6 +169,26 @@ dialog h3{font-size:16px;margin-bottom:12px}
   .tool, .btn{padding:9px 12px}
   .ib{width:34px;height:34px}
   .lyr{padding:9px 8px}
+  /* nagłówek w jednej linii */
+  header{flex-wrap:nowrap}
+  .marka{min-width:0;gap:6px}
+  header h1{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .who{flex-wrap:nowrap}
+  .who input{width:92px}
+  .who .btn{padding:6px 9px}
+  .dl{display:none}
+  /* pasek narzędzi na dole mapy */
+  #mob-narzedzia{display:flex;position:absolute;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:1000;background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:0 4px 18px rgba(0,0,0,.18);padding:4px;gap:2px;max-width:calc(100% - 80px)}
+  #mob-narzedzia button{font:inherit;font-size:19px;line-height:1;border:none;background:transparent;border-radius:10px;padding:7px 8px 5px;min-width:54px;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--text)}
+  #mob-narzedzia button span{font-size:10.5px;color:var(--text2);max-width:76px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #mob-narzedzia button.on{background:var(--accent-bg);box-shadow:inset 0 0 0 2px var(--accent)}
+  #mob-narzedzia button.on span{color:var(--accent)}
+  #mob-sw{display:block;width:19px;height:19px;border-radius:5px;border:2px solid rgba(255,255,255,.9);box-shadow:0 0 0 1px var(--border)}
+  .leaflet-bottom.leaflet-left .leaflet-control-scale{margin-bottom:76px}
+  #przyklad-info{top:10px;bottom:auto;font-size:12px}
+  body:has(#editbar[style*="flex"]) #przyklad-info{display:none}
+  .toast{bottom:calc(96px + env(safe-area-inset-bottom));transform:translate(-50%,calc(100% + 120px))}
+  .toast.show{transform:translate(-50%,0)}
 }
 </style>
 </head>
@@ -182,7 +206,7 @@ dialog h3{font-size:16px;margin-bottom:12px}
     <span class="licznik" id="licznik" title="Twoje punkty — kliknij, aby zobaczyć ranking" onclick="if(mobilny()) mobZakladka('lewy'); $('ranking-sekcja').scrollIntoView({behavior:'smooth'})">⭐ 0 pkt</span>
     <span class="pref" id="pref" title="Prefiks identyfikatora nowych obiektów — zmień w ustawieniach" onclick="otworzUstawienia()"></span>
     <input id="nick" placeholder="Twój nick (autor zmian)" maxlength="30" autocomplete="nickname">
-    <button class="btn" onclick="otworzUstawienia()" title="Kody, podkład, widok startowy, wartości domyślne">⚙ Ustawienia</button>
+    <button class="btn" onclick="otworzUstawienia()" title="Kody, podkład, widok startowy, wartości domyślne">⚙<span class="dl"> Ustawienia</span></button>
   </div>
 </header>
 
@@ -210,6 +234,7 @@ dialog h3{font-size:16px;margin-bottom:12px}
       <button class="btn" onclick="otworzOSM()">🌍 Pobierz z OSM</button>
       <label class="btn">⇧ Plik GeoJSON<input type="file" accept=".geojson,.json" onchange="wczytajPlik(event)" hidden></label>
       <button class="btn" id="btn-projekt" onclick="wczytajDaneProjektu()">📦 Dane projektu</button>
+      <button class="btn" id="btn-przyklad" onclick="wczytajPrzyklad()" title="Parkingi i budynki Ślichowic + przykładowe auta, strefy i przydział — do pokazania pomysłu">🏘 Przykład: Ślichowice</button>
     </div>
     <div id="sekcja-spoldzielnia" hidden><!-- budynki i dane spółdzielni: na razie ukryte (UKRYTE) -->
     <h3 class="sub">Budynki — dane ze spółdzielni</h3>
@@ -247,6 +272,13 @@ dialog h3{font-size:16px;margin-bottom:12px}
   <div class="mapwrap">
     <div id="map"></div>
     <div id="editbar"><span id="editbar-txt"></span><span id="editbar-btns"></span></div>
+    <div id="przyklad-info" hidden>🏘 <b>Przykład</b><span class="dl">: Ślichowice</span> <button class="btn sm" onclick="pokazPrzyklad()">Co to?</button><button class="btn sm" onclick="usunPrzyklad()">Usuń</button></div>
+    <div id="mob-narzedzia">
+      <button data-n="polygon" onclick="mobNarz('polygon')">▱<span>Obrys</span></button>
+      <button data-n="rect" onclick="mobNarz('rect')">▭<span>Prostokąt</span></button>
+      <button data-n="auto" onclick="mobNarz('auto')">🚗<span>Auto</span></button>
+      <button onclick="mobZakladka('prawy')" title="Warstwy i wybrany obiekt"><i id="mob-sw"></i><span id="mob-warstwa">Warstwy</span></button>
+    </div>
     <button class="uchwyt" id="uchwyt-lewy" title="Kliknij — zwiń / rozwiń panel; przeciągnij — zmień szerokość">‹</button>
     <button class="uchwyt" id="uchwyt-prawy" title="Kliknij — zwiń / rozwiń panel; przeciągnij — zmień szerokość">›</button>
   </div>
@@ -499,6 +531,7 @@ function komunikat(tytul, html, extra=''){ $('info-title').textContent = tytul; 
 const kopiaDomyslnej = id => JSON.parse(JSON.stringify(WARSTWY_DOMYSLNE.find(w => w.id === id)));
 let stan = null;
 try { stan = JSON.parse(localStorage.getItem(KEY)); } catch(e){}
+const pierwszeWejscie = !stan; // pierwsza wizyta w tej przeglądarce → pokaż dane przykładowe (Ślichowice)
 if(!stan || !Array.isArray(stan.warstwy)){
   stan = {wersja:WERSJA, warstwy:JSON.parse(JSON.stringify(WARSTWY_DOMYSLNE)), obiekty:[]};
   try {
@@ -600,7 +633,7 @@ dl.simpleshape.tooltip = {end:'Puść, aby zakończyć'};
 dl.marker.tooltip = {start:'Kliknij, aby postawić'};
 
 // wierzchołki: małe kółka (wygląd w CSS). Leaflet.draw w przeglądarkach z PointerEvent bierze „touchIcon” 20×20 — zmniejszamy oba.
-const DOTYK = matchMedia('(pointer:coarse)').matches; // palec: większe uchwyty
+const DOTYK = matchMedia('(pointer:coarse)').matches || /[?&]dotyk=1/.test(location.search); // palec: większe uchwyty, rysowanie stuknięciami (?dotyk=1 — test na komputerze)
 const ikonaWierzcholka = r => new L.DivIcon({iconSize:new L.Point(r, r), className:'leaflet-div-icon leaflet-editing-icon'});
 [L.Draw.Polyline, L.Draw.Polygon, L.Edit.PolyVerticesEdit].forEach(K => { K.prototype.options.icon = ikonaWierzcholka(11); K.prototype.options.touchIcon = ikonaWierzcholka(DOTYK ? 22 : 13); });
 [L.Edit.SimpleShape, L.Edit.Rectangle].forEach(K => {
@@ -767,7 +800,8 @@ function renderMapa(){
     if(!l) return;
     const baza = (l.options && l.options.weight) || 1;
     l.on('click', ev => {
-      if(trybSV){ L.DomEvent.stopPropagation(ev); otworzSV(ev.latlng); }
+      if(dotykRys){ L.DomEvent.stopPropagation(ev); dotykRys.tap(ev.latlng); }
+      else if(trybSV){ L.DomEvent.stopPropagation(ev); otworzSV(ev.latlng); }
       else if(trybAuta) postawAuto(ev.latlng);
       else if(!przesuwany && !edytowany){ L.DomEvent.stopPropagation(ev); wybierz(o.id); pokazDymek(o, ev.latlng); }
     });
@@ -867,6 +901,8 @@ const NARZ_SKROT = {polygon:'W', rect:'P', auto:'M'};
 let narzedzieAktywne = null;
 function renderNarzedzia(){
   const w = warstwa(aktywna);
+  document.querySelectorAll('#mob-narzedzia [data-n]').forEach(b => b.classList.toggle('on', narzedzieAktywne === b.dataset.n));
+  if($('mob-warstwa')){ $('mob-warstwa').textContent = w ? w.nazwa : 'Warstwy'; $('mob-sw').style.background = w ? w.kolor : 'var(--border)'; }
   $('aktywna-nazwa').textContent = w ? w.nazwa : '—';
   $('narzedzia').innerHTML = w ? NARZ[w.geometria || 'any'].map(n =>
     `<button class="tool ${narzedzieAktywne === n ? 'on' : ''}" onclick="rysuj('${n}')">${NARZ_OPIS[n]}${NARZ_SKROT[n] ? `<kbd>${NARZ_SKROT[n]}</kbd>` : ''}</button>`).join('') : '';
@@ -921,7 +957,8 @@ function rysuj(n){
   if(n === 'auto'){ if(trybAuta) wylaczTrybAuta(); else wlaczTrybAuta(); return; }
   if(trybAuta) wylaczTrybAuta();
   const s = {color:w.kolor, weight:3, fillOpacity:.25};
-  handler = n === 'polygon' ? new L.Draw.Polygon(map, {shapeOptions:s, allowIntersection:false, showArea:false})
+  handler = DOTYK             ? new DotykRysowanie(n, s)
+          : n === 'polygon' ? new L.Draw.Polygon(map, {shapeOptions:s, allowIntersection:false, showArea:false})
           : n === 'rect'    ? new L.Draw.Rectangle(map, {shapeOptions:s, showArea:false})
           : n === 'line'    ? new L.Draw.Polyline(map, {shapeOptions:{...s, weight:5}})
           : n === 'auto'    ? new L.Draw.Marker(map, {icon:ikonaAuta()})
@@ -945,8 +982,9 @@ function wlaczTrybAuta(){
   trybAuta.duch = L.polygon(prostokatAuta(c.lng, c.lat, ostatniKat), {color:'#DC2626', weight:2, dashArray:'4 3', fillColor:'#DC2626', fillOpacity:.3, interactive:false}).addTo(map);
   map.getContainer().style.cursor = 'crosshair';
   pasekEdycji('', '');
-  $('editbar-txt').innerHTML = INSTR_AUTA;
-  $('editbar-btns').innerHTML = '<button class="btn" onclick="wylaczTrybAuta()">Zakończ</button>';
+  if(DOTYK) trybAuta.duch.setStyle({opacity:0, fillOpacity:0});
+  $('editbar-txt').innerHTML = DOTYK ? '<b>Stuknij</b> środek auta · ⟲ ⟳ obracają ostatnie (i kolejne) o 15°' : INSTR_AUTA;
+  $('editbar-btns').innerHTML = (DOTYK ? '<button class="btn" onclick="obrocAuto(-15)">⟲</button><button class="btn" onclick="obrocAuto(15)">⟳</button>' : '') + '<button class="btn" onclick="wylaczTrybAuta()">Zakończ</button>';
   $('editbar').style.display = 'flex';
   narzedzieAktywne = 'auto'; renderNarzedzia();
 }
@@ -957,6 +995,12 @@ function wylaczTrybAuta(){
   map.getContainer().style.cursor = '';
   pasekEdycji('', '');
   narzedzieAktywne = null; renderNarzedzia();
+}
+function obrocAuto(d){
+  if(!trybAuta) return;
+  trybAuta.kat = ((trybAuta.kat + d) % 180 + 180) % 180; ostatniKat = trybAuta.kat;
+  if(trybAuta.ostatni && znajdz(trybAuta.ostatni)) ustawKat(trybAuta.ostatni, trybAuta.kat, true);
+  odswiezDucha();
 }
 function odswiezDucha(){ const {pos, kat, duch} = trybAuta; duch.setLatLngs(prostokatAuta(pos.lng, pos.lat, kat)); duch.bringToFront(); }
 function postawAuto(ll){
@@ -1010,7 +1054,57 @@ function postawAuto(ll){
     ostatniKat = trybAuta.kat;
   });
 })();
-map.on('click', e => { if(trybAuta && !przesuwany) postawAuto(e.latlng); });
+map.on('click', e => { if(trybAuta && !przesuwany) postawAuto(e.latlng); else if(dotykRys) dotykRys.tap(e.latlng); });
+
+/* ============================================================
+   RYSOWANIE PALCEM (ekran dotykowy). Leaflet.draw na telefonie gubi stuknięcia, a prostokąt
+   rysuje przeciąganiem, które przesuwa mapę. Tu: stuknięcie = punkt, mapę przesuwasz palcem
+   jak zwykle; pasek u góry: Cofnij / Gotowe / Anuluj. Prostokąt = dwa przeciwległe rogi.
+   Zgodne z Leaflet.draw: te same zdarzenia DRAWSTART / CREATED / DRAWSTOP i enable() / disable().
+   ============================================================ */
+let dotykRys = null;
+function DotykRysowanie(n, s){ this.n = n; this.s = s; this.pkt = []; }
+DotykRysowanie.prototype.enable = function(){
+  if(dotykRys) dotykRys.disable();
+  dotykRys = this;
+  this.g = L.layerGroup().addTo(map);
+  this.dbl = map.doubleClickZoom.enabled(); map.doubleClickZoom.disable(); // szybkie stuknięcia nie przybliżają
+  map.fire(L.Draw.Event.DRAWSTART, {layerType:this.n});
+  this.pasek();
+};
+DotykRysowanie.prototype.disable = function(){
+  if(dotykRys !== this) return;
+  dotykRys = null; map.removeLayer(this.g);
+  if(this.dbl) map.doubleClickZoom.enable();
+  pasekEdycji('', '');
+  map.fire(L.Draw.Event.DRAWSTOP, {layerType:this.n});
+};
+DotykRysowanie.prototype.tap = function(ll){
+  this.pkt.push(ll);
+  if(this.n === 'point' || (this.n === 'rect' && this.pkt.length === 2)) return this.gotowe();
+  this.podglad(); this.pasek();
+};
+DotykRysowanie.prototype.cofnij = function(){ this.pkt.pop(); this.podglad(); this.pasek(); };
+DotykRysowanie.prototype.podglad = function(){
+  const {g, pkt, s, n} = this;
+  g.clearLayers();
+  if(pkt.length > 1) (n === 'line' ? L.polyline(pkt, {...s, weight:5, interactive:false}) : L.polygon(pkt, {...s, dashArray:'6 4', interactive:false})).addTo(g);
+  pkt.forEach((p, i) => L.circleMarker(p, {radius:i ? 6 : 8, color:'#fff', weight:2, fillColor:s.color, fillOpacity:1, interactive:false}).addTo(g));
+};
+DotykRysowanie.prototype.pasek = function(){
+  const n = this.n, k = this.pkt.length, min = {polygon:3, line:2}[n];
+  const txt = {polygon:'Stukaj w kolejne rogi obrysu', rect:'Stuknij dwa przeciwległe rogi', line:'Stukaj w kolejne punkty linii', point:'Stuknij miejsce obiektu'}[n] + (min ? ` · punkty: ${k}` : '');
+  pasekEdycji(txt,
+    (k ? '<button class="btn" onclick="dotykRys && dotykRys.cofnij()">↶ Cofnij</button>' : '') +
+    (min && k >= min ? '<button class="btn primary" onclick="dotykRys && dotykRys.gotowe()">✓ Gotowe</button>' : '') +
+    '<button class="btn" onclick="dotykRys && dotykRys.disable()">✕ Anuluj</button>');
+};
+DotykRysowanie.prototype.gotowe = function(){
+  const p = this.pkt, n = this.n;
+  const layer = n === 'point' ? L.marker(p[0]) : n === 'rect' ? L.rectangle(L.latLngBounds(p[0], p[1])) : n === 'line' ? L.polyline(p) : L.polygon(p);
+  map.fire(L.Draw.Event.CREATED, {layer, layerType: {point:'marker', rect:'rectangle'}[n] || n});
+  this.disable();
+};
 
 map.on(L.Draw.Event.DRAWSTART, () => { ostatnieNarzedzie = narzedzieAktywne; });
 map.on(L.Draw.Event.DRAWSTOP, () => { $('hint').style.display = 'none'; narzedzieAktywne = null; renderNarzedzia(); });
@@ -1772,9 +1866,14 @@ function mobZakladka(z){
     $('uchwyt-prawy').textContent = z === 'prawy' ? '›' : '✏️';
   } else ustawPanele();
 }
+// pasek narzędzi na telefonie: drugie stuknięcie w aktywne narzędzie przerywa rysowanie
+function mobNarz(n){
+  if(narzedzieAktywne === n){ if(trybAuta) wylaczTrybAuta(); else if(handler){ handler.disable(); handler = null; } return; }
+  rysujNarzedziem(n);
+}
 function mobSchowaj(){ if(mobilny()) mobZakladka('mapa'); }
-mobZakladka('prawy'); // na start panel rysowania otwarty — nie „znika” przy zwężeniu okna
-matchMedia('(max-width:800px)').addEventListener('change', () => { mobZakladka('prawy'); setTimeout(() => map.invalidateSize(), 50); });
+mobZakladka('mapa'); // telefon: na start panele schowane, rysujesz paskiem narzędzi na dole mapy
+matchMedia('(max-width:800px)').addEventListener('change', () => { mobZakladka('mapa'); setTimeout(() => map.invalidateSize(), 50); });
 // przesunięcie palcem w stronę krawędzi chowa szufladę
 ['lewy', 'prawy'].forEach(s => {
   let x0 = null, y0 = 0;
@@ -1785,6 +1884,56 @@ matchMedia('(max-width:800px)').addEventListener('change', () => { mobZakladka('
     if(Math.abs(dx) > 60 && Math.abs(dy) < 50 && (s === 'lewy' ? dx < 0 : dx > 0)) mobSchowaj();
   }, {passive:true});
 });
+
+/* ============================================================
+   DANE PRZYKŁADOWE — Ślichowice (dane/przyklad-slichowice.json, generuje narzedzia/przyklad_slichowice.py)
+   Parkingi (OSM 2020) i budynki z lokalami to dane projektu; auta, strefy i przydział są wymyślone.
+   Obiekty mają przyklad:true — „Usuń” zdejmuje tylko je. Ładowane same przy pierwszej wizycie.
+   ============================================================ */
+const PLIK_PRZYKLAD = 'dane/przyklad-slichowice.json';
+function odswiezPrzykladInfo(){ $('przyklad-info').hidden = !stan.obiekty.some(o => o.przyklad); }
+async function wczytajPrzyklad(cicho){
+  if(stan.zadanie){ if(!cicho) toast('Najpierw zakończ zadanie z paczki'); return; }
+  if(zPliku){ if(!cicho) toast('Uruchom mapę przez „uruchom-mape.bat”, aby wczytać przykład'); return; }
+  let d;
+  try { d = await (await fetch(PLIK_PRZYKLAD)).json(); } catch(e){ if(!cicho) toast('Nie udało się wczytać przykładu'); return; }
+  stan.obiekty = stan.obiekty.filter(o => !o.przyklad); // bez duplikatów przy ponownym wczytaniu
+  const juz = new Set(stan.obiekty.map(kluczOsm).filter(Boolean)), teraz = new Date().toISOString();
+  let n = 0;
+  d.obiekty.forEach(o => {
+    if(!warstwa(o.w)) return;
+    const osm = o.atrybuty ? osmZIdentyfikatora(o.atrybuty) : null;
+    if(osm && juz.has(o.w + ':' + osm.type + '/' + osm.id)) return; // ten sam obiekt już jest (np. z „Dane projektu”)
+    stan.obiekty.push({id:uid(), kod:null, w:o.w, geom:o.geom, dane:o.dane || {}, atrybuty:o.atrybuty || {}, osm, autor:'przykład', utworzono:teraz, zmiany:[], przyklad:true});
+    n++;
+  });
+  zapisz(); odswiezPrzykladInfo();
+  if(d.widok) map.setView([d.widok.lat, d.widok.lng], d.widok.zoom);
+  if(!cicho) toast(`Przykład: Ślichowice — ${n} obiektów`, 3000);
+}
+function pokazPrzyklad(){
+  const ile = id => stan.obiekty.filter(o => o.przyklad && o.w === id).length;
+  komunikat('Dane przykładowe — Ślichowice', `
+    <p>Tak może wyglądać zmapowane osiedle. Na mapie są:</p>
+    <ul style="margin:8px 0 8px 18px;display:grid;gap:4px">
+      <li><b>${ile('parkingi')} parkingów</b> z OpenStreetMap (stan z 2020 r.) — część bez liczby miejsc, do uzupełnienia,</li>
+      <li><b>${ile('budynki')} budynków</b> z liczbą mieszkań (dane projektu, na mapie ukryte, liczą się w statystykach),</li>
+      <li><b>${ile('postojowe')} aut parkujących poza miejscami</b> — <b>wymyślone</b>, tylko do pokazania pomysłu,</li>
+      <li><b>2 strefy</b> (zachód / wschód) — porównaj w statystykach, ile mieszkań przypada na 1 miejsce,</li>
+      <li><b>1 przydział</b> — tak wygląda region, który dostaje uczestnik konkursu.</li>
+    </ul>
+    <p class="muted">Przycisk „Usuń” zdejmuje tylko dane przykładowe. Wrócisz do nich przyciskiem „🏘 Przykład: Ślichowice” w panelu ☰ → Dodaj dane.</p>`);
+}
+function usunPrzyklad(){
+  const n = stan.obiekty.filter(o => o.przyklad).length;
+  if(!n || !confirm(`Usunąć dane przykładowe (${n} obiektów)? Twoje obiekty zostają.`)) return;
+  if(wybrany && (znajdz(wybrany) || {}).przyklad) wybierz(null);
+  stan.obiekty = stan.obiekty.filter(o => !o.przyklad);
+  zapisz(); odswiezPrzykladInfo();
+  toast('Usunięto dane przykładowe');
+}
+odswiezPrzykladInfo();
+if(pierwszeWejscie) wczytajPrzyklad(true);
 
 // instrukcja otwarta przy pierwszej wizycie
 try {
