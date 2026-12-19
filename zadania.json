@@ -1,5 +1,5 @@
 {
-  "zaktualizowano": "2026-12-13",
+  "zaktualizowano": "2026-12-19",
   "kolumny": [
     {
       "id": "pomysly",
@@ -127,6 +127,18 @@
           "czas": "",
           "kto": "",
           "potrzeba": ""
+        },
+        {
+          "id": "t7",
+          "status": "pomysly",
+          "tytul": "złożenie zapytania do Domatorka",
+          "opis": "",
+          "priorytet": "sredni",
+          "termin": "",
+          "czas": "",
+          "kto": "",
+          "potrzeba": "",
+          "kategoria": "akcja"
         }
       ]
     },
