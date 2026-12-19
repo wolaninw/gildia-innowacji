@@ -124,6 +124,7 @@
   .box svg { width: 34px; height: 34px; flex: none; }
   .b-pink { background: var(--pink); } .b-yellow { background: var(--yellow); }
   .b-blue { background: var(--blue); } .b-green { background: var(--green); }
+  .b-ice { background: #9FDCF2; }
 
   .kit-photo { margin: 0; transform: rotate(-1.5deg); }
   .kit-photo img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 10px; box-shadow: 0 14px 30px rgba(74, 42, 18, .25); }
@@ -245,6 +246,7 @@
           <button class="box b-pink" data-kit="mydelka" aria-pressed="false" aria-controls="note">Mydełka</button>
           <button class="box b-yellow" data-kit="swiece" aria-pressed="false" aria-controls="note">Świece</button>
           <button class="box b-green" data-kit="lego" aria-pressed="false" aria-controls="note">LEGO Technic</button>
+          <button class="box b-ice" data-kit="lodowy" aria-pressed="false" aria-controls="note">Figurki lodowe</button>
         </div>
       <div class="note" id="note" aria-live="polite"></div>
       </div>
@@ -341,6 +343,13 @@
       name: "LEGO Technic", make: "Wybierasz jeden z 4 modeli z silnikiem i budujesz go według instrukcji.",
       items: ["Krab Filip: 131 części, ok. 30 min, silnik PF L", "Sprężysty Franek: 95 części, ok. 30 min, silnik PF L", "Zakręcony Jarek: 122 części, ok. 45 min, silnik PF XL", "Dziki Grześ: 127 części, ok. 30 min, silnik PF M", "instrukcja budowy"],
       back: "Po zabawie rozbierasz model i oddajesz komplet do szafki."
+    },
+    lodowy: {
+      img: "../assets/wypozyczalnia/pakiet-lodowy.jpg", alt: "Przykładowy zestaw do figurek lodowych w kartonowym pudełku: silikonowe formy choinki, płatka śniegu, róży, serca i gwiazdy, trzy barwniki i sznurek, w tle lodowe figurki na zaśnieżonej gałęzi",
+      name: "Figurki lodowe", make: "Zrobisz kolorowe figurki z lodu: choinki, gwiazdy, serca, kwiaty. Możesz je powiesić na drzewie, tak jak w Ogrodzie Lodowym na Dewońskiej.",
+      items: ["silikonowe formy: choinka, płatek śniegu, róża, serce, gwiazda", "3 barwniki do kolorowania wody", "sznurek do zawieszek", "instrukcja krok po kroku"],
+      back: "Figurki zostają u Ciebie (dopóki się nie roztopią), formy wracają do szafki.",
+      cap: "Przykładowy zestaw do figurek lodowych"
     }
   };
   const note = document.getElementById("note");

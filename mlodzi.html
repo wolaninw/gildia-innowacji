@@ -1,377 +1,348 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Gildia Innowacji – zrób coś ze swoją okolicą</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gildia Innowacji — dla młodych</title>
 <!-- WERSJA PRÓBNA: nie indeksować, dopóki właściciel jej nie zatwierdzi -->
 <meta name="robots" content="noindex, nofollow">
-<meta name="description" content="Lodowe rzeźby na drzewach, kasztanowe ludziki, legenda o osiedlu. Gildia Innowacji z Kielc szuka ludzi do kolejnych akcji. Nie musisz nic umieć.">
-<link rel="icon" href="assets/logo.png">
-<meta property="og:title" content="Gildia Innowacji – zrób coś ze swoją okolicą">
-<meta property="og:description" content="Robimy rzeczy w przestrzeni Kielc i szukamy ludzi do kolejnych akcji. Wskakuj.">
+<meta name="description" content="Nie tylko obserwuj. Twórz. Gildia Innowacji z Kielc: lodowe rzeźby, kasztaniaki, legendy o osiedlu. Działamy małymi krokami (agile) i szukamy ludzi do kolejnych akcji.">
+<meta name="theme-color" content="#13111d">
+<link rel="icon" type="image/png" href="assets/logo-favicon.png">
+<link rel="apple-touch-icon" href="assets/logo-favicon.png">
+<meta property="og:title" content="Gildia Innowacji — nie tylko obserwuj. Twórz.">
+<meta property="og:description" content="Robimy rzeczy w przestrzeni Kielc małymi krokami i szukamy ludzi do kolejnych akcji. Wskakuj.">
 <meta property="og:image" content="https://gildia.edu.pl/assets/ogrod-lodowy/plakat.jpg">
 <meta property="og:type" content="website">
 <script src="assets/analytics.js"></script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Syne:wght@500;700;800&family=Fraunces:ital,opsz,wght@1,9..144,400;1,9..144,700&display=swap" rel="stylesheet">
 <style>
-:root{
-  --o1:#F47C28; --o2:#F69F37; --gold:#F7C146;
-  --v1:#471F7D; --v2:#83109E; --v3:#BF01BF;
-  --bg:#17131a; --bg2:#201a24; --card:#2a2230; --card2:#33293a;
-  --text:#f7f1ea; --text2:rgba(247,241,234,.7); --text3:rgba(247,241,234,.45);
-  --line:rgba(247,241,234,.1);
-  --r:18px;
-}
-*{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
-body{font-family:'Syne',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.55;font-size:17px;overflow-x:hidden}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{margin:0;background:#13111d;color:#faf8ff;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer}
 img{max-width:100%;display:block}
-a{color:inherit}
-.wrap{max-width:1120px;margin:0 auto;padding:0 22px}
-em.f{font-family:'Fraunces',serif;font-style:italic;font-weight:700;color:var(--gold)}
-:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:6px}
 
-/* nav */
-nav{position:sticky;top:0;z-index:20;background:rgba(23,19,26,.88);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
-nav .wrap{display:flex;align-items:center;justify-content:space-between;height:64px;gap:16px}
-.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:800;letter-spacing:.01em}
-.brand img{width:34px;height:34px;object-fit:contain}
-nav ul{display:flex;gap:22px;list-style:none;font-size:.92rem}
-nav ul a{text-decoration:none;color:var(--text2)}
-nav ul a:hover{color:var(--text)}
+/* nagłówek i znak marki */
+header{position:sticky;top:0;z-index:5;background:#13111df2;border-bottom:1px solid #ffffff18;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.bar,main,footer{max-width:1120px;margin:auto;padding:16px 24px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:10px;padding-bottom:10px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand img{height:48px;width:auto;filter:drop-shadow(0 0 14px #f4773966)}
+.wm{display:flex;flex-direction:column;line-height:1}
+.wm b{font-weight:900;font-size:21px;letter-spacing:.05em;text-transform:uppercase}
+.wm span{font-weight:700;font-size:12px;letter-spacing:.42em;color:#ffbc43;margin-top:4px}
 
-/* buttons */
-.btn{display:inline-flex;align-items:center;gap:8px;padding:14px 24px;border-radius:999px;font-weight:700;text-decoration:none;font-size:1rem;transition:transform .15s, box-shadow .15s;border:2px solid transparent;cursor:pointer}
-.btn:hover{transform:translateY(-2px)}
-.btn.main{background:linear-gradient(90deg,var(--o1),var(--o2));color:#1b120a;box-shadow:0 8px 28px rgba(244,124,40,.35)}
-.btn.ghost{border-color:var(--line);background:rgba(255,255,255,.04)}
-.btn.ghost:hover{border-color:var(--o2)}
-.btn.sm{padding:10px 18px;font-size:.92rem}
+.tag{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#c5a6ff;font-weight:800}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 18px;border-radius:12px;background:#ffbc43;color:#201329;font-weight:800;border:0}
+.ghost{background:#ffffff0b;color:white;border:1px solid #ffffff30}
+p{color:#c9c4d5;margin:8px 0 18px}
+h1{font-size:clamp(48px,8vw,100px);line-height:.91;letter-spacing:-.075em;margin:16px 0 22px}
+h1 em{font-style:normal;color:#ffbc43}
+h2{font-size:clamp(27px,4vw,42px);line-height:1.1;letter-spacing:-.045em;margin:12px 0}
+h3{margin:5px 0;font-size:23px;line-height:1.1;letter-spacing:-.04em}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.section{padding:32px 0}
 
 /* hero */
-.hero{position:relative;padding:72px 0 64px;overflow:hidden}
-.hero::before{content:"";position:absolute;width:640px;height:640px;right:-180px;top:-200px;background:radial-gradient(circle,rgba(191,1,191,.35),transparent 65%);pointer-events:none}
-.hero::after{content:"";position:absolute;width:520px;height:520px;left:-220px;bottom:-260px;background:radial-gradient(circle,rgba(244,124,40,.28),transparent 65%);pointer-events:none}
-.hero .wrap{position:relative;display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center}
-.tag{display:inline-block;font-size:.8rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--o2);background:rgba(244,124,40,.12);border:1px solid rgba(244,124,40,.3);padding:6px 12px;border-radius:999px;margin-bottom:20px}
-h1{font-size:clamp(2.5rem,6.4vw,4.6rem);line-height:1.02;font-weight:800;letter-spacing:-.02em;margin-bottom:22px}
-.lead{font-size:1.15rem;color:var(--text2);max-width:34em;margin-bottom:30px}
-.ctas{display:flex;flex-wrap:wrap;gap:12px}
-.note{margin-top:16px;font-size:.88rem;color:var(--text3)}
+.hero{padding:42px 0 30px;display:grid;grid-template-columns:1.2fr 1fr;gap:24px;align-items:center}
+.poster{min-height:340px;border-radius:26px;background:radial-gradient(ellipse at 75% 15%,#f47739 0,transparent 44%),linear-gradient(145deg,#7826bc,#281743 70%);display:flex;flex-direction:column;justify-content:space-between;padding:24px;overflow:hidden;position:relative}
+.poster .sym{height:200px;width:auto;align-self:center;filter:drop-shadow(0 10px 30px #160a4555) drop-shadow(0 0 40px #f4773955)}
+.poster strong{font-size:36px;line-height:1;letter-spacing:-.06em}
+.poster .wm{margin-top:6px}
+.poster .wm b{font-size:15px}.poster .wm span{font-size:10px}
 
-.collage{position:relative;height:460px}
-.collage figure{position:absolute;border-radius:16px;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.5);border:4px solid #fff}
-.collage img{width:100%;height:100%;object-fit:cover}
-.collage .p1{width:62%;height:62%;left:0;top:4%;transform:rotate(-5deg)}
-.collage .p2{width:52%;height:52%;right:0;top:0;transform:rotate(4deg)}
-.collage .p3{width:55%;height:50%;left:24%;bottom:0;transform:rotate(-1.5deg)}
-.collage figcaption{position:absolute;left:8px;bottom:8px;background:rgba(0,0,0,.65);color:#fff;font-size:.75rem;font-weight:700;padding:4px 10px;border-radius:999px}
+/* projekty */
+.filters{display:flex;gap:8px;overflow:auto;padding:12px 0 20px;scrollbar-width:none}
+.filters::-webkit-scrollbar{display:none}
+.filter{white-space:nowrap;border:1px solid #ffffff26;border-radius:30px;background:transparent;color:#eee;padding:10px 16px;min-height:44px}
+.filter[aria-pressed=true]{background:#e8d8ff;color:#25143b}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.project{background:#211c30;border:1px solid #ffffff12;border-radius:22px;overflow:hidden}
+.project[hidden]{display:none}
+.media{aspect-ratio:16/10;position:relative;display:flex;flex-direction:column;justify-content:flex-end;padding:18px;background:linear-gradient(145deg,var(--c),#21152f);overflow:hidden}
+.media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.media:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,#13111dcc);pointer-events:none}
+.media strong{position:relative;z-index:1;font-size:clamp(28px,4.4vw,46px);line-height:.92;letter-spacing:-.07em;text-shadow:0 2px 18px #0009}
+.content{padding:20px}
+.status{font-size:12px;color:#ffce72;font-weight:700}
+.tcount{display:inline-block;margin:-6px 0 14px;font-size:14px;font-weight:800;color:#ffbc43}
 
-/* sections */
-section{padding:80px 0}
-section.alt{background:var(--bg2)}
-.kicker{font-size:.8rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--v3);margin-bottom:10px}
-h2{font-size:clamp(1.9rem,4.2vw,2.9rem);line-height:1.08;font-weight:800;letter-spacing:-.015em;margin-bottom:14px}
-.sub{color:var(--text2);max-width:40em;margin-bottom:40px}
+/* agile */
+.agile-intro{max-width:44em}
+.steps{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;counter-reset:s}
+.step{position:relative;background:#211c30;border:1px solid #ffffff15;border-top:4px solid var(--k);border-radius:18px;padding:18px 16px 16px;display:flex;flex-direction:column;gap:8px}
+.step .n{display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--k)}
+.step .n i{font-style:normal;font-size:26px;letter-spacing:0}
+.step h3{font-size:21px}
+.step p{margin:0;font-size:14px}
+.step .col{align-self:flex-start;margin-top:auto;font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px;background:color-mix(in srgb,var(--k) 22%,transparent);border:1px solid color-mix(in srgb,var(--k) 55%,transparent);color:#fff}
+.step .ex{font-size:13px;color:#e9e2f5;background:#ffffff08;border-radius:10px;padding:8px 10px}
+.step .ex b{color:#ffbc43}
+.dots{display:none}
+.rules{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 6px}
+.rules span{font-size:14px;font-weight:700;padding:8px 14px;border-radius:999px;background:#5b239a55;border:1px solid #8a2cc2aa}
+.glossary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px;margin-top:10px}
+.glossary details{padding:12px 0}
+.glossary summary{font-size:15px}
+.glossary p{font-size:14px;margin:6px 0 0}
 
-/* akcje */
-.actions{display:grid;grid-template-columns:repeat(2,1fr);gap:22px}
-.act{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;transition:transform .2s,border-color .2s}
-.act:hover{transform:translateY(-4px);border-color:rgba(244,124,40,.45)}
-.act .ph{aspect-ratio:16/9;overflow:hidden;position:relative}
-.act .ph img{width:100%;height:100%;object-fit:cover}
-.status{position:absolute;top:12px;left:12px;font-size:.75rem;font-weight:800;padding:5px 11px;border-radius:999px;background:var(--gold);color:#1b120a}
-.status.live{background:#3ddc84}
-.act .bd{padding:22px;display:flex;flex-direction:column;gap:12px;flex:1}
-.act h3{font-size:1.35rem;font-weight:800}
-.act p{color:var(--text2);font-size:.98rem}
-.roles{display:flex;flex-wrap:wrap;gap:8px}
-.roles span{font-size:.8rem;font-weight:700;padding:5px 11px;border-radius:999px;background:rgba(131,16,158,.25);border:1px solid rgba(191,1,191,.35)}
-.act .go{margin-top:auto;display:flex;gap:10px;flex-wrap:wrap;padding-top:6px}
+/* tablica: moduł assets/kanban.js, tu tylko kolory strony */
+#kanban{--gk-accent:#ffbc43;--gk-bg:#191524;--gk-card:#211c30;--gk-chip:#2b2540;--gk-line:#ffffff18;--gk-text:#faf8ff;--gk-muted:#c9c4d5}
 
-/* role / pasje */
-.vibes{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-.vibe{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:24px;text-decoration:none;display:block;transition:background .2s,transform .2s}
-.vibe:hover{background:var(--card2);transform:translateY(-3px)}
-.vibe .ic{font-size:2rem;margin-bottom:12px}
-.vibe h3{font-size:1.12rem;font-weight:800;margin-bottom:6px}
-.vibe p{font-size:.93rem;color:var(--text2)}
+.skills{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.skill{background:#211c30;border:1px solid #ffffff15;border-radius:16px;padding:18px;font-weight:700;min-height:44px}
+.idea{background:linear-gradient(120deg,#5b239a,#8a2cc2);padding:30px;border-radius:24px}
+.idea p{color:#fff}
+details{border-bottom:1px solid #ffffff20;padding:16px 0}
+summary{cursor:pointer;font-weight:700}
+footer{color:#bcb4ca;font-size:13px;padding-bottom:110px;display:flex;align-items:center;gap:12px}
+footer img{height:34px;width:auto}
+footer a{text-decoration:underline}
 
-/* kroki */
-.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;counter-reset:s}
-.step{position:relative;padding:28px 24px 24px;border-radius:var(--r);background:linear-gradient(160deg,rgba(71,31,125,.55),rgba(42,34,48,.9));border:1px solid var(--line)}
-.step::before{counter-increment:s;content:counter(s);position:absolute;top:-18px;left:22px;width:40px;height:40px;border-radius:50%;background:var(--o1);color:#1b120a;font-weight:800;display:grid;place-items:center;font-size:1.1rem}
-.step h3{font-size:1.15rem;font-weight:800;margin:8px 0 6px}
-.step p{color:var(--text2);font-size:.95rem}
-.step small{display:block;margin-top:10px;color:var(--gold);font-weight:700;font-size:.82rem}
+/* dolna nawigacja (jak w aplikacji) */
+nav{position:fixed;bottom:0;left:0;right:0;z-index:9;background:#191524f5;border-top:1px solid #ffffff20;display:flex;justify-content:center;gap:clamp(4px,5vw,70px);padding:9px 10px calc(9px + env(safe-area-inset-bottom));backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+nav a{min-width:56px;display:grid;justify-items:center;gap:3px;font-size:11px;color:#d9d2e5}
+nav svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+nav a.active{color:#ffbc43}
+nav .create svg{background:#ffbc43;color:#21152f;border-radius:12px;width:32px;height:32px;padding:5px}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #ffbc43;outline-offset:3px}
 
-/* własny pomysł */
-.idea{display:grid;grid-template-columns:1fr auto;gap:30px;align-items:center;padding:44px;border-radius:24px;background:linear-gradient(120deg,var(--v1),var(--v2) 55%,var(--v3));}
-.idea h2{margin-bottom:10px}
-.idea p{color:rgba(255,255,255,.82);max-width:36em}
-.idea .ctas{justify-content:flex-end}
-.idea .btn.ghost{border-color:rgba(255,255,255,.35)}
-
-/* faq */
-.faq{max-width:780px}
-details{border-bottom:1px solid var(--line);padding:18px 0}
-summary{cursor:pointer;font-weight:700;font-size:1.08rem;list-style:none;display:flex;justify-content:space-between;gap:16px}
-summary::-webkit-details-marker{display:none}
-summary::after{content:"+";color:var(--o2);font-size:1.4rem;line-height:1}
-details[open] summary::after{content:"–"}
-details p{color:var(--text2);margin-top:10px}
-
-/* final */
-.final{text-align:center}
-.final h2{font-size:clamp(2.2rem,5.4vw,3.6rem)}
-.final .ctas{justify-content:center;margin-top:28px}
-.social{display:flex;justify-content:center;gap:14px;margin-top:28px}
-.social a{width:46px;height:46px;border-radius:50%;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;transition:transform .15s}
-.social a:hover{transform:translateY(-3px)}
-.social img{width:24px;height:24px;object-fit:contain}
-
-footer{border-top:1px solid var(--line);padding:28px 0;font-size:.88rem;color:var(--text3)}
-footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px}
-footer a{color:var(--text2)}
-
-
-/* tablica zadań: moduł assets/kanban.js, tu tylko kolory strony */
-#kanban{--gk-accent:var(--o1);--gk-doing:var(--gold);--gk-bg:var(--bg2);--gk-card:var(--card);--gk-chip:var(--card2)}
-.tcount{font-size:.85rem;font-weight:700;color:var(--gold);text-decoration:none}
-
-/* mobile sticky CTA */
-.sticky{display:none}
-
-@media (max-width:860px){
-  nav ul{display:none}
-  .hero{padding:40px 0 48px}
-  .hero .wrap{grid-template-columns:1fr;gap:36px}
-  .collage{height:340px}
-  .actions,.vibes,.steps{grid-template-columns:1fr}
-  .vibes{grid-template-columns:1fr 1fr}
-  .steps{gap:34px}
-  .idea{grid-template-columns:1fr;padding:30px}
-  .idea .ctas{justify-content:flex-start}
-  section{padding:60px 0}
-  .sticky{display:block;position:fixed;left:14px;right:14px;bottom:14px;z-index:30;transition:transform .25s,opacity .25s}
-  .sticky.hide{transform:translateY(120%);opacity:0;pointer-events:none}
-  .brand{font-size:.95rem;white-space:nowrap}
-  nav .btn.main{display:none}
-  .brand img{width:28px;height:28px}
-  .sticky .btn{width:100%;justify-content:center}
-  body{padding-bottom:84px}
+@media(max-width:900px){
+  /* kroki agile: karuzela przesuwana palcem */
+  .steps{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:82%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin-left:-16px;margin-right:-16px;padding:0 16px 4px;scroll-padding:0 16px}
+  .steps::-webkit-scrollbar{display:none}
+  .step{scroll-snap-align:start;min-height:290px}
+  .dots{display:flex;justify-content:center;align-items:center;gap:6px;margin-top:14px}
+  .dots button{width:30px;height:30px;border:0;background:none;padding:0;display:grid;place-items:center}
+  .dots button::before{content:"";width:8px;height:8px;border-radius:50%;background:#ffffff40;transition:width .2s,background .2s}
+  .dots button[aria-current=true]::before{width:22px;border-radius:5px;background:#ffbc43}
 }
-@media (max-width:420px){ .vibes{grid-template-columns:1fr} }
-@media (prefers-reduced-motion:reduce){ *{transition:none!important;scroll-behavior:auto!important} }
+@media(max-width:650px){
+  .bar,main,footer{padding-left:16px;padding-right:16px}
+  .brand img{height:42px}
+  .wm b{font-size:18px}.wm span{font-size:10.5px}
+  .bar .btn{font-size:13px;padding:8px 12px}
+  .hero{grid-template-columns:1fr;padding-top:24px;gap:18px}
+  .poster{min-height:250px;flex-direction:row;align-items:center;gap:14px}
+  .poster .tag{position:absolute;top:18px;left:20px}
+  .poster .sym{height:140px;order:2}
+  .poster strong{font-size:30px;margin-top:28px}
+  .grid{grid-template-columns:1fr}
+  .media{aspect-ratio:4/3}
+  .skills{grid-template-columns:repeat(2,1fr)}
+  .glossary{grid-template-columns:1fr}
+  .section{padding:24px 0}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
-
-<nav>
-  <div class="wrap">
-    <a class="brand" href="mlodzi.html"><img src="assets/logo.png" alt="">Gildia Innowacji</a>
-    <ul>
-      <li><a href="#akcje">Akcje</a></li>
-      <li><a href="#zadania">Zadania</a></li>
-      <li><a href="#co-robisz">Co możesz robić</a></li>
-      <li><a href="#jak">Jak dołączyć</a></li>
-      <li><a href="#pytania">Pytania</a></li>
-    </ul>
-    <a class="btn main sm" href="https://forms.gle/kk2JXbny7eKAAnNU6" target="_blank" rel="noopener">Dołączam</a>
-  </div>
-</nav>
-
-<header class="hero">
-  <div class="wrap">
-    <div>
-      <span class="tag">Kielce · ekipa od działania</span>
-      <h1>Masz pomysł na swoją okolicę?<br><em class="f">Zróbmy to razem.</em></h1>
-      <p class="lead">Wieszamy lodowe rzeźby na drzewach, osiedlamy kasztanowe ludziki i wymyślamy legendy o miejscach, które wszyscy mijają. Szukamy ludzi do kolejnych akcji. Nie musisz nic umieć, wystarczy, że chcesz coś zrobić.</p>
-      <div class="ctas">
-        <a class="btn main" href="https://forms.gle/kk2JXbny7eKAAnNU6" target="_blank" rel="noopener">Dołączam →</a>
-        <a class="btn ghost" href="#akcje">Zobacz, co robimy</a>
-      </div>
-      <p class="note">Zapis zajmuje 1–2 minuty. Potem odezwiemy się do Ciebie.</p>
-    </div>
-    <div class="collage" aria-hidden="true">
-      <figure class="p1"><img src="assets/ogrod-lodowy/kompozycja-na-galezi.jpg" alt=""><figcaption>Ogród Lodowy</figcaption></figure>
-      <figure class="p2"><img src="assets/kasztaniaki/odlotowy-punk.jpg" alt=""><figcaption>Kasztaniaki</figcaption></figure>
-      <figure class="p3"><img src="assets/ogrod-lodowy/ozdoby-na-drzewie.jpg" alt=""><figcaption>Dewońska, grudzień</figcaption></figure>
-    </div>
+<header>
+  <div class="bar">
+    <a class="brand" href="#start" aria-label="Gildia Innowacji — na górę strony"><img src="assets/logo-symbol.png" alt=""><span class="wm"><b>Gildia</b><span>Innowacji</span></span></a>
+    <a class="btn" href="https://forms.gle/kk2JXbny7eKAAnNU6" target="_blank" rel="noopener">Dołącz ↗</a>
   </div>
 </header>
 
-<section id="akcje" class="alt">
-  <div class="wrap">
-    <div class="kicker">Dzieje się teraz</div>
-    <h2>Akcje, do których możesz <em class="f">wskoczyć</em></h2>
-    <p class="sub">Nie trzeba zapisywać się na cały rok. Wybierz jedną akcję, przyjdź, zobacz, jak to wygląda.</p>
-
-    <div class="actions">
-      <article class="act" data-p="ogrod-lodowy">
-        <div class="ph"><img src="assets/ogrod-lodowy/lodowe-kwiaty-w-krzewach.jpg" alt="Lodowe kwiaty zawieszone w krzewach przy ul. Dewońskiej" loading="lazy"><span class="status live">● Trwa</span></div>
-        <div class="bd">
-          <h3>Ogród Lodowy</h3>
-          <p>Lodowe kwiaty, serca i gwiazdy z form do mydełek wiszą na drzewach przy Dewońskiej. Przy następnym mrozie robimy więcej figurek i razem z dziećmi wieszamy je przed SP 25.</p>
-          <div class="roles"><span>🧊 robienie figurek</span><span>🌳 wieszanie</span><span>📸 zdjęcia i relacja</span></div>
-          <div class="go">
-            <a class="btn main sm" href="pages/ogrod-lodowy.html#dolacz">Dołączam do akcji</a>
-            <a class="btn ghost sm" href="pages/ogrod-lodowy.html#galeria">Zdjęcia</a>
-          </div>
-        </div>
-      </article>
-
-      <article class="act" data-p="wypozyczalnia">
-        <div class="ph"><img src="assets/wypozyczalnia/prototyp-szafki.jpg" alt="Prototyp szafki Wypożyczalni Kreatywnej" loading="lazy"><span class="status">Pytamy Was</span></div>
-        <div class="bd">
-          <h3>Wypożyczalnia Kreatywna</h3>
-          <p>Szafka w szkole z pakietami do zrobienia w domu: mydełka, świece, własny podcast, LEGO Technic. Szafka już stoi. Zanim ruszymy, chcemy wiedzieć, co Ty byś z niej wypożyczył(a).</p>
-          <div class="roles"><span>💬 ankieta (2 min)</span><span>🎙️ pakiet podcastowy</span><span>🛠️ testowanie pakietów</span></div>
-          <div class="go">
-            <a class="btn main sm" href="https://forms.gle/UMsggrCgPPEeFMmh9" target="_blank" rel="noopener">Wypełnij ankietę</a>
-            <a class="btn ghost sm" href="pages/wypozyczalnia-kreatywna.html">O projekcie</a>
-          </div>
-        </div>
-      </article>
-
-      <article class="act">
-        <div class="ph"><img src="assets/kasztaniaki/czarodziejka-helenka.jpg" alt="Kasztanowa figurka czarodziejki Helenki na drzewie" loading="lazy"><span class="status live">● Do obejrzenia</span></div>
-        <div class="bd">
-          <h3>Wystawa Kasztaniaków</h3>
-          <p>14 kasztanowych ludzików mieszka na drzewach kieleckiego osiedla: od odlotowego punka po szamana Krzysia. Street art z garści kasztanów, wstęp wolny o każdej porze.</p>
-          <div class="roles"><span>🌰 własna figurka</span><span>🗺️ spacer</span></div>
-          <div class="go">
-            <a class="btn main sm" href="pages/wystawa-kasztaniakow.html">Zobacz wystawę</a>
-            <a class="btn ghost sm" href="https://maps.app.goo.gl/191pcH6nHMkbPJjYA" target="_blank" rel="noopener">Jak trafić</a>
-          </div>
-        </div>
-      </article>
-
-      <article class="act">
-        <div class="ph"><img src="assets/projekty/legenda-slichowice-plakat.jpg" alt="Plakat Legendy o Sercu Ślichowic" loading="lazy" style="object-position:50% 35%"><span class="status">Do przeczytania</span></div>
-        <div class="bd">
-          <h3>Legenda o Sercu Ślichowic</h3>
-          <p>Wymyśliliśmy legendę o jeziorze w kamieniołomie w kształcie nierównego serca. Każde miejsce może mieć swoją opowieść. Twoje osiedle też.</p>
-          <div class="roles"><span>✍️ pisanie</span><span>🎨 ilustracje</span><span>📍 kolejne miejsca</span></div>
-          <div class="go">
-            <a class="btn main sm" href="pages/legenda-slichowice.html">Przeczytaj</a>
-          </div>
-        </div>
-      </article>
-    </div>
+<main>
+<section class="hero" id="start">
+  <div>
+    <span class="tag">Kielce • przestrzeń dla młodych</span>
+    <h1>Nie tylko<br>obserwuj.<br><em>Twórz.</em></h1>
+    <p>Masz pomysł? Chcesz poznać ludzi i zrobić coś ciekawego w swojej okolicy? Wpadnij do Gildii. Zacznij od jednej akcji.</p>
+    <div class="actions"><a class="btn" href="#odkrywaj">Znajdź swoją akcję ↓</a><a class="btn ghost" href="#pomysl">Mam pomysł</a></div>
+  </div>
+  <div class="poster">
+    <span class="tag" style="color:white">Twoja okolica / Twoje pomysły</span>
+    <img class="sym" src="assets/logo-symbol.png" alt="Logo Gildii Innowacji">
+    <div><strong>Małe pomysły.<br>Realne zmiany.</strong><span class="wm"><b>Gildia</b><span>Innowacji</span></span></div>
   </div>
 </section>
 
-<section id="zadania">
-  <div class="wrap">
-    <div class="kicker">Tablica zadań</div>
-    <h2>Co jest teraz <em class="f">do zrobienia?</em></h2>
-    <p class="sub">Tu widać, nad czym pracujemy w każdym projekcie. Weź jedno zadanie z kolumny „Do zrobienia”: kliknij „Pomogę” i napisz do nas.</p>
-    <div class="gk-kanban" id="kanban" data-motyw="ciemny"></div>
+<section id="odkrywaj" class="section">
+  <span class="tag">01 / Odkrywaj</span>
+  <h2>Co robimy?</h2>
+  <p>Wybierz coś, co Cię ciekawi. Nie musisz deklarować się na cały rok.</p>
+  <div class="filters" aria-label="Filtr projektów">
+    <button class="filter" data-filter="all" aria-pressed="true">Wszystko</button>
+    <button class="filter" data-filter="akcje" aria-pressed="false">Do działania</button>
+    <button class="filter" data-filter="art" aria-pressed="false">Sztuka</button>
+    <button class="filter" data-filter="tech" aria-pressed="false">Technologia</button>
+    <button class="filter" data-filter="story" aria-pressed="false">Historie</button>
+  </div>
+  <div class="grid">
+    <article class="project" data-cat="art akcje" data-p="ogrod-lodowy">
+      <div class="media" style="--c:#4259a2"><img src="assets/ogrod-lodowy/lodowe-kwiaty-w-krzewach.jpg" alt="Lodowe kwiaty zawieszone w krzewach przy ul. Dewońskiej" loading="lazy"><strong>Ogród Lodowy</strong></div>
+      <div class="content"><span class="status">Zima w mieście</span><h3>Ogród Lodowy</h3><p>Lodowe ozdoby na Dewońskiej. Kolejna akcja zależy od mrozu.</p>
+        <div class="actions"><a class="btn" href="pages/ogrod-lodowy.html#dolacz">Dołącz do akcji</a><a class="btn ghost" href="pages/ogrod-lodowy.html">O projekcie</a></div></div>
+    </article>
+    <article class="project" data-cat="tech akcje" data-p="wypozyczalnia">
+      <div class="media" style="--c:#9c3d82"><img src="assets/wypozyczalnia/pakiet-lodowy.jpg" alt="Przykładowy zestaw do figurek lodowych z Wypożyczalni Kreatywnej" loading="lazy"><strong>Wypożyczalnia Kreatywna</strong></div>
+      <div class="content"><span class="status">Testujemy pomysł</span><h3>Wypożyczalnia Kreatywna</h3><p>Podcast, świece, mydełka, LEGO czy figurki lodowe? Powiedz, co chcesz wypożyczać.</p>
+        <div class="actions"><a class="btn" href="https://forms.gle/UMsggrCgPPEeFMmh9" target="_blank" rel="noopener">Wypełnij ankietę ↗</a><a class="btn ghost" href="pages/wypozyczalnia-kreatywna.html">O projekcie</a></div></div>
+    </article>
+    <article class="project" data-cat="art">
+      <div class="media" style="--c:#a65a25"><img src="assets/kasztaniaki/odlotowy-punk.jpg" alt="Kasztaniak „Odlotowy punk” na drzewie" loading="lazy"><strong>Wystawa Kasztaniaków</strong></div>
+      <div class="content"><span class="status">Street art</span><h3>Wystawa Kasztaniaków</h3><p>Kasztanowe postacie zamieniają osiedle w galerię.</p>
+        <div class="actions"><a class="btn" href="pages/wystawa-kasztaniakow.html">Zobacz wystawę</a></div></div>
+    </article>
+    <article class="project" data-cat="story art">
+      <div class="media" style="--c:#6343a4"><img src="assets/legenda-slichowice-og.jpg" alt="Grafika do Legendy o Sercu Ślichowic" loading="lazy"><strong>Legenda o Sercu Ślichowic</strong></div>
+      <div class="content"><span class="status">Opowieści</span><h3>Legenda o Sercu Ślichowic</h3><p>Każde miejsce może mieć swoją historię. Odkryj tę ze Ślichowic.</p>
+        <div class="actions"><a class="btn" href="pages/legenda-slichowice.html">Przeczytaj</a></div></div>
+    </article>
   </div>
 </section>
 
-<section id="co-robisz" class="alt">
-  <div class="wrap">
-    <div class="kicker">Znajdź swoje miejsce</div>
-    <h2>Co lubisz robić? <em class="f">To się przyda.</em></h2>
-    <p class="sub">Każda akcja potrzebuje różnych ludzi. Kliknij to, co do Ciebie pasuje, i zapisz się. W formularzu napisz, co Cię kręci.</p>
+<section id="jak-dzialamy" class="section">
+  <span class="tag">02 / Jak działamy</span>
+  <h2>Małe kroki zamiast wielkiego planu</h2>
+  <p class="agile-intro">Pracujemy zwinnie, czyli <b>agile</b> (czyt. „ejdżajl”). Nie planujemy wszystkiego naraz: robimy coś małego, sprawdzamy, co wyszło, i poprawiamy. Tak pracują zespoły w firmach technologicznych. U nas nauczysz się tego w praktyce, na prawdziwych akcjach.</p>
 
-    <div class="vibes">
-      <a class="vibe" href="https://forms.gle/kk2JXbny7eKAAnNU6" target="_blank" rel="noopener"><div class="ic">🛠️</div><h3>Robię rzeczy rękami</h3><p>Figurki, makiety, mydła, konstrukcje. Lubisz, jak coś powstaje.</p></a>
-      <a class="vibe" href="https://forms.gle/kk2JXbny7eKAAnNU6" target="_blank" rel="noopener"><div class="ic">📸</div><h3>Fotografuję i nagrywam</h3><p>Zdjęcia z akcji, rolki, materiał na nasz kanał YouTube.</p></a>
-      <a class="vibe" href="https://forms.gle/kk2JXbny7eKAAnNU6" target="_blank" rel="noopener"><div class="ic">✍️</div><h3>Wymyślam historie</h3><p>Legendy, opisy, scenariusze, teksty na plakaty.</p></a>
-      <a class="vibe" href="https://forms.gle/kk2JXbny7eKAAnNU6" target="_blank" rel="noopener"><div class="ic">📱</div><h3>Ogarniam social media</h3><p>Wiesz, co zadziała na Instagramie i TikToku lepiej niż my.</p></a>
-      <a class="vibe" href="https://forms.gle/kk2JXbny7eKAAnNU6" target="_blank" rel="noopener"><div class="ic">💻</div><h3>Koduję i składam</h3><p>Strony, aplikacje, mapy, roboty. Mamy kilka pomysłów do zrobienia.</p></a>
-      <a class="vibe" href="https://forms.gle/kk2JXbny7eKAAnNU6" target="_blank" rel="noopener"><div class="ic">🗣️</div><h3>Lubię gadać z ludźmi</h3><p>Debaty, warsztaty, rozmowy z sąsiadami, zbieranie opinii.</p></a>
-    </div>
+  <ol class="steps" id="steps" aria-label="Pięć kroków projektu">
+    <li class="step" style="--k:#8a8f98" id="krok-1">
+      <span class="n">Krok 1<i aria-hidden="true">💡</i></span>
+      <h3>Koncepcja</h3>
+      <p>Co chcemy zrobić i po co? Jedno zdanie wystarczy.</p>
+      <div class="ex"><b>Ogród Lodowy:</b> lodowe ozdoby na drzewach, żeby ożywić osiedle zimą.</div>
+      <span class="col">Na tablicy: Pomysły</span>
+    </li>
+    <li class="step" style="--k:#e8771e" id="krok-2">
+      <span class="n">Krok 2<i aria-hidden="true">📋</i></span>
+      <h3>Backlog</h3>
+      <p>Lista wszystkiego, co trzeba zrobić, pocięta na małe zadania.</p>
+      <div class="ex"><b>Ogród Lodowy:</b> zebrać formy, przygotować zawieszki, uzgodnić drzewa.</div>
+      <span class="col">Na tablicy: Do zrobienia</span>
+    </li>
+    <li class="step" style="--k:#d4a20c" id="krok-3">
+      <span class="n">Krok 3<i aria-hidden="true">⚙️</i></span>
+      <h3>Realizacja</h3>
+      <p>Bierzesz jedno zadanie i kończysz je, zanim weźmiesz następne.</p>
+      <div class="ex"><b>Ogród Lodowy:</b> zamrażamy pierwsze figurki.</div>
+      <span class="col">Na tablicy: W trakcie</span>
+    </li>
+    <li class="step" style="--k:#2e9d5a" id="krok-4">
+      <span class="n">Krok 4<i aria-hidden="true">🧪</i></span>
+      <h3>Prototyp</h3>
+      <p>Pierwsza, mała wersja. Szybko, tanio, do sprawdzenia.</p>
+      <div class="ex"><b>Ogród Lodowy:</b> na start 10–15 ozdób, a nie od razu cały ogród.</div>
+      <span class="col">Na tablicy: Zrobione</span>
+    </li>
+    <li class="step" style="--k:#c5a6ff" id="krok-5">
+      <span class="n">Krok 5<i aria-hidden="true">🔁</i></span>
+      <h3>Test i poprawki</h3>
+      <p>Pytamy ludzi, co działa, poprawiamy i robimy kolejną rundę.</p>
+      <div class="ex"><b>Ogród Lodowy:</b> ozdoby się spodobały, więc następna runda to akcja z dziećmi przed SP 25.</div>
+      <span class="col">I od nowa: krok 2</span>
+    </li>
+  </ol>
+  <div class="dots" id="dots" aria-label="Przejdź do kroku"></div>
+
+  <div class="rules" aria-label="Zasady">
+    <span>👣 Małe kroki</span><span>🔄 Zmieniamy plan, gdy trzeba</span><span>💡 Błąd to informacja</span><span>🤝 Gramy zespołowo</span>
+  </div>
+
+  <div class="glossary">
+    <details><summary>Co to jest backlog?</summary><p>Lista wszystkich rzeczy do zrobienia w projekcie. Duże zadania dzielimy na małe, które da się skończyć w jeden wieczór.</p></details>
+    <details><summary>Co to jest tablica kanban?</summary><p>Tablica z kolumnami: Pomysły, Do zrobienia, W trakcie, Zrobione. Każde zadanie to karteczka, która przesuwa się w prawo. Od razu widać, co się dzieje. Nasza jest poniżej.</p></details>
+    <details><summary>Co to jest iteracja?</summary><p>Jedna runda pracy: robisz kawałek, sprawdzasz, poprawiasz. Potem kolejna runda. Projekt rośnie po trochu.</p></details>
+    <details><summary>Po co prototyp?</summary><p>Żeby szybko sprawdzić pomysł, zanim włożysz w niego dużo czasu i pieniędzy. Lepiej pomylić się na małej wersji niż na dużej.</p></details>
+  </div>
+  <div class="actions" style="margin-top:20px"><a class="btn ghost" href="#zadania">Zobacz to na żywo na tablicy ↓</a></div>
+</section>
+
+<section class="section" id="zadania">
+  <span class="tag">03 / Działaj</span>
+  <h2>W czym możesz pomóc?</h2>
+  <p>To prawdziwa tablica naszych projektów. Kolumny to kroki z góry strony. Weź zadanie z kolumny „Do zrobienia”: kliknij „Pomogę” i napisz do nas.</p>
+  <div class="gk-kanban" id="kanban" data-motyw="ciemny"></div>
+</section>
+
+<section class="section" id="pasje">
+  <span class="tag">04 / Twoje pasje</span>
+  <h2>Co Cię kręci?</h2>
+  <div class="skills">
+    <a class="skill" href="https://forms.gle/kk2JXbny7eKAAnNU6" target="_blank" rel="noopener">🛠️ Robię rzeczy ↗</a>
+    <a class="skill" href="https://forms.gle/kk2JXbny7eKAAnNU6" target="_blank" rel="noopener">📷 Foto i wideo ↗</a>
+    <a class="skill" href="https://forms.gle/kk2JXbny7eKAAnNU6" target="_blank" rel="noopener">✍️ Piszę historie ↗</a>
+    <a class="skill" href="https://forms.gle/kk2JXbny7eKAAnNU6" target="_blank" rel="noopener">📱 Social media ↗</a>
+    <a class="skill" href="https://forms.gle/kk2JXbny7eKAAnNU6" target="_blank" rel="noopener">💻 Koduję ↗</a>
+    <a class="skill" href="https://forms.gle/kk2JXbny7eKAAnNU6" target="_blank" rel="noopener">💬 Łączę ludzi ↗</a>
   </div>
 </section>
 
-<section id="jak">
-  <div class="wrap">
-    <div class="kicker">Bez papierologii</div>
-    <h2>Jak dołączyć? <em class="f">Trzy kroki.</em></h2>
-    <p class="sub">Nie ma rekrutacji ani rozmów kwalifikacyjnych.</p>
-    <div class="steps">
-      <div class="step"><h3>Zapisz się</h3><p>Krótki formularz: kim jesteś i co lubisz robić. Albo po prostu napisz na WhatsAppie lub Instagramie.</p><small>1–2 minuty</small></div>
-      <div class="step"><h3>Pogadamy</h3><p>Odezwiemy się i razem wybierzemy akcję, która Ci pasuje, albo zaczniemy Twój pomysł.</p><small>Krótka rozmowa</small></div>
-      <div class="step"><h3>Działasz</h3><p>Wpadasz na akcję, robisz swoją część i widzisz efekt na ulicy, w szkole, w sieci.</p><small>Tyle, ile chcesz</small></div>
-    </div>
+<section class="section" id="pomysl">
+  <div class="idea">
+    <span class="tag" style="color:white">05 / Twój ruch</span>
+    <h2>Masz własny pomysł?</h2>
+    <p>Gra miejska, film, aplikacja, wystawa? Nie potrzebujesz gotowego planu. Wystarczy krok 1: opowiedz nam, co chcesz zrobić, a backlog ułożymy razem.</p>
+    <div class="actions"><a class="btn" href="https://forms.gle/kk2JXbny7eKAAnNU6" target="_blank" rel="noopener">Zgłoś pomysł ↗</a><a class="btn ghost" href="katalog.html">Katalog inspiracji</a></div>
   </div>
 </section>
 
-<section class="alt">
-  <div class="wrap">
-    <div class="idea">
-      <div>
-        <h2>Masz własny pomysł?</h2>
-        <p>Może to boisko, którego nikt nie sprząta, wystawa, gra miejska albo aplikacja. Pomożemy zamienić pomysł w plan, znaleźć ludzi i to zrobić. W katalogu znajdziesz kilkadziesiąt projektów na inspirację.</p>
-      </div>
-      <div class="ctas">
-        <a class="btn main" href="https://forms.gle/kk2JXbny7eKAAnNU6" target="_blank" rel="noopener">Zgłoś pomysł</a>
-        <a class="btn ghost" href="katalog.html">Katalog projektów</a>
-      </div>
-    </div>
-  </div>
+<section class="section" id="gildia">
+  <span class="tag">06 / Poznaj nas</span>
+  <h2>Bez rekrutacji. Bez presji.</h2>
+  <p>Wypełnij formularz, porozmawiaj z nami i wybierz działanie dla siebie.</p>
+  <details><summary>Czy muszę coś umieć?</summary><p>Nie. Możesz nauczyć się wszystkiego w trakcie działania.</p></details>
+  <details><summary>Czy mogę przyjść samodzielnie?</summary><p>Tak. Pomożemy Ci znaleźć ekipę.</p></details>
+  <details><summary>Co jeśli mam mniej niż 16 lat?</summary><p>Poprosimy o zgodę rodzica lub opiekuna.</p></details>
+  <details><summary>Gdzie działacie?</summary><p>Głównie w Kielcach. Niektóre zadania można realizować online.</p></details>
+  <div class="actions" style="margin-top:20px"><a class="btn" href="https://forms.gle/kk2JXbny7eKAAnNU6" target="_blank" rel="noopener">Dołącz do nas ↗</a><a class="btn ghost" href="https://wa.me/48731370032" target="_blank" rel="noopener">WhatsApp</a></div>
 </section>
-
-<section id="pytania">
-  <div class="wrap">
-    <div class="kicker">Pytania</div>
-    <h2>Zanim klikniesz</h2>
-    <div class="faq">
-      <details><summary>Muszę coś umieć?</summary><p>Nie. Przy Ogrodzie Lodowym wystarczyła forma, woda i mróz. Resztę ogarniesz się w trakcie, od innych.</p></details>
-      <details><summary>Ile czasu muszę poświęcić?</summary><p>Tyle, ile chcesz. Możesz przyjść na jedną akcję i zobaczyć, czy Ci się podoba. Nikt nie wymaga deklaracji na rok.</p></details>
-      <details><summary>Nie mam ekipy. Mogę dołączyć sam(a)?</summary><p>Właśnie po to jesteśmy. Gildia łączy ludzi, którzy chcą robić podobne rzeczy, więc ekipę znajdziesz u nas.</p></details>
-      <details><summary>Ile mam mieć lat?</summary><p>Zapraszamy młodzież i dorosłych. Jeśli masz mniej niż 16 lat, poprosimy o zgodę rodzica lub opiekuna.</p></details>
-      <details><summary>Gdzie to się dzieje?</summary><p>Głównie w Kielcach, na osiedlach i przy szkołach. Część rzeczy, np. pisanie, grafika czy kod, da się robić online.</p></details>
-    </div>
-  </div>
-</section>
-
-<section class="final alt">
-  <div class="wrap">
-    <h2>Najtrudniej jest <em class="f">zacząć.</em></h2>
-    <p class="sub" style="margin:0 auto">Kliknij, napisz dwa zdania o sobie, resztę ogarniemy razem.</p>
-    <div class="ctas">
-      <a class="btn main" href="https://forms.gle/kk2JXbny7eKAAnNU6" target="_blank" rel="noopener">Dołączam →</a>
-      <a class="btn ghost" href="https://wa.me/48731370032" target="_blank" rel="noopener">Napisz na WhatsAppie</a>
-    </div>
-    <div class="social">
-      <a href="https://www.instagram.com/gildiainnowacji/" target="_blank" rel="noopener" aria-label="Instagram"><img src="assets/socialmedia/instagram.png" alt=""></a>
-      <a href="https://www.facebook.com/profile.php?id=61567864624513" target="_blank" rel="noopener" aria-label="Facebook"><img src="assets/socialmedia/facebook.png" alt=""></a>
-      <a href="https://www.youtube.com/@GildiaInnowacji" target="_blank" rel="noopener" aria-label="YouTube"><img src="assets/socialmedia/youtube.png" alt=""></a>
-    </div>
-  </div>
-</section>
+</main>
 
 <footer>
-  <div class="wrap">
-    <span>© Gildia Innowacji · Kielce · <a href="mailto:gildia.innowacji@gmail.com">gildia.innowacji@gmail.com</a></span>
-    <span><a href="gildia-innowacji-b2b.html">Dla szkół, gmin i uczelni →</a> · <a href="index.html">Pełna strona Gildii</a></span>
-  </div>
+  <img src="assets/logo-symbol.png" alt="" loading="lazy">
+  <span>© Gildia Innowacji · Kielce · <a href="mailto:gildia.innowacji@gmail.com">gildia.innowacji@gmail.com</a><br><a href="index.html">Strona główna / dla instytucji ↗</a></span>
 </footer>
 
-<div class="sticky hide" id="sticky"><a class="btn main" href="https://forms.gle/kk2JXbny7eKAAnNU6" target="_blank" rel="noopener">Dołączam →</a></div>
-
+<nav aria-label="Nawigacja">
+  <a href="#start" class="active"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10l9-7 9 7v11h-6v-7H9v7H3z"/></svg>Start</a>
+  <a href="#odkrywaj"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15 9-2 4-4 2 2-4z"/></svg>Odkrywaj</a>
+  <a href="#jak-dzialamy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17c3 0 3-10 6-10s3 10 6 10 3-6 4-6"/><path d="M17 4l3 3-3 3"/></svg>Agile</a>
+  <a href="#zadania"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="10" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/></svg>Zadania</a>
+  <a href="#pomysl" class="create"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>Twórz</a>
+</nav>
 
 <script>
-// przycisk na dole ekranu pojawia się dopiero po przewinięciu nagłówka
-if('IntersectionObserver' in window){new IntersectionObserver(function(e){document.getElementById('sticky').classList.toggle('hide',e[0].isIntersecting)}).observe(document.querySelector('.hero .ctas'))}
+// filtr projektów
+document.querySelectorAll('.filter').forEach(function(b){b.addEventListener('click',function(){
+  document.querySelectorAll('.filter').forEach(function(x){x.setAttribute('aria-pressed',String(x===b))});
+  document.querySelectorAll('.project').forEach(function(x){x.hidden=b.dataset.filter!=='all'&&x.dataset.cat.split(' ').indexOf(b.dataset.filter)<0});
+})});
+
+// dolna nawigacja: podświetla sekcję, którą właśnie widać
+var links=[].slice.call(document.querySelectorAll('nav a'));
+if('IntersectionObserver' in window){
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){
+    links.forEach(function(a){a.classList.toggle('active',a.getAttribute('href')==='#'+e.target.id)});
+  }})},{rootMargin:'-45% 0px -50% 0px'});
+  ['start','odkrywaj','jak-dzialamy','zadania','pomysl'].forEach(function(id){var s=document.getElementById(id);if(s)io.observe(s)});
+}
+
+// kroki agile na telefonie: kropki pod karuzelą
+(function(){
+  var list=document.getElementById('steps'),dots=document.getElementById('dots'),items=[].slice.call(list.children);
+  items.forEach(function(li,i){var b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Krok '+(i+1));
+    b.onclick=function(){list.scrollTo({left:li.offsetLeft-list.offsetLeft-16,behavior:'smooth'})};dots.appendChild(b)});
+  function mark(){var x=list.scrollLeft,best=0,d=1e9;items.forEach(function(li,i){var v=Math.abs(li.offsetLeft-list.offsetLeft-16-x);if(v<d){d=v;best=i}});
+    [].forEach.call(dots.children,function(b,i){b.setAttribute('aria-current',String(i===best))})}
+  list.addEventListener('scroll',function(){window.requestAnimationFrame(mark)},{passive:true});mark();
+})();
+
+// liczba zadań do wzięcia na kartach projektów
 document.getElementById('kanban').addEventListener('gk-ready',function(e){
-  var el=this, data=e.detail;
+  var el=this,data=e.detail;
   [].forEach.call(document.querySelectorAll('.tcount'),function(x){x.remove()});
-  [].forEach.call(document.querySelectorAll('.act[data-p]'),function(a){
-    var p=data.projekty.find(function(x){return x.id===a.dataset.p}); if(!p) return;
-    var n=p.zadania.filter(function(t){return t.status==='do-zrobienia'}).length; if(!n) return;
-    var l=document.createElement('a'); l.className='tcount'; l.href='#zadania';
+  [].forEach.call(document.querySelectorAll('.project[data-p]'),function(a){
+    var p=data.projekty.find(function(x){return x.id===a.dataset.p});if(!p)return;
+    var n=p.zadania.filter(function(t){return t.status==='do-zrobienia'}).length;if(!n)return;
+    var l=document.createElement('a');l.className='tcount';l.href='#zadania';
     l.textContent='🗂️ '+n+' '+GildiaKanban.plural(n)+' do wzięcia →';
     l.onclick=function(ev){ev.preventDefault();el.gkShow(p.id);document.getElementById('zadania').scrollIntoView()};
-    a.querySelector('.roles').after(l);
+    a.querySelector('.content p').after(l);
   });
 });
 </script>
