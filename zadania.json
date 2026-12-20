@@ -81,18 +81,6 @@
           "kategoria": "materialy"
         },
         {
-          "id": "t2",
-          "tytul": "Zebrać więcej silikonowych form",
-          "opis": "Formy do mydełek i świec: kwiaty, serca, gwiazdy i inne kształty. Masz w domu? Pożycz.",
-          "status": "do-zrobienia",
-          "kategoria": "materialy",
-          "priorytet": "sredni",
-          "termin": "",
-          "czas": "",
-          "kto": "",
-          "potrzeba": ""
-        },
-        {
           "id": "t3",
           "tytul": "Zrobić zawieszki i miękkie mocowania",
           "opis": "Mocowania wielokrotnego użytku, które nie szkodzą drzewom.",
@@ -175,6 +163,18 @@
           "kto": "",
           "potrzeba": "",
           "kategoria": ""
+        },
+        {
+          "id": "t2",
+          "tytul": "Zebrać więcej silikonowych form",
+          "opis": "Formy do mydełek i świec: kwiaty, serca, gwiazdy i inne kształty. Masz w domu? Może chcesz wesprzeć inicjatywę.",
+          "status": "w-trakcie",
+          "kategoria": "materialy",
+          "priorytet": "sredni",
+          "termin": "",
+          "czas": "",
+          "kto": "",
+          "potrzeba": ""
         }
       ]
     },
