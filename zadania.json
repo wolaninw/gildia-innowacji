@@ -1,5 +1,5 @@
 {
-  "zaktualizowano": "2026-12-19",
+  "zaktualizowano": "2026-12-20",
   "kolumny": [
     {
       "id": "pomysly",
@@ -57,12 +57,24 @@
       ],
       "zadania": [
         {
+          "id": "t7",
+          "status": "w-trakcie",
+          "tytul": "Wyczekiwać na dobre warunki atmosferyczne",
+          "opis": "Czekamy na prawdziwą zimę jak tylko się pojawi i temperatura zejdzie poniżej \"0\" i prognozy wskażą że mróz będzie trzymał dużej niż tydzień zaczynamy.",
+          "priorytet": "wysoki",
+          "termin": "",
+          "czas": "",
+          "kto": "",
+          "potrzeba": "",
+          "kategoria": "materialy"
+        },
+        {
           "id": "t1",
           "tytul": "Przygotować nowe kolorowe figurki do zawieszania",
           "opis": "Lodowe kwiaty, serca i gwiazdy z form do mydełek i świec, z kroplą bezpiecznego barwnika.",
           "status": "w-trakcie",
           "kategoria": "produkcja",
-          "priorytet": "wysoki",
+          "priorytet": "sredni",
           "termin": "",
           "czas": "",
           "kto": "",
@@ -117,6 +129,30 @@
           "potrzeba": ""
         },
         {
+          "id": "t9",
+          "status": "zrobione",
+          "tytul": "Wykonać bukiet lodowy",
+          "opis": "Etap I Zamrozić formy z zatopionym sztywnym drucikiem. \nEtap II Druciki z zamarzniętym kwiatami zamrozić w innej formie imitującej flakon.",
+          "priorytet": "sredni",
+          "termin": "2026-12-11",
+          "czas": "",
+          "kto": "",
+          "potrzeba": "",
+          "kategoria": "produkcja"
+        },
+        {
+          "id": "t8",
+          "status": "zrobione",
+          "tytul": "Wykonać scenę lodową",
+          "opis": "Zamrozić: \n- podstawę lodową (miednice, pojemnik plastikowy), \n- zamrozić formy wybrane formy lodowe \n- połączyć w scenę",
+          "priorytet": "",
+          "termin": "",
+          "czas": "",
+          "kto": "",
+          "potrzeba": "",
+          "kategoria": ""
+        },
+        {
           "id": "t6",
           "tytul": "Wystawa na ul. Dewońskiej",
           "opis": "Pierwsze lodowe ozdoby zawieszone na drzewach.",
@@ -127,18 +163,6 @@
           "czas": "",
           "kto": "",
           "potrzeba": ""
-        },
-        {
-          "id": "t7",
-          "status": "pomysly",
-          "tytul": "złożenie zapytania do Domatorka",
-          "opis": "",
-          "priorytet": "sredni",
-          "termin": "",
-          "czas": "",
-          "kto": "",
-          "potrzeba": "",
-          "kategoria": "akcja"
         }
       ]
     },
@@ -286,6 +310,22 @@
           "kategoria": "konsultacje"
         }
       ]
+    },
+    {
+      "id": "rzezby-z-wikliny",
+      "nazwa": "Rzeźby z wikliny",
+      "link": "",
+      "teraz": "",
+      "kategorie": [],
+      "zadania": []
+    },
+    {
+      "id": "analiza-parkingowa",
+      "nazwa": "Analiza parkingowa",
+      "link": "",
+      "teraz": "",
+      "kategorie": [],
+      "zadania": []
     }
   ]
 }
