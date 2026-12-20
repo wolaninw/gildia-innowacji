@@ -54,6 +54,7 @@ main{padding:16px;max-width:1500px;margin:0 auto}
 .tags{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:5px}
 .tag{font-size:.68rem;font-weight:800;padding:2px 7px;border-radius:999px;color:var(--k);background:color-mix(in srgb,var(--k) 20%,transparent)}
 .task h3{font-size:.9rem;font-weight:600}
+.task p a{color:var(--o2)}
 .task p{font-size:.78rem;color:var(--text2);margin-top:3px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line}
 .meta{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;align-items:center}
 .meta span{font-size:.7rem;padding:2px 7px;border-radius:999px;background:var(--card2);color:var(--text2)}
@@ -134,7 +135,8 @@ textarea{min-height:76px;resize:vertical}
     <label for="f_tytul">Co trzeba zrobić? *</label>
     <input id="f_tytul" required maxlength="120" placeholder="np. Przygotować nowe kolorowe figurki">
     <label for="f_opis">Opis</label>
-    <textarea id="f_opis" maxlength="600" placeholder="Szczegóły, czego potrzeba, gdzie, z kim…"></textarea>
+    <textarea id="f_opis" maxlength="1000" placeholder="Szczegóły, czego potrzeba, gdzie, z kim…"></textarea>
+    <p class="hint">Link: wklej adres https://… albo napisz [tekst](https://…).</p>
     <div class="row">
       <div><label for="f_status">Kolumna</label><select id="f_status"></select></div>
       <div><label for="f_kategoria">Kategoria</label><select id="f_kategoria"></select></div>
@@ -167,6 +169,8 @@ textarea{min-height:76px;resize:vertical}
     <input id="p_nazwa" required maxlength="80">
     <label for="p_link">Link do podstrony</label>
     <input id="p_link" maxlength="120" placeholder="pages/nazwa.html">
+    <label for="p_pomoc">Link przycisku „Chcę pomóc”</label>
+    <input id="p_pomoc" maxlength="300" placeholder="np. https://chat.whatsapp.com/… (puste = WhatsApp Gildii)">
     <p class="hint" id="p_idhint"></p>
     <div class="dact">
       <button class="btn danger left" id="pdel" type="button">Usuń projekt</button>
@@ -191,7 +195,7 @@ textarea{min-height:76px;resize:vertical}
 <dialog id="cdlg">
   <form method="dialog">
     <h2>🧱 Kolumny tablicy</h2>
-    <p class="hint" style="margin-bottom:10px">Kolumny są wspólne dla wszystkich projektów. Ostatnia kolumna oznacza „zrobione”: bez przycisku „Pomogę” i bez czerwonych terminów.</p>
+    <p class="hint" style="margin-bottom:10px">Kolumny są wspólne dla wszystkich projektów. Ostatnia kolumna oznacza „zrobione”: bez przycisku „Chcę pomóc” i bez czerwonych terminów.</p>
     <div id="colList"></div>
     <div class="katrow"><input type="color" id="c_kolor" value="#8a8f98" aria-label="Kolor nowej kolumny"><input type="text" id="c_nazwa" maxlength="24" placeholder="Nowa kolumna"><button class="btn" id="c_add" type="button">Dodaj</button></div>
     <div class="dact"><button class="btn main" value="ok">Gotowe</button></div>
@@ -238,7 +242,7 @@ textarea{min-height:76px;resize:vertical}
 </dialog>
 
 <div class="toast" id="toast"></div>
-<script src="assets/kanban.js?v=4"></script>
+<script src="assets/kanban.js?v=5"></script>
 <script>
 var K=window.GildiaKanban, GH=K&&K.gh;
 var KEY='gildia-zadania-szkic', SHA=KEY+'-sha';
@@ -294,7 +298,7 @@ function card(p,t,ci,n){
   if(t.potrzeba)meta.push('<span>🙋 '+esc(t.potrzeba)+'</span>');
   if(t.kto)meta.push('<b class="av" style="--a:'+K.avColor(t.kto)+'" title="'+esc(t.kto)+'">'+esc(K.initials(t.kto))+'</b>');
   return '<div class="task'+(done?' done':'')+'" draggable="true" data-id="'+esc(t.id)+'"'+(kat?' style="--k:'+esc(kat.kolor)+'"':'')+'>'+
-    (tags?'<div class="tags">'+tags+'</div>':'')+'<h3>'+esc(t.tytul)+'</h3>'+(t.opis?'<p>'+esc(t.opis)+'</p>':'')+
+    (tags?'<div class="tags">'+tags+'</div>':'')+'<h3>'+esc(t.tytul)+'</h3>'+(t.opis?'<p>'+K.rich(t.opis)+'</p>':'')+
     (meta.length?'<div class="meta">'+meta.join('')+'</div>':'')+
     '<div class="act">'+(ci>0?'<button type="button" data-mv="-1" aria-label="Przesuń w lewo">◀</button>':'')+(ci<n-1?'<button type="button" data-mv="1" aria-label="Przesuń w prawo">▶</button>':'')+'<button type="button" data-ed>Edytuj</button></div></div>';
 }
@@ -350,14 +354,14 @@ $('teraz').addEventListener('change',function(){var p=P();if(!p)return;p.teraz=t
 
 /* ---------- projekty ---------- */
 var pEditing=null;
-function openProj(p){pEditing=p;$('pdlgTitle').textContent=p?'Ustawienia projektu':'Nowy projekt';$('pdel').hidden=!p;$('p_nazwa').value=p?p.nazwa:'';$('p_link').value=p?p.link||'':'';
+function openProj(p){pEditing=p;$('pdlgTitle').textContent=p?'Ustawienia projektu':'Nowy projekt';$('pdel').hidden=!p;$('p_nazwa').value=p?p.nazwa:'';$('p_link').value=p?p.link||'':'';$('p_pomoc').value=p?p.pomoc||'':'';
   $('p_idhint').textContent=p?'Identyfikator do wstawienia tablicy na podstronę: data-projekt="'+p.id+'"':'Identyfikator nada się sam na podstawie nazwy.';
   $('pdlg').returnValue='';$('pdlg').showModal()}
 $('editProj').onclick=function(){if(P())openProj(P())};
 $('pdlg').addEventListener('close',function(){
-  if($('pdlg').returnValue!=='ok')return;var n=$('p_nazwa').value.trim(),l=$('p_link').value.trim();if(!n)return;
-  if(pEditing){pEditing.nazwa=n;pEditing.link=l}
-  else{data.projekty.push({id:uniq(slug(n),data.projekty),nazwa:n,link:l,teraz:'',kategorie:[],zadania:[]});cur=data.projekty.length-1;filter='all'}
+  if($('pdlg').returnValue!=='ok')return;var n=$('p_nazwa').value.trim(),l=$('p_link').value.trim(),h=$('p_pomoc').value.trim();if(!n)return;
+  if(pEditing){pEditing.nazwa=n;pEditing.link=l;if(h)pEditing.pomoc=h;else delete pEditing.pomoc}
+  else{data.projekty.push({id:uniq(slug(n),data.projekty),nazwa:n,link:l,teraz:'',kategorie:[],zadania:[]});if(h)data.projekty[data.projekty.length-1].pomoc=h;cur=data.projekty.length-1;filter='all'}
   persist()});
 $('pdel').onclick=function(){var p=pEditing;if(!p||!confirm('Usunąć projekt „'+p.nazwa+'” razem z '+p.zadania.length+' zadaniami?'))return;data.projekty.splice(data.projekty.indexOf(p),1);cur=0;$('pdlg').close('cancel');persist()};
 

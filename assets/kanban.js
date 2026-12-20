@@ -10,18 +10,23 @@
  *   data-projekt  id projektu z zadania.json; bez niego pokazują się zakładki wszystkich projektów
  *   data-motyw    "jasny" (domyślnie) albo "ciemny"
  *   data-zrodlo   ścieżka do zadania.json (domyślnie wyliczana z adresu skryptu)
- * Tryb admina: przycisk „🔧 Admin” pod tablicą (albo #admin na końcu adresu) i wklej token GitHuba
- *   (fine-grained, tylko repozytorium gildia-innowacji, uprawnienie Contents: Read and write).
- *   Token zostaje tylko w tej przeglądarce (localStorage), nigdy w repozytorium.
+ * Tryb admina: mały przycisk „Przejdź do trybu administracyjnego” pod tablicą (albo #admin na końcu adresu)
+ *   i wklej token GitHuba (fine-grained, tylko repozytorium gildia-innowacji, Contents: Read and write).
+ *   Token zostaje tylko w tej przeglądarce (localStorage), nigdy w repozytorium. Zapamiętany token
+ *   NIE włącza trybu admina sam: tablica zawsze startuje w widoku publicznym.
+ *
+ * Linki w treści (opis zadania i „Teraz”): wklej adres https://… albo napisz [tekst](https://…).
  *
  * Format zadania.json:
  *   kolumny:   [{id, nazwa, kolor}]  (kolejność = kolejność na tablicy)
- *   projekty:  [{id, nazwa, link, teraz, kategorie:[{id, nazwa, kolor}], zadania:[…]}]
+ *   pomoc:     (opcjonalnie) link przycisku „Chcę pomóc” dla wszystkich projektów, np. grupa WhatsApp
+ *   projekty:  [{id, nazwa, link, teraz, pomoc, kategorie:[{id, nazwa, kolor}], zadania:[…]}]
  *   zadanie:   {id, tytul, opis, status (id kolumny), kategoria, priorytet (wysoki|sredni|niski),
  *               termin (RRRR-MM-DD), czas, kto, potrzeba}
  */
 (function () {
   var WA = '48731370032';
+  var ADMIN_ON = 'gildia-admin-on'; /* sessionStorage: tryb admina włączony w tej karcie */
   var DEFAULT_COLS = [
     { id: 'pomysly', nazwa: 'Pomysły', kolor: '#8a8f98' },
     { id: 'do-zrobienia', nazwa: 'Do zrobienia', kolor: '#e8771e' },
@@ -65,8 +70,23 @@
 .gk-meta .gk-late{background:color-mix(in srgb,#d0453a 18%,transparent);color:#d0453a}\
 .gk-who{display:inline-flex;align-items:center;gap:5px;font-size:.74rem;font-weight:700;color:var(--gk-muted)}\
 .gk-who b{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:.62rem;color:#fff;background:var(--a)}\
-.gk-help{display:inline-block;margin-top:8px;font-size:.84rem;font-weight:800;color:var(--gk-accent);text-decoration:none}\
-.gk-help:hover{text-decoration:underline}\
+.gk-help{display:inline-flex;align-items:center;gap:6px;margin-top:10px;font-size:.84rem;font-weight:800;padding:7px 14px;border-radius:999px;background:var(--gk-accent);color:#1b120a;text-decoration:none;border:0}\
+.gk-help:hover,.gk-help:focus-visible{filter:brightness(1.08);text-decoration:none}\
+.gk-task p a,.gk-now a{color:var(--gk-accent);font-weight:700;text-decoration:underline;overflow-wrap:anywhere}\
+.gk-actl{display:flex;flex-wrap:wrap;gap:6px;align-items:center}\
+.gk-actl .gk-st{margin-top:8px}\
+.gk-ed{font:inherit;font-size:.8rem;font-weight:700;padding:6px 10px;border-radius:9px;border:1px solid var(--gk-line);background:var(--gk-bg);color:var(--gk-text);cursor:pointer;margin-top:8px}\
+.gk-edit{margin-top:8px;display:grid;gap:6px}\
+.gk-edit input,.gk-edit textarea{font:inherit;font-size:.85rem;padding:7px 9px;border-radius:9px;border:1px solid var(--gk-line);background:var(--gk-bg);color:var(--gk-text);width:100%;box-sizing:border-box}\
+.gk-edit textarea{min-height:80px;resize:vertical}\
+.gk-edit small{font-size:.74rem;color:var(--gk-muted)}\
+.gk-katbox{background:var(--gk-card);border:1px solid var(--gk-line);border-radius:14px;padding:10px 12px;margin-bottom:12px;font-size:.86rem}\
+.gk-katbox b{display:block;margin-bottom:6px}\
+.gk-katrow{display:flex;gap:6px;align-items:center;margin-bottom:6px}\
+.gk-katrow input[type=text]{flex:1;min-width:0;font:inherit;font-size:.85rem;padding:6px 9px;border-radius:9px;border:1px solid var(--gk-line);background:var(--gk-bg);color:var(--gk-text)}\
+.gk-katrow input[type=color]{flex:none;width:36px;height:32px;padding:2px;border:1px solid var(--gk-line);border-radius:8px;background:var(--gk-bg);cursor:pointer}\
+.gk-katrow button{font:inherit;font-size:.8rem;font-weight:700;padding:6px 11px;border-radius:999px;border:1px solid var(--gk-line);background:var(--gk-bg);color:var(--gk-text);cursor:pointer;flex:none}\
+.gk-katrow span{font-size:.74rem;color:var(--gk-muted);flex:none}\
 .gk-empty{color:var(--gk-muted);font-size:.85rem;padding:6px 4px;margin:0}\
 .gk-info{font-size:.82rem;color:var(--gk-muted);margin-top:10px}\
 .gk-swipe{display:none;font-size:.78rem;color:var(--gk-muted);margin:-4px 0 8px}\
@@ -83,7 +103,7 @@
 .gk-msg{flex-basis:100%;font-size:.82rem;color:var(--gk-muted);margin:0}\
 .gk-msg.err{color:#d0453a}\
 .gk-foot{display:flex;justify-content:flex-end;margin:10px 0 0}\
-.gk-adm{font:inherit;font-size:.78rem;font-weight:600;padding:5px 11px;border-radius:999px;border:1px solid var(--gk-line);background:transparent;color:var(--gk-muted);cursor:pointer;opacity:.8}\
+.gk-adm{font:inherit;font-size:.74rem;font-weight:600;padding:4px 10px;border-radius:999px;border:0;background:transparent;color:var(--gk-muted);cursor:pointer;opacity:.55}\
 .gk-adm:hover,.gk-adm:focus-visible{opacity:1;color:var(--gk-text)}\
 .gk-st,.gk-now input,.gk-login input{font:inherit;font-size:.85rem;padding:7px 9px;border-radius:9px;border:1px solid var(--gk-line);background:var(--gk-bg);color:var(--gk-text);margin-top:8px;max-width:100%}\
 .gk-now input{width:100%;font-size:1rem;font-weight:700;margin-top:4px}\
@@ -100,6 +120,32 @@
   function initials(n) { return String(n).trim().split(/\s+/).map(function (w) { return w[0]; }).join('').toUpperCase().slice(0, 2); }
   var AV = ['#2f7fd8', '#8e44ad', '#16a2a0', '#c2185b', '#d9822b', '#2e9d5a'];
   function avColor(n) { var h = 0; for (var i = 0; i < n.length; i++) h = (h * 31 + n.charCodeAt(i)) >>> 0; return AV[h % AV.length]; }
+  /* tekst z linkami: adresy https://… i www.… oraz [tekst](https://…); reszta jest escapowana */
+  var LINK_RE = /\[([^\]\n]+)\]\(((?:https?:\/\/|mailto:|tel:)[^\s)]+)\)|((?:https?:\/\/|www\.)[^\s<]*[^\s<.,;:!?)"'\]])/gi;
+  function rich(t) {
+    t = String(t == null ? '' : t);
+    var out = '', last = 0, m;
+    LINK_RE.lastIndex = 0;
+    while ((m = LINK_RE.exec(t))) {
+      out += esc(t.slice(last, m.index));
+      var href = m[2] || m[3], label = m[1] || m[3];
+      if (/^www\./i.test(href)) href = 'https://' + href;
+      out += '<a href="' + esc(href) + '" target="_blank" rel="noopener">' + esc(label) + '</a>';
+      last = LINK_RE.lastIndex;
+    }
+    return out + esc(t.slice(last));
+  }
+  function helpUrl(p, t, data) {
+    var text = encodeURIComponent('Cześć! Chcę pomóc przy zadaniu „' + t.tytul + '” (' + p.nazwa + ').');
+    var base = (p.pomoc || (data && data.pomoc) || '').trim();
+    if (!base) return 'https://wa.me/' + WA + '?text=' + text;
+    if (/wa\.me\/\d+\/?$/.test(base)) return base.replace(/\/$/, '') + '?text=' + text;
+    return base;
+  }
+  function adminOn(v) {
+    try { if (v === undefined) return sessionStorage.getItem(ADMIN_ON) === '1'; if (v) sessionStorage.setItem(ADMIN_ON, '1'); else sessionStorage.removeItem(ADMIN_ON); } catch (e) {}
+    return !!v;
+  }
   function cols(data) { return (data && data.kolumny && data.kolumny.length) ? data.kolumny : DEFAULT_COLS; }
   function lastCol(data) { var c = cols(data); return c[c.length - 1].id; }
 
@@ -178,13 +224,23 @@
     if (t.czas) meta.push('<span>⏱ ' + esc(t.czas) + '</span>');
     if (t.potrzeba) meta.push('<span>🙋 ' + esc(t.potrzeba) + '</span>');
     if (t.kto) meta.push('<span class="gk-who"><b style="--a:' + avColor(t.kto) + '">' + esc(initials(t.kto)) + '</b>' + esc(t.kto) + '</span>');
-    var msg = encodeURIComponent('Cześć! Chcę pomóc przy zadaniu „' + t.tytul + '” (' + p.nazwa + ').');
-    var ctl = admin
-      ? '<select class="gk-st" data-id="' + esc(t.id) + '" aria-label="Status zadania">' + cols(data).map(function (o) { return '<option value="' + esc(o.id) + '"' + (o.id === t.status ? ' selected' : '') + '>' + esc(o.nazwa) + '</option>'; }).join('') + '</select>'
-      : (!done ? '<a class="gk-help" href="https://wa.me/' + WA + '?text=' + msg + '" target="_blank" rel="noopener">🙋 Pomogę →</a>' : '');
+    var id = esc(t.id), ctl;
+    if (admin && el.gkEdit === t.id) {
+      ctl = '<div class="gk-edit"><input class="gk-e-tytul" data-id="' + id + '" maxlength="120" value="' + esc(t.tytul) + '" aria-label="Tytuł zadania">' +
+        '<textarea class="gk-e-opis" data-id="' + id + '" maxlength="1000" aria-label="Opis zadania" placeholder="Opis zadania">' + esc(t.opis) + '</textarea>' +
+        '<small>Link: wklej adres https://… albo napisz [tekst](https://…)</small>' +
+        '<div class="gk-actl"><button type="button" class="gk-ed gk-e-ok">✔ Gotowe</button></div></div>';
+    } else if (admin) {
+      ctl = '<div class="gk-actl">' +
+        '<select class="gk-st" data-id="' + id + '" aria-label="Status zadania">' + cols(data).map(function (o) { return '<option value="' + esc(o.id) + '"' + (o.id === t.status ? ' selected' : '') + '>' + esc(o.nazwa) + '</option>'; }).join('') + '</select>' +
+        '<select class="gk-st gk-kat" data-id="' + id + '" aria-label="Kategoria zadania"><option value="">— bez kategorii —</option>' + (p.kategorie || []).map(function (k) { return '<option value="' + esc(k.id) + '"' + (k.id === t.kategoria ? ' selected' : '') + '>' + esc(k.nazwa) + '</option>'; }).join('') + '</select>' +
+        '<button type="button" class="gk-ed gk-e-open" data-id="' + id + '">✏️ Treść</button></div>';
+    } else {
+      ctl = !done ? '<a class="gk-help" href="' + esc(helpUrl(p, t, data)) + '" target="_blank" rel="noopener">🙋 Chcę pomóc</a>' : '';
+    }
+    var head = admin && el.gkEdit === t.id ? '' : '<h4>' + esc(t.tytul) + '</h4>' + (t.opis ? '<p>' + rich(t.opis) + '</p>' : '');
     return '<div class="gk-task' + (done ? ' gk-isdone' : '') + '"' + (kat ? ' style="--k:' + esc(kat.kolor) + '"' : '') + '>' +
-      (tags.length ? '<div class="gk-tags">' + tags.join('') + '</div>' : '') +
-      '<h4>' + esc(t.tytul) + '</h4>' + (t.opis ? '<p>' + esc(t.opis) + '</p>' : '') +
+      (tags.length ? '<div class="gk-tags">' + tags.join('') + '</div>' : '') + head +
       (meta.length ? '<div class="gk-meta">' + meta.join('') + '</div>' : '') + ctl + '</div>';
   }
 
@@ -194,7 +250,13 @@
     if (f !== 'all' && !(p.kategorie || []).some(function (k) { return k.id === f; })) f = el.gkFilter = 'all';
     var now = admin
       ? '<div class="gk-now"><span class="gk-dot"></span><div><b>Teraz</b><input class="gk-teraz" maxlength="140" placeholder="Co się teraz dzieje w projekcie?" value="' + esc(p.teraz) + '"></div></div>'
-      : (p.teraz ? '<div class="gk-now"><span class="gk-dot"></span><div><b>Teraz</b><span>' + esc(p.teraz) + '</span></div></div>' : '');
+      : (p.teraz ? '<div class="gk-now"><span class="gk-dot"></span><div><b>Teraz</b><span>' + rich(p.teraz) + '</span></div></div>' : '');
+    var katbox = admin && el.gkKat ? '<div class="gk-katbox"><b>🏷️ Kategorie projektu „' + esc(p.nazwa) + '”</b>' +
+      (p.kategorie || []).map(function (k, i) {
+        var n = p.zadania.filter(function (t) { return t.kategoria === k.id; }).length;
+        return '<div class="gk-katrow" data-i="' + i + '"><input type="color" value="' + esc(k.kolor) + '" data-k="kolor" aria-label="Kolor"><input type="text" value="' + esc(k.nazwa) + '" maxlength="30" data-k="nazwa" aria-label="Nazwa"><span>' + n + ' zad.</span><button type="button" class="gk-kdel" aria-label="Usuń kategorię">✕</button></div>';
+      }).join('') +
+      '<div class="gk-katrow"><input type="color" class="gk-knew-k" value="#2f7fd8" aria-label="Kolor nowej kategorii"><input type="text" class="gk-knew" maxlength="30" placeholder="Nowa kategoria, np. Materiały"><button type="button" class="gk-kadd">+ Dodaj</button></div></div>' : '';
     var used = (p.kategorie || []).filter(function (k) { return p.zadania.some(function (t) { return t.kategoria === k.id; }); });
     var filters = used.length > 1 ? '<div class="gk-filters" role="group" aria-label="Filtruj według kategorii">' +
       '<button type="button" class="gk-chipf" data-f="all" aria-pressed="' + (f === 'all') + '">Wszystkie</button>' +
@@ -211,10 +273,48 @@
         (list.length ? list.map(function (t) { return taskHTML(el, p, t, data); }).join('') : '<p class="gk-empty">Pusto.</p>') + '</div>';
     }).join('');
     var body = el.querySelector('.gk-body');
-    body.innerHTML = now + filters + '<p class="gk-swipe">← przesuń, żeby zobaczyć kolejne kolumny →</p><div class="gk-board" style="--n:' + cl.length + '">' + board + '</div>';
+    body.innerHTML = now + katbox + filters + '<p class="gk-swipe">← przesuń, żeby zobaczyć kolejne kolumny →</p><div class="gk-board" style="--n:' + cl.length + '">' + board + '</div>';
     [].forEach.call(body.querySelectorAll('.gk-chipf'), function (b) { b.onclick = function () { el.gkFilter = b.dataset.f; renderBoard(el, p, data); }; });
     if (!admin) return;
-    [].forEach.call(body.querySelectorAll('.gk-st'), function (s) {
+    el.gkCur = p;
+    [].forEach.call(body.querySelectorAll('.gk-kat'), function (s) {
+      s.onchange = function () { var t = p.zadania.find(function (x) { return x.id === s.dataset.id; }); t.kategoria = s.value; dirty(el); renderBoard(el, p, data); };
+    });
+    [].forEach.call(body.querySelectorAll('.gk-e-open'), function (b) { b.onclick = function () { el.gkEdit = b.dataset.id; renderBoard(el, p, data); var i = body.querySelector('.gk-e-opis'); if (i) i.focus(); }; });
+    [].forEach.call(body.querySelectorAll('.gk-e-tytul,.gk-e-opis'), function (i) {
+      i.oninput = function () { var t = p.zadania.find(function (x) { return x.id === i.dataset.id; }), v = i.value.trim(); if (i.classList.contains('gk-e-tytul')) { if (v) t.tytul = v; } else t.opis = v; dirty(el); };
+    });
+    var ok = body.querySelector('.gk-e-ok'); if (ok) ok.onclick = function () { el.gkEdit = null; renderBoard(el, p, data); };
+    var kb = body.querySelector('.gk-katbox');
+    if (kb) {
+      kb.onchange = function (e) {
+        var r = e.target.closest('.gk-katrow[data-i]'); if (!r) return;
+        var k = p.kategorie[+r.dataset.i], v = e.target.value.trim();
+        if (e.target.dataset.k === 'nazwa' && !v) return renderBoard(el, p, data);
+        k[e.target.dataset.k] = v; dirty(el); renderBoard(el, p, data);
+      };
+      kb.onclick = function (e) {
+        if (e.target.closest('.gk-kdel')) {
+          var k = p.kategorie[+e.target.closest('.gk-katrow').dataset.i];
+          if (!confirm('Usunąć kategorię „' + k.nazwa + '”? Zadania zostaną, tylko bez kategorii.')) return;
+          p.kategorie.splice(p.kategorie.indexOf(k), 1);
+          p.zadania.forEach(function (t) { if (t.kategoria === k.id) t.kategoria = ''; });
+          dirty(el); renderBoard(el, p, data);
+        } else if (e.target.closest('.gk-kadd')) addKat();
+      };
+      var kn = kb.querySelector('.gk-knew');
+      kn.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); addKat(); } };
+      function addKat() {
+        var n = kn.value.trim(); if (!n) { kn.focus(); return; }
+        p.kategorie = p.kategorie || [];
+        var base = slug(n), id = base, i = 2;
+        while (p.kategorie.some(function (k) { return k.id === id; })) id = base + '-' + i++;
+        p.kategorie.push({ id: id, nazwa: n, kolor: kb.querySelector('.gk-knew-k').value });
+        dirty(el); renderBoard(el, p, data);
+        var f = el.querySelector('.gk-knew'); if (f) f.focus();
+      }
+    }
+    [].forEach.call(body.querySelectorAll('.gk-st:not(.gk-kat)'), function (s) {
       s.onchange = function () {
         var t = p.zadania.find(function (x) { return x.id === s.dataset.id; });
         var z = p.zadania; z.splice(z.indexOf(t), 1); t.status = s.value;
@@ -225,6 +325,8 @@
     var tz = body.querySelector('.gk-teraz');
     tz.oninput = function () { p.teraz = tz.value.trim(); dirty(el); };
   }
+
+  function slug(t) { return String(t).toLowerCase().replace(/ł/g, 'l').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'kategoria'; }
 
   function dirty(el) {
     el.gk.dirty = true;
@@ -237,11 +339,13 @@
   }
 
   function adminBar() {
-    return '<div class="gk-admin"><b>🔧 Tryb admina</b>' +
+    return '<div class="gk-admin"><b>🔧 Tryb administracyjny</b>' +
       '<button type="button" class="gk-save" disabled>💾 Zapisz zmiany</button>' +
+      '<button type="button" class="gk-katbtn">🏷️ Kategorie</button>' +
       '<a href="' + editorUrl + '">Pełny edytor</a>' +
+      '<button type="button" class="gk-exit">Zamknij tryb admina</button>' +
       '<button type="button" class="gk-out">Wyloguj</button>' +
-      '<p class="gk-msg">Zmień status z listy przy zadaniu albo wpisz, co się teraz dzieje, i kliknij „Zapisz”. Nowe zadania, kategorie i terminy dodasz w pełnym edytorze.</p></div>';
+      '<p class="gk-msg">Przy zadaniu zmienisz status i kategorię, a w „✏️ Treść” tytuł i opis (z linkami). Nowe kategorie: „🏷️ Kategorie”. Na koniec „Zapisz zmiany”. Nowe zadania i terminy dodasz w pełnym edytorze.</p></div>';
   }
 
   function mount(el, data) {
@@ -261,9 +365,19 @@
     el.gkShow = function (id) { var i = list.findIndex(function (p) { return p.id === id; }); if (i >= 0) show(i); };
     show(0);
     if (!admin) return;
-    el.querySelector('.gk-out').onclick = function () {
-      if (el.gk.dirty && !confirm('Masz niezapisane zmiany. Wylogować mimo to?')) return;
-      gh.logout(); if (location.hash === '#admin') history.replaceState(null, '', location.pathname + location.search); start(el);
+    function leave(logout) {
+      if (el.gk.dirty && !confirm('Masz niezapisane zmiany. Wyjść mimo to?')) return;
+      if (logout) gh.logout();
+      adminOn(false); el.gkKat = false; el.gkEdit = null;
+      if (location.hash === '#admin') history.replaceState(null, '', location.pathname + location.search);
+      start(el);
+    }
+    el.querySelector('.gk-out').onclick = function () { leave(true); };
+    el.querySelector('.gk-exit').onclick = function () { leave(false); };
+    el.querySelector('.gk-katbtn').onclick = function () {
+      el.gkKat = !el.gkKat;
+      if (el.gkCur) renderBoard(el, el.gkCur, data);
+      var kb = el.querySelector('.gk-katbox'); if (kb) { kb.scrollIntoView({ block: 'nearest' }); kb.querySelector('.gk-knew').focus(); }
     };
     var save = el.querySelector('.gk-save');
     save.onclick = function () {
@@ -283,15 +397,23 @@
       '<input type="password" class="gk-tok" autocomplete="off" spellcheck="false" placeholder="github_pat_…" aria-label="Token GitHuba">' +
       '<div class="gk-row"><button type="button" class="gk-save">Zaloguj</button><button type="button" class="gk-cancel">Anuluj</button></div>' +
       '<p class="gk-msg"></p>';
-    el.insertBefore(box, el.firstChild);
-    box.querySelector('.gk-cancel').onclick = function () { history.replaceState(null, '', location.pathname + location.search); box.remove(); };
+    el.appendChild(box);
+    box.querySelector('.gk-cancel').onclick = function () { if (location.hash === '#admin') history.replaceState(null, '', location.pathname + location.search); box.remove(); };
+    box.querySelector('.gk-tok').onkeydown = function (e) { if (e.key === 'Enter') box.querySelector('.gk-save').click(); };
     box.querySelector('.gk-save').onclick = function () {
       var t = box.querySelector('.gk-tok').value.trim(), m = box.querySelector('.gk-msg');
       if (!t) return;
       m.className = 'gk-msg'; m.textContent = 'Sprawdzam token…';
-      gh.verify(t).then(function () { gh.setToken(t); start(el); })
+      gh.verify(t).then(function () { gh.setToken(t); adminOn(true); start(el); })
         .catch(function (e) { m.className = 'gk-msg err'; m.textContent = e.message; });
     };
+  }
+
+  function enterAdmin(el, quiet) {
+    if (token()) { adminOn(true); start(el); return; }
+    var box = el.querySelector('.gk-login');
+    if (!box) { loginBox(el); box = el.querySelector('.gk-login'); }
+    if (!quiet) { box.scrollIntoView({ block: 'center' }); box.querySelector('.gk-tok').focus(); }
   }
 
   var cache = {};
@@ -299,7 +421,7 @@
 
   function start(el) {
     el.innerHTML = '<p class="gk-empty">Wczytuję zadania…</p>';
-    if (token()) {
+    if (token() && adminOn()) {
       gh.load().then(function (res) {
         if (!res.data) return load(el.dataset.zrodlo || defaultSrc).then(function (d) { return { data: JSON.parse(JSON.stringify(d)), sha: null }; });
         return res;
@@ -308,7 +430,7 @@
         mount(el, res.data);
         el.dispatchEvent(new CustomEvent('gk-ready', { detail: res.data, bubbles: true }));
       }).catch(function (e) {
-        el.gk = null;
+        el.gk = null; adminOn(false);
         publicView(el, function () { var b = el.querySelector('.gk-body'); if (b) b.insertAdjacentHTML('beforebegin', '<p class="gk-msg err">Tryb admina niedostępny: ' + esc(e.message) + '</p>'); });
       });
     } else publicView(el);
@@ -317,14 +439,9 @@
     load(el.dataset.zrodlo || defaultSrc).then(function (data) {
       el.gk = null;
       mount(el, data);
-      el.insertAdjacentHTML('beforeend', '<p class="gk-foot"><button type="button" class="gk-adm" title="Logowanie dla zespołu Gildii">🔧 Admin</button></p>');
-      el.querySelector('.gk-adm').onclick = function () {
-        if (token()) { start(el); return; }
-        var box = el.querySelector('.gk-login');
-        if (!box) { loginBox(el); box = el.querySelector('.gk-login'); }
-        box.scrollIntoView({ block: 'center' }); box.querySelector('.gk-tok').focus();
-      };
-      if (location.hash === '#admin' && !token()) loginBox(el);
+      el.insertAdjacentHTML('beforeend', '<p class="gk-foot"><button type="button" class="gk-adm" title="Dla zespołu Gildii">Przejdź do trybu administracyjnego</button></p>');
+      el.querySelector('.gk-adm').onclick = function () { enterAdmin(el); };
+      if (location.hash === '#admin' && !after) enterAdmin(el, true);
       if (after) after();
       el.dispatchEvent(new CustomEvent('gk-ready', { detail: data, bubbles: true }));
     }).catch(function () { el.innerHTML = '<p class="gk-empty">Nie udało się wczytać zadań.</p>'; });
@@ -340,12 +457,12 @@
       if (any) { e.preventDefault(); e.returnValue = ''; }
     });
     window.addEventListener('hashchange', function () {
-      if (location.hash === '#admin' && !token()) [].forEach.call(document.querySelectorAll('.gk-kanban'), function (el) { if (!el.querySelector('.gk-login')) { loginBox(el); el.scrollIntoView(); } });
+      if (location.hash === '#admin') [].forEach.call(document.querySelectorAll('.gk-kanban'), function (el) { if (!(el.gk && el.gk.admin)) { enterAdmin(el); el.scrollIntoView(); } });
     });
   }
   window.GildiaKanban = {
     plural: plural, gh: gh, cols: cols, DEFAULT_COLS: DEFAULT_COLS, PRIO: PRIO,
-    fmtDate: fmtDate, isLate: isLate, initials: initials, avColor: avColor
+    fmtDate: fmtDate, isLate: isLate, initials: initials, avColor: avColor, rich: rich, helpUrl: helpUrl
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
