@@ -57,8 +57,20 @@
       ],
       "zadania": [
         {
+          "id": "t1",
+          "tytul": "Przygotować nowe kolorowe figurki do zawieszania",
+          "opis": "Lodowe kwiaty, serca i gwiazdy z form do mydełek i świec, z kroplą bezpiecznego barwnika.",
+          "status": "wstrzymane",
+          "kategoria": "produkcja",
+          "priorytet": "sredni",
+          "termin": "",
+          "czas": "",
+          "kto": "",
+          "potrzeba": ""
+        },
+        {
           "id": "t7",
-          "status": "w-trakcie",
+          "status": "wstrzymane",
           "tytul": "Wyczekiwać na dobre warunki atmosferyczne",
           "opis": "Czekamy na prawdziwą zimę jak tylko się pojawi i temperatura zejdzie poniżej \"0\" i prognozy wskażą że mróz będzie trzymał dużej niż tydzień zaczynamy.",
           "priorytet": "wysoki",
@@ -67,18 +79,6 @@
           "kto": "",
           "potrzeba": "",
           "kategoria": "materialy"
-        },
-        {
-          "id": "t1",
-          "tytul": "Przygotować nowe kolorowe figurki do zawieszania",
-          "opis": "Lodowe kwiaty, serca i gwiazdy z form do mydełek i świec, z kroplą bezpiecznego barwnika.",
-          "status": "w-trakcie",
-          "kategoria": "produkcja",
-          "priorytet": "sredni",
-          "termin": "",
-          "czas": "",
-          "kto": "",
-          "potrzeba": ""
         },
         {
           "id": "t2",
@@ -105,24 +105,24 @@
           "potrzeba": ""
         },
         {
-          "id": "t4",
-          "tytul": "Zawieszanie figurek z dziećmi przed SP 25",
-          "opis": "Duża akcja przed Szkołą Podstawową nr 25 w Kielcach. Kiedy: przy następnym mrozie.",
-          "status": "do-zrobienia",
-          "kategoria": "akcja",
-          "priorytet": "wysoki",
-          "termin": "",
-          "czas": "",
-          "kto": "",
-          "potrzeba": ""
-        },
-        {
           "id": "t5",
           "tytul": "Zdjęcia i relacja z akcji",
           "opis": "Zdjęcia i krótkie filmy na stronę, Facebooka i Instagram.",
           "status": "do-zrobienia",
           "kategoria": "promocja",
           "priorytet": "sredni",
+          "termin": "",
+          "czas": "",
+          "kto": "",
+          "potrzeba": ""
+        },
+        {
+          "id": "t4",
+          "tytul": "Zawieszanie figurek z dziećmi przed SP 25",
+          "opis": "Duża akcja przed Szkołą Podstawową nr 25 w Kielcach. Kiedy: przy następnym mrozie.",
+          "status": "do-zrobienia",
+          "kategoria": "akcja",
+          "priorytet": "wysoki",
           "termin": "",
           "czas": "",
           "kto": "",
@@ -163,6 +163,18 @@
           "czas": "",
           "kto": "",
           "potrzeba": ""
+        },
+        {
+          "id": "t10",
+          "status": "w-trakcie",
+          "tytul": "Szukamy chętnych do produkcji",
+          "opis": "Szukamy ludzi którzy chcieliby spróbować zrobić własną formę lodową i się nią pochwalić.",
+          "priorytet": "",
+          "termin": "",
+          "czas": "",
+          "kto": "",
+          "potrzeba": "",
+          "kategoria": ""
         }
       ]
     },
@@ -192,26 +204,26 @@
         {
           "id": "t5",
           "tytul": "Propozycja dla Szkoły Podstawowej nr 25",
-          "opis": "Wysłaliśmy propozycję do szkoły.",
+          "opis": "Wysłaliśmy propozycję do szkoły. Dalej czekamy na jakąś informację ze strony szkoły SP25.",
           "status": "wstrzymane",
           "kategoria": "konsultacje",
-          "priorytet": "",
-          "termin": "",
+          "priorytet": "sredni",
+          "termin": "2026-12-31",
           "czas": "",
           "kto": "",
           "potrzeba": ""
         },
         {
-          "id": "t3",
-          "tytul": "Spakować pakiety na start",
-          "opis": "Pakiety są prawie gotowe, zostało pakowanie.",
+          "id": "t11",
           "status": "w-trakcie",
-          "kategoria": "szafka",
-          "priorytet": "wysoki",
-          "termin": "",
+          "tytul": "System zamówień testy",
+          "opis": "Szukamy chętnych do przetestowania systemu zamówień. link na stronie Wypożyczalni.",
+          "priorytet": "sredni",
+          "termin": "2026-12-20",
           "czas": "",
           "kto": "",
-          "potrzeba": ""
+          "potrzeba": "",
+          "kategoria": "promocja"
         },
         {
           "id": "t1",
@@ -238,18 +250,6 @@
           "kategoria": "promocja"
         },
         {
-          "id": "t7",
-          "status": "do-zrobienia",
-          "tytul": "Przygotować po 3 pakiety testowe",
-          "opis": "mydełka świece i lego",
-          "priorytet": "wysoki",
-          "termin": "2026-12-20",
-          "czas": "5h",
-          "kto": "",
-          "potrzeba": "",
-          "kategoria": "szafka"
-        },
-        {
           "id": "t6",
           "status": "do-zrobienia",
           "tytul": "Zadzwonić do prezesa spółdzielni z prośbą o udostepnienie przestrzeni",
@@ -274,6 +274,30 @@
           "potrzeba": ""
         },
         {
+          "id": "t3",
+          "tytul": "Spakować pakiety na start",
+          "opis": "Pakiety są prawie gotowe, zostało pakowanie.",
+          "status": "zrobione",
+          "kategoria": "szafka",
+          "priorytet": "wysoki",
+          "termin": "",
+          "czas": "",
+          "kto": "",
+          "potrzeba": ""
+        },
+        {
+          "id": "t7",
+          "status": "zrobione",
+          "tytul": "Przygotować po 3 pakiety testowe",
+          "opis": "mydełka świece i lego",
+          "priorytet": "wysoki",
+          "termin": "2026-12-20",
+          "czas": "5h",
+          "kto": "",
+          "potrzeba": "",
+          "kategoria": "szafka"
+        },
+        {
           "id": "t10",
           "status": "zrobione",
           "tytul": "Wykonanie strony projektu",
@@ -286,6 +310,18 @@
           "kategoria": "szafka"
         },
         {
+          "id": "t8",
+          "status": "zrobione",
+          "tytul": "dodać do pakietów Pakiet form lodowych",
+          "opis": "",
+          "priorytet": "sredni",
+          "termin": "2026-12-27",
+          "czas": "",
+          "kto": "",
+          "potrzeba": "",
+          "kategoria": "konsultacje"
+        },
+        {
           "id": "t2",
           "tytul": "Prototyp szafki",
           "opis": "Szafka z pakietami stoi gotowa.",
@@ -296,18 +332,6 @@
           "czas": "",
           "kto": "",
           "potrzeba": ""
-        },
-        {
-          "id": "t8",
-          "status": "pomysly",
-          "tytul": "dodać do pakietów Pakiet form lodowych",
-          "opis": "",
-          "priorytet": "sredni",
-          "termin": "2026-12-27",
-          "czas": "",
-          "kto": "",
-          "potrzeba": "",
-          "kategoria": "konsultacje"
         }
       ]
     },
@@ -317,7 +341,44 @@
       "link": "",
       "teraz": "",
       "kategorie": [],
-      "zadania": []
+      "zadania": [
+        {
+          "id": "t1",
+          "status": "do-zrobienia",
+          "tytul": "Zrobić stronę projektu Rzeźby z wikliny",
+          "opis": "",
+          "priorytet": "",
+          "termin": "",
+          "czas": "",
+          "kto": "",
+          "potrzeba": "",
+          "kategoria": ""
+        },
+        {
+          "id": "t2",
+          "status": "w-trakcie",
+          "tytul": "Przeprowadzić konsultacje społeczne",
+          "opis": "Założeniem jest przeprowadzić konsultacje społeczne dotyczące projektu. Zapytać o opinie ludzi.",
+          "priorytet": "sredni",
+          "termin": "2026-12-31",
+          "czas": "",
+          "kto": "",
+          "potrzeba": "",
+          "kategoria": ""
+        },
+        {
+          "id": "t3",
+          "status": "zrobione",
+          "tytul": "Pozyskać zgodę instytucji zarządzającej",
+          "opis": "",
+          "priorytet": "",
+          "termin": "",
+          "czas": "",
+          "kto": "",
+          "potrzeba": "",
+          "kategoria": ""
+        }
+      ]
     },
     {
       "id": "analiza-parkingowa",
