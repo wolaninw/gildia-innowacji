@@ -1,5 +1,5 @@
 {
-  "zaktualizowano": "2026-12-20",
+  "zaktualizowano": "2026-12-26",
   "kolumny": [
     {
       "id": "pomysly",
@@ -336,26 +336,131 @@
       ]
     },
     {
-      "id": "rzezby-z-wikliny",
-      "nazwa": "Rzeźby z wikliny",
-      "link": "",
-      "teraz": "Prowadzimy konsultację",
-      "kategorie": [],
+      "id": "obroncy-kamieniolomu",
+      "nazwa": "Obrońcy kamieniołomu",
+      "link": "pages/obroncy-kamieniolomu.html",
+      "teraz": "Trwają konsultacje społeczne i przygotowujemy wniosek o finansowanie.",
+      "kategorie": [
+        {
+          "id": "konsultacje",
+          "nazwa": "Konsultacje",
+          "kolor": "#16a2a0"
+        },
+        {
+          "id": "wniosek",
+          "nazwa": "Wniosek",
+          "kolor": "#2f7fd8"
+        },
+        {
+          "id": "rzezby",
+          "nazwa": "Projekt rzeźb",
+          "kolor": "#a16c26"
+        },
+        {
+          "id": "miejsce",
+          "nazwa": "Miejsce",
+          "kolor": "#2e9d5a"
+        }
+      ],
       "zadania": [
         {
+          "id": "t1",
+          "tytul": "Konsultacje społeczne",
+          "opis": "Pytamy mieszkańców, co sądzą o koncepcjach Entomopolis i Rusałki. Napisz nam swoją opinię.",
+          "status": "w-trakcie",
+          "kategoria": "konsultacje",
+          "priorytet": "wysoki",
+          "termin": "2026-12-31",
+          "czas": "",
+          "kto": "",
+          "potrzeba": "Szukamy kogoś z marketingu"
+        },
+        {
+          "id": "t2",
+          "tytul": "Przygotować wniosek o finansowanie",
+          "opis": "Program „Rzeźba w przestrzeni publicznej – 2027” Centrum Rzeźby Polskiej w Orońsku. Wersja robocza dla Entomopolis jest gotowa do uwag.",
+          "status": "w-trakcie",
+          "kategoria": "wniosek",
+          "priorytet": "wysoki",
+          "termin": "",
+          "czas": "",
+          "kto": "",
+          "potrzeba": ""
+        },
+        {
+          "id": "t3",
+          "tytul": "Ustalić ostateczne miejsce rzeźb",
+          "opis": "Rozważamy otoczenie Kamieniołomu Ślichowice i Ogród Botaniczny w Kielcach.",
+          "status": "w-trakcie",
+          "kategoria": "miejsce",
+          "priorytet": "wysoki",
+          "termin": "",
+          "czas": "",
+          "kto": "",
+          "potrzeba": ""
+        },
+        {
           "id": "t4",
-          "status": "wstrzymane",
+          "tytul": "Skonsultować konstrukcję i montaż",
+          "opis": "Stateczność, posadowienie i bezpieczny montaż rzeźb.",
+          "status": "do-zrobienia",
+          "kategoria": "rzezby",
+          "priorytet": "sredni",
+          "termin": "",
+          "czas": "",
+          "kto": "",
+          "potrzeba": ""
+        },
+        {
+          "id": "t5",
+          "tytul": "Zebrać załączniki do wniosku",
+          "opis": "Między innymi wizualizacje, portfolio autora i dokument prawa do miejsca ekspozycji.",
+          "status": "do-zrobienia",
+          "kategoria": "wniosek",
+          "priorytet": "sredni",
+          "termin": "",
+          "czas": "",
+          "kto": "",
+          "potrzeba": ""
+        },
+        {
+          "id": "t6",
           "tytul": "Złożyć wniosek o finansowanie",
-          "opis": "Złożyć wniosek o finansowanie z projektu „Rzeźba w przestrzeni publicznej – 2027” Wniosek będzie opiewał na 2 figury z wikliny.",
+          "opis": "Program „Rzeźba w przestrzeni publicznej – 2027”. Dwie figury z wikliny: Entomopolis i Rusałka.",
+          "status": "do-zrobienia",
+          "kategoria": "wniosek",
           "priorytet": "wysoki",
           "termin": "2027-01-27",
           "czas": "",
           "kto": "",
-          "potrzeba": "",
-          "kategoria": ""
+          "potrzeba": ""
         },
         {
           "id": "t7",
+          "tytul": "Przygotować wizualizacje Entomopolis i Rusałki",
+          "opis": "Koncepcje przekazaliśmy do akceptacji.",
+          "status": "zrobione",
+          "kategoria": "rzezby",
+          "priorytet": "",
+          "termin": "",
+          "czas": "",
+          "kto": "",
+          "potrzeba": ""
+        },
+        {
+          "id": "t8",
+          "tytul": "Pierwsza rozmowa z wikliniarzem",
+          "opis": "O możliwościach wykonania rzeźb i zabezpieczeniu naturalnych materiałów.",
+          "status": "zrobione",
+          "kategoria": "konsultacje",
+          "priorytet": "",
+          "termin": "",
+          "czas": "",
+          "kto": "",
+          "potrzeba": ""
+        },
+        {
+          "id": "t9",
           "status": "do-zrobienia",
           "tytul": "Przygotować projekt konstrukcyjny",
           "opis": "Zrobić spis potrzebnych materiałów.",
@@ -364,34 +469,10 @@
           "czas": "",
           "kto": "",
           "potrzeba": "",
-          "kategoria": ""
+          "kategoria": "rzezby"
         },
         {
-          "id": "t5",
-          "status": "do-zrobienia",
-          "tytul": "Zamodelować wizualizację",
-          "opis": "Opracować wizualizację projektu",
-          "priorytet": "",
-          "termin": "",
-          "czas": "",
-          "kto": "",
-          "potrzeba": "",
-          "kategoria": ""
-        },
-        {
-          "id": "t1",
-          "status": "do-zrobienia",
-          "tytul": "Zrobić stronę WWW projektu Rzeźby z wikliny",
-          "opis": "",
-          "priorytet": "",
-          "termin": "",
-          "czas": "",
-          "kto": "",
-          "potrzeba": "",
-          "kategoria": ""
-        },
-        {
-          "id": "t6",
+          "id": "t10",
           "status": "w-trakcie",
           "tytul": "Skonsultować możliwość przeniesienia rzeźby w trakcie trwania projektu",
           "opis": "Docelowo rzeźby chciałbym żeby trafiły na kamieniołom Ślichowice. Jednak przed tym faktem chciałbym żeby przez sezon ozdabiały ogród botaniczny w Kielcach.",
@@ -400,22 +481,10 @@
           "czas": "",
           "kto": "",
           "potrzeba": "",
-          "kategoria": ""
+          "kategoria": "miejsce"
         },
         {
-          "id": "t2",
-          "status": "w-trakcie",
-          "tytul": "Przeprowadzić konsultacje społeczne",
-          "opis": "Założeniem jest przeprowadzić konsultacje społeczne dotyczące projektu. Zapytać o opinie ludzi.",
-          "priorytet": "sredni",
-          "termin": "2026-12-31",
-          "czas": "",
-          "kto": "",
-          "potrzeba": "Szukamy kogoś z marketingu",
-          "kategoria": ""
-        },
-        {
-          "id": "t3",
+          "id": "t11",
           "status": "zrobione",
           "tytul": "Pozyskać zgodę instytucji zarządzającej",
           "opis": "GEO Natury",
@@ -424,7 +493,19 @@
           "czas": "",
           "kto": "",
           "potrzeba": "",
-          "kategoria": ""
+          "kategoria": "miejsce"
+        },
+        {
+          "id": "t12",
+          "status": "zrobione",
+          "tytul": "Zrobić stronę WWW projektu",
+          "opis": "",
+          "priorytet": "",
+          "termin": "",
+          "czas": "",
+          "kto": "",
+          "potrzeba": "",
+          "kategoria": "konsultacje"
         }
       ]
     },
