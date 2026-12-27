@@ -1017,7 +1017,7 @@ function postawAuto(ll){
   ostatniKat = trybAuta.kat;
   zapisz();
   if(pozaRegionem({type:'Point', coordinates:[ll.lng, ll.lat]})) toast('To auto jest POZA Twoim regionem — nie da punktów', 3000);
-  else toast(`Auto ${stan.obiekty.filter(o => o.w === w.id).length} postawione`, 1200);
+  else toastPunkty(znajdz(id), `Auto ${stan.obiekty.filter(o => o.w === w.id).length} postawione`);
 }
 (() => {
   const k = map.getContainer();
@@ -1142,7 +1142,7 @@ function otworzFormularz(w, dane){
 $('dlg-obj').addEventListener('close', () => {
   const ok = $('dlg-obj').returnValue === 'ok';
   const wId = edytujeId ? znajdz(edytujeId).w : aktywna, w = warstwa(wId);
-  let nowyId = null;
+  let nowyId = null, zmienionyId = null;
   if(ok && w){
     const dane = {};
     w.pola.forEach(p => { const el = $('f-' + p.k); const v = el ? el.value.trim() : ''; dane[p.k] = p.t === 'number' ? num(v) : (v || null); });
@@ -1154,15 +1154,17 @@ $('dlg-obj').addEventListener('close', () => {
     }
     if(edytujeId){
       const o = znajdz(edytujeId);
+      if(!stan.zadanie && !o.weryfikacja && !o.wolna && o.autor !== user.nick) o.wolna = {kto:user.nick, baza:JSON.parse(JSON.stringify(o.dane || {}))};
       o.dane = dane; o.kod = kod; o.zmiany = [...(o.zmiany || []), {kto:user.nick, kiedy:new Date().toISOString(), co:'dane'}];
-      toast('Zapisano');
+      zmienionyId = o.id;
     } else if(pendingGeom){
       nowyId = uid();
       stan.obiekty.push({id:nowyId, kod, w:wId, geom:pendingGeom, dane, atrybuty:{}, osm:null, autor:user.nick, utworzono:new Date().toISOString(), zmiany:[]});
       if(w.geometria === 'auto') ostatniKat = num(dane.kat) || 0;
-      toast(pozaRegionem(pendingGeom) ? 'Dodano, ale obiekt jest POZA Twoim regionem — nie da punktów' : 'Dodano do: ' + w.nazwa, pozaRegionem(pendingGeom) ? 4000 : 2800);
     }
     zapisz();
+    if(nowyId && pozaRegionem(pendingGeom)) toast('Dodano, ale obiekt jest POZA Twoim regionem — nie da punktów', 4000);
+    else if(nowyId || zmienionyId) toastPunkty(znajdz(nowyId || zmienionyId), nowyId ? 'Dodano do: ' + w.nazwa : 'Zapisano');
   }
   const seria = ok && !edytujeId && $('seria').checked && ostatnieNarzedzie;
   pendingGeom = null; edytujeId = null;
@@ -1982,15 +1984,31 @@ function ocen(o, baza, region, lista = stan.obiekty){
   if(pw && mi && pw / mi < PUNKTY.min_m2) r.flagi.push(`dużo miejsc jak na powierzchnię: ${fmt(pw / mi, 1)} m² na miejsce`);
   return r;
 }
+// punkty wstępne jednego obiektu: z zadaniem względem paczki, bez zadania względem stanu sprzed zmiany; null = nie dotyczy
+function ocenWstepnie(o){
+  if(stan.zadanie) return o.baza && !(o.zmiany && o.zmiany.length) ? null : {...ocen(o, o.baza || null, stan.zadanie.granica), kto:user.nick};
+  if(o.weryfikacja || o.przyklad && !o.wolna) return null;
+  if(o.wolna) return {...ocen(o, o.wolna.baza, null), kto:o.wolna.kto};
+  return autorSystemowy(o.autor) ? null : {...ocen(o, null, null), kto:o.autor};
+}
+function toastPunkty(o, tekst){
+  const w = warstwa(o.w), r = ocenWstepnie(o);
+  if(r && r.punkty) return toast(`${tekst} · +${r.punkty} pkt wstępnie`);
+  if(r && !o.baza && !o.wolna && maMiejsca(w)) return toast(`${tekst} · wpisz liczbę miejsc, aby dostać punkty`, 4000);
+  toast(tekst);
+}
 const flagiHTML = f => f && f.length ? `<ul>${f.map(x => `<li>⚠ ${esc(x)}</li>`).join('')}</ul>` : '';
 
 function werHTML(o){
   if(stan.zadanie){
-    if(o.baza && !(o.zmiany && o.zmiany.length)) return '';
-    const r = ocen(o, o.baza || null, stan.zadanie.granica);
+    const r = ocenWstepnie(o); if(!r) return '';
     return `<div class="wer">Wstępnie <b>+${r.punkty} pkt</b>${r.opis ? ' — ' + esc(r.opis) : ''} <span class="muted">· liczą się po sprawdzeniu</span>${flagiHTML(r.flagi)}</div>`;
   }
-  const v = o.weryfikacja; if(!v) return '';
+  const v = o.weryfikacja;
+  if(!v){
+    const r = ocenWstepnie(o), w = warstwa(o.w); if(!r || !w || w.strefa || w.przydzial || !(r.punkty || r.flagi.length)) return '';
+    return `<div class="wer">Wstępnie <b>+${r.punkty} pkt</b>${r.opis ? ' — ' + esc(r.opis) : ''} <span class="muted">· bez zadania od koordynatora</span>${flagiHTML(r.flagi)}</div>`;
+  }
   if(v.status === 'do sprawdzenia') return `<div class="wer czeka"><b>Do sprawdzenia</b> · ${esc(v.nick || '')} <span class="kod" style="margin:0">${esc(v.osoba || '')}</span><br>
     ${esc(v.opis || 'bez punktów')} → <b>+${v.punkty || 0} pkt</b>${flagiHTML(v.flagi)}
     <div class="row"><button class="btn primary sm" onclick="decyzja('${o.id}', true)">✓ Przyjmij</button><button class="btn danger sm" onclick="decyzja('${o.id}', false)">✗ Odrzuć</button>
@@ -2158,7 +2176,7 @@ function przyjmijBezUwag(osoba){
   zapisz(); toast(`Przyjęto ${ob.length} obiektów`);
 }
 // ranking osób dodających dane: punkty przyjęte w konkursie + liczba dodanych / zmienionych obiektów
-const autorSystemowy = a => !a || a === 'OSM' || a === 'projekt 2020' || /^(import|excel)/i.test(a);
+const autorSystemowy = a => !a || a === 'OSM' || a === 'przykład' || a === 'projekt 2020' || /^(import|excel)/i.test(a);
 function rankingOsob(){
   const R = new Map();
   const wiersz = nick => { if(!R.has(nick)) R.set(nick, {nick, osoba:'', pkt:0, czeka:0, czekaPkt:0, dodane:0, odrz:0, wstepnie:0}); return R.get(nick); };
@@ -2174,7 +2192,10 @@ function rankingOsob(){
       if(v.status === 'przyjęty'){ r.pkt += v.punkty || 0; r.dodane++; }
       else if(v.status === 'do sprawdzenia'){ r.czeka++; r.czekaPkt += v.punkty || 0; r.dodane++; }
       else r.odrz++;
-    } else if(!autorSystemowy(o.autor)) wiersz(o.autor).dodane++;
+    } else {
+      const p = ocenWstepnie(o); if(!p || !p.kto) return;
+      const r = wiersz(p.kto); r.dodane++; r.wstepnie += p.punkty;
+    }
   });
   return [...R.values()].sort((a, b) => b.pkt - a.pkt || b.wstepnie - a.wstepnie || b.dodane - a.dodane || a.nick.localeCompare(b.nick, 'pl'));
 }
@@ -2196,7 +2217,7 @@ function renderRanking(){
       <td class="n"><b>${fmt(r.pkt)}</b>${r.wstepnie ? `<br><span class="muted">+${fmt(r.wstepnie)} wstępnie</span>` : ''}</td>
       <td class="n">${fmt(r.dodane)}</td>
       ${koord ? `<td>${r.czeka ? `<span class="muted">⏳ ${r.czeka} (${fmt(r.czekaPkt)} pkt)</span><br><button class="btn sm" onclick="przyjmijBezUwag('${esc(r.osoba)}')" title="Przyjmij obiekty bez ostrzeżeń">✓ bez uwag</button>` : ''}</td>` : ''}</tr>`).join('')}</table>
-    <p class="help" style="margin-top:6px">Punkty liczą się po sprawdzeniu przez koordynatora. „Dodane” — obiekty dodane lub poprawione.</p>`
+    <p class="help" style="margin-top:6px">Punkty liczą się po sprawdzeniu przez koordynatora. „Dodane” — obiekty dodane lub poprawione.${koord && R.some(r => r.wstepnie) ? ' „Wstępnie” bez zadania to tylko podgląd: do konkursu potrzebna jest paczka od koordynatora.' : ''}</p>`
     : '<p class="help">Nikt jeszcze nie dodał danych. Bądź pierwszy!</p>';
 }
 function kopiujRanking(){
