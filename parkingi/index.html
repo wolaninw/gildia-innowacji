@@ -220,7 +220,7 @@ dialog h3{font-size:16px;margin-bottom:12px}
         <li>W <b>prawym panelu</b> kliknij warstwę, w której chcesz rysować. ☑ pokazuje/ukrywa, ⌖ przybliża, ✎ zmienia pola, ⇩ eksportuje, <b>⠿</b> przeciągnij — kolejność (wyżej = na wierzchu mapy). Panele zwijasz i poszerzasz uchwytami ‹ › na brzegach mapy.</li>
         <li><b>Miejsca parkingowe</b> — obrysuj parking (<kbd>W</kbd> wielokąt, <kbd>P</kbd> prostokąt) i wpisz liczbę miejsc, w tym miejsca dla osób z niepełnosprawnością i dla rodzin z dziećmi.</li>
         <li><b>Garaże podziemne</b> — obrysuj zasięg garażu (zwykle pod budynkiem) i wpisz liczbę miejsc.</li>
-        <li><b>Miejsca postojowe</b> — auta stojące poza wyznaczonymi miejscami. Kliknij 🚗 albo naciśnij <kbd>M</kbd>, potem: <b>LPM</b> stawia auto, <b>PPM przytrzymaj i przeciągnij</b> obraca (także auto przed chwilą postawione), <b>PPM klik</b> obraca o 15°, <b>Esc</b> kończy. Kolejne auta dostają kąt i opis poprzedniego.</li>
+        <li><b>Miejsca postojowe</b> — auta stojące poza wyznaczonymi miejscami. Kliknij 🚗 albo naciśnij <kbd>M</kbd>, potem: <b>LPM</b> stawia auto, <b>PPM przytrzymaj i przeciągnij</b> obraca (także auto przed chwilą postawione), <b>PPM klik</b> obraca o 15°, <b>Esc</b> kończy. Kolejne auta dostają kąt i opis poprzedniego. Auta nie mogą na siebie nachodzić: nowe dosunie się do sąsiada. <b>Niechciane auto:</b> kliknij je i naciśnij <kbd>U</kbd> albo 🗑 Usuń.</li>
         <li><b>Strefy</b> — obrysuj część osiedla i nazwij ją; tabela niżej porówna strefy.</li>
         <li><b>Kliknij</b> obiekt — pojawi się dymek z danymi, a w panelu po prawej: dane, kształt, obrót, usuń i <b>🚶 Street View</b> (sprawdzisz, czy to naprawdę parking). Najechanie myszą niczego nie zasłania.</li>
         <li><b>Skróty</b> rysowania: <kbd>W</kbd> wielokąt, <kbd>P</kbd> prostokąt, <kbd>M</kbd> miejsce postojowe (auto). Dla klikniętego obiektu: <kbd>D</kbd> dane, <kbd>E</kbd> edycja kształtu (w trakcie edycji <kbd>E</kbd> zapisuje), <kbd>S</kbd> Street View, <kbd>U</kbd> usuń, <kbd>Esc</kbd> przerwij.</li>
@@ -691,6 +691,47 @@ function prostokatAuta(lng, lat, kat){
     return [lat + yn / mLat, lng + xe / mLng];
   });
 }
+// AUTA NIE NACHODZĄ NA SIEBIE: wektor (w metrach), o który trzeba odsunąć auto A od B; null = nie nachodzą (boki mogą się stykać)
+function nakladka(dx, dy, katA, katB){
+  const os = k => { const t = (num(k) || 0) * Math.PI / 180; return [[Math.sin(t), Math.cos(t)], [Math.cos(t), -Math.sin(t)]]; };
+  const A = os(katA), B = os(katB), il = (a, b) => a[0] * b[0] + a[1] * b[1];
+  const r = (O, n) => (AUTO.dl * Math.abs(il(O[0], n)) + AUTO.szer * Math.abs(il(O[1], n))) / 2;
+  let naj = null;
+  for(const n of [...A, ...B]){
+    const p = il([dx, dy], n), ov = r(A, n) + r(B, n) - Math.abs(p);
+    if(ov <= 0.02) return null;
+    if(!naj || ov < naj.ov) naj = {ov, x:n[0] * ov * (p < 0 ? -1 : 1), y:n[1] * ov * (p < 0 ? -1 : 1)};
+  }
+  return naj;
+}
+const skalaM = lat => [111320 * Math.cos(lat * Math.PI / 180), 110574]; // metry na stopień: długość, szerokość
+function autaObok(lng, lat, bez){ // auta w promieniu ok. 12 m
+  const [mx, my] = skalaM(lat);
+  return stan.obiekty.filter(o => { if(o.id === bez || !o.geom || o.geom.type !== 'Point' || wykluczony(o)) return false; const w = warstwa(o.w); if(!w || w.geometria !== 'auto') return false;
+    const [x, y] = o.geom.coordinates; return Math.abs(x - lng) * mx < 12 && Math.abs(y - lat) * my < 12; });
+}
+const katAuta = o => num(o.dane && o.dane.kat) || 0;
+function kolizje(lng, lat, kat, bez, lista = autaObok(lng, lat, bez)){
+  const [mx, my] = skalaM(lat);
+  return lista.map(o => nakladka((lng - o.geom.coordinates[0]) * mx, (lat - o.geom.coordinates[1]) * my, kat, katAuta(o))).filter(Boolean);
+}
+function autoWPunkcie(ll){ // auto, w które trafia kliknięcie
+  const [mx, my] = skalaM(ll.lat);
+  return autaObok(ll.lng, ll.lat).find(o => { const t = katAuta(o) * Math.PI / 180, x = (ll.lng - o.geom.coordinates[0]) * mx, y = (ll.lat - o.geom.coordinates[1]) * my;
+    return Math.abs(x * Math.sin(t) + y * Math.cos(t)) <= AUTO.dl / 2 && Math.abs(x * Math.cos(t) - y * Math.sin(t)) <= AUTO.szer / 2; }) || null;
+}
+// najbliższe wolne miejsce: dosuwa auto do boku sąsiada; null = nie zmieści się
+function dopasujAuto(lng, lat, kat, bez){
+  const [mx, my] = skalaM(lat), lista = autaObok(lng, lat, bez); let x = lng, y = lat;
+  for(let i = 0; i < 12; i++){
+    const k = kolizje(x, y, kat, bez, lista);
+    if(!k.length) return {lng:x, lat:y};
+    const n = k.reduce((a, b) => b.ov > a.ov ? b : a);
+    x += n.x / mx; y += n.y / my;
+    if(Math.hypot((x - lng) * mx, (y - lat) * my) > 2.6) return null;
+  }
+  return null;
+}
 
 /* ============================================================
    ANALIZA: sumy i strefy
@@ -974,7 +1015,7 @@ function rysuj(n){
    TRYB STAWIANIA AUT: LPM — postaw, PPM przytrzymaj i przeciągnij — obróć, PPM klik — +15°
    ============================================================ */
 let trybAuta = null, ostatnieWstawienie = 0;
-const INSTR_AUTA = '<b>LPM</b> — postaw auto · <b>PPM</b> przytrzymaj i przeciągnij — obróć · <b>PPM</b> klik — +15° · <b>Esc</b> — zakończ';
+const INSTR_AUTA = '<b>LPM</b> — postaw auto · <b>PPM</b> przytrzymaj i przeciągnij — obróć · <b>PPM</b> klik — +15° · klik w auto — zaznacz, <b>U</b> — usuń · <b>Esc</b> — zakończ';
 function wlaczTrybAuta(){
   map.closePopup(); mobSchowaj();
   if(map.getZoom() < 18) map.setZoom(18);
@@ -984,8 +1025,8 @@ function wlaczTrybAuta(){
   map.getContainer().style.cursor = 'crosshair';
   pasekEdycji('', '');
   if(DOTYK) trybAuta.duch.setStyle({opacity:0, fillOpacity:0});
-  $('editbar-txt').innerHTML = DOTYK ? '<b>Stuknij</b> środek auta · ⟲ ⟳ obracają ostatnie (i kolejne) o 15°' : INSTR_AUTA;
-  $('editbar-btns').innerHTML = (DOTYK ? '<button class="btn" onclick="obrocAuto(-15)">⟲</button><button class="btn" onclick="obrocAuto(15)">⟳</button>' : '') + '<button class="btn" onclick="wylaczTrybAuta()">Zakończ</button>';
+  $('editbar-txt').innerHTML = DOTYK ? '<b>Stuknij</b> środek auta · ⟲ ⟳ obracają o 15° · stuknij stojące auto, aby je zaznaczyć' : INSTR_AUTA;
+  $('editbar-btns').innerHTML = (DOTYK ? '<button class="btn" onclick="obrocAuto(-15)">⟲</button><button class="btn" onclick="obrocAuto(15)">⟳</button>' : '') + '<button class="btn danger" onclick="usunAuto()" title="Usuń zaznaczone auto (ostatnio postawione albo kliknięte)">🗑 Usuń</button><button class="btn" onclick="wylaczTrybAuta()">Zakończ</button>';
   $('editbar').style.display = 'flex';
   narzedzieAktywne = 'auto'; renderNarzedzia();
 }
@@ -1003,10 +1044,30 @@ function obrocAuto(d){
   if(trybAuta.ostatni && znajdz(trybAuta.ostatni)) ustawKat(trybAuta.ostatni, trybAuta.kat, true);
   odswiezDucha();
 }
-function odswiezDucha(){ const {pos, kat, duch} = trybAuta; duch.setLatLngs(prostokatAuta(pos.lng, pos.lat, kat)); duch.bringToFront(); }
+function odswiezDucha(){
+  const {pos, kat, duch, cel, obracanie} = trybAuta;
+  const na = !cel && !obracanie && autoWPunkcie(pos), p = cel || obracanie ? pos : na ? null : dopasujAuto(pos.lng, pos.lat, kat); // duch pokazuje, gdzie auto naprawdę stanie
+  if(!DOTYK){ duch.setStyle({opacity:p ? 1 : 0, fillOpacity:p ? .3 : 0}); map.getContainer().style.cursor = na ? 'pointer' : p ? 'crosshair' : 'not-allowed'; }
+  if(p) duch.setLatLngs(prostokatAuta(p.lng, p.lat, kat));
+  duch.bringToFront();
+}
+// tryb stawiania aut: zaznaczone (ostatnio postawione albo kliknięte) auto można obrócić lub usunąć
+function zaznaczAuto(id){ trybAuta.ostatni = id; wybrany = id; renderPanel(); podswietl(); }
+function usunAuto(){
+  const o = trybAuta && trybAuta.ostatni && znajdz(trybAuta.ostatni);
+  if(!o){ toast('Najpierw kliknij auto, które chcesz usunąć'); return; }
+  if(o.autor === user.nick && !o.baza && !o.weryfikacja){ stan.obiekty = stan.obiekty.filter(x => x.id !== o.id); zapisz(); } // własne, świeże auto — bez pytania
+  else usun(o.id);
+  if(!znajdz(o.id)){ trybAuta.ostatni = null; toast('Auto usunięte'); }
+}
 function postawAuto(ll){
   const teraz = Date.now(); if(teraz - ostatnieWstawienie < 200) return; ostatnieWstawienie = teraz;
   const w = warstwa(aktywna); if(!w || w.geometria !== 'auto' || !wymagajNicka() || !wymagajKodow()) return;
+  const stoi = autoWPunkcie(ll);
+  if(stoi){ zaznaczAuto(stoi.id); toast(DOTYK ? 'Auto zaznaczone — 🗑 Usuń albo ⟲ ⟳' : 'Auto zaznaczone — U usuwa, PPM obraca'); return; }
+  const wolne = dopasujAuto(ll.lng, ll.lat, trybAuta.kat);
+  if(!wolne){ toast('Tu auto się nie zmieści — nachodziłoby na inne'); return; }
+  ll = wolne;
   // kolejne auto dostaje opis poprzedniego (gdzie, kiedy) — szybkie mapowanie rzędu aut
   const poprzedni = [...stan.obiekty].reverse().find(o => o.w === w.id && o.autor === user.nick);
   const dane = {}, dom = domyslneWarstwy(w.id);
@@ -1014,7 +1075,7 @@ function postawAuto(ll){
   dane.kat = trybAuta.kat;
   const id = uid();
   stan.obiekty.push({id, kod:nastepnyKod(), w:w.id, geom:{type:'Point', coordinates:[ll.lng, ll.lat]}, dane, atrybuty:{}, osm:null, autor:user.nick, utworzono:new Date().toISOString(), zmiany:[]});
-  trybAuta.ostatni = id;
+  trybAuta.ostatni = wybrany = id;
   ostatniKat = trybAuta.kat;
   zapisz();
   if(pozaRegionem({type:'Point', coordinates:[ll.lng, ll.lat]})) toast('To auto jest POZA Twoim regionem — nie da punktów', 3000);
@@ -1223,10 +1284,22 @@ function usun(id){
 }
 
 /* obracanie auta — na żywo, bez przerysowania całej mapy */
+let obrotStart = null; // kąt sprzed przeciągania suwaka lub myszy
 function ustawKat(id, kat, trwale){
   const o = znajdz(id); if(!o) return;
   kat = ((Math.round(num(kat) || 0) % 180) + 180) % 180;
-  o.dane = o.dane || {}; o.dane.kat = kat; ostatniKat = kat;
+  o.dane = o.dane || {};
+  // po obrocie auto nie może nachodzić na sąsiada: odsuń je, a jeśli brak miejsca — wróć do poprzedniego kąta
+  if(!obrotStart || obrotStart.id !== id) obrotStart = {id, kat:katAuta(o)};
+  if(trwale){
+    const [x, y] = o.geom.coordinates, start = obrotStart.kat; obrotStart = null;
+    if(kolizje(x, y, kat, id).length && !kolizje(x, y, start, id).length){
+      const p = dopasujAuto(x, y, kat, id);
+      if(p) o.geom = {type:'Point', coordinates:[p.lng, p.lat]};
+      else { kat = start; toast('Nie da się tak obrócić — auto nachodziłoby na inne'); }
+    }
+  }
+  o.dane.kat = kat; ostatniKat = kat;
   const l = warstwyObiektow.get(id);
   if(l && l.setLatLngs && szczegoly) l.setLatLngs(prostokatAuta(o.geom.coordinates[0], o.geom.coordinates[1], kat));
   const s = $('rot-' + id), v = $('rotv-' + id);
@@ -1254,6 +1327,11 @@ function przerwijPrzesuwanie(){ przesuwany = null; map.getContainer().style.curs
 map.on('click', e => {
   if(!przesuwany) return;
   const o = znajdz(przesuwany);
+  if(o){
+    const p = dopasujAuto(e.latlng.lng, e.latlng.lat, katAuta(o), o.id);
+    if(!p){ toast('Tu auto się nie zmieści — wybierz inne miejsce'); return; }
+    e = {latlng:p};
+  }
   if(o){ o.geom = {type:'Point', coordinates:[e.latlng.lng, e.latlng.lat]}; o.zmiany = [...(o.zmiany || []), {kto:user.nick, kiedy:new Date().toISOString(), co:'położenie'}]; }
   const id = przesuwany;
   przerwijPrzesuwanie(); zapisz();
@@ -1799,6 +1877,7 @@ function skrot(e){
   if(t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable)) return;
   if(document.querySelector('dialog[open]')) return;
   const k = e.key.toLowerCase();
+  if(trybAuta && (k === 'u' || k === 'delete')){ e.preventDefault(); usunAuto(); return; }
   if(!['d','e','u','s','w','p','m'].includes(k)) return;
   if(edytowany){ if(k === 'e'){ e.preventDefault(); zakonczEdycje(true); } return; }
   if(przesuwany || trybSV || (handler && handler.enabled && handler.enabled())) return;
