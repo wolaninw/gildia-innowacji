@@ -57,6 +57,7 @@ code{font-size:11px;background:var(--surface2);padding:1px 4px;border-radius:4px
 .lyr input{accent-color:var(--accent)}
 .lyr-n{flex:1;font-weight:550}
 .lyr-n small{display:block;font-weight:400;font-size:11px;color:var(--text3)}
+.lyr-n .poz{color:var(--text)}
 .lyr .cnt{font-size:12px;color:var(--text3);font-variant-numeric:tabular-nums}
 .ib{border:none;background:transparent;cursor:pointer;width:26px;height:26px;border-radius:6px;color:var(--text2);font-size:14px;flex-shrink:0}
 .ib:hover{background:var(--border);color:var(--text)}
@@ -877,7 +878,7 @@ function renderWarstwy(){
       <span class="grip" title="Przeciągnij, aby zmienić kolejność">⠿</span>
       <input type="checkbox" ${w.widoczna ? 'checked' : ''} title="pokaż / ukryj" onclick="event.stopPropagation()" onchange="przelaczWidok('${w.id}', this.checked)">
       <span class="sw" style="background:${w.kolor}"></span>
-      <span class="lyr-n">${esc(w.nazwa)}${w.opis ? `<small>${esc(w.opis)}</small>` : ''}</span>
+      <span class="lyr-n">${esc(w.nazwa)}${w.opis ? `<small>${esc(w.opis)}</small>` : ''}${punktyWarstwyHTML(w)}</span>
       <span class="cnt">${ile(w.id)}</span>
       <button class="ib" title="Pokaż na mapie" onclick="event.stopPropagation();przybliz('${w.id}')">⌖</button>
       <button class="ib" title="Edytuj warstwę i pola" onclick="event.stopPropagation();edytujWarstwe('${w.id}')">✎</button>
@@ -1990,6 +1991,23 @@ function ocenWstepnie(o){
   if(o.weryfikacja || o.przyklad && !o.wolna) return null;
   if(o.wolna) return {...ocen(o, o.wolna.baza, null), kto:o.wolna.kto};
   return autorSystemowy(o.autor) ? null : {...ocen(o, null, null), kto:o.autor};
+}
+// Twoje punkty z jednej warstwy: przyjęte + wstępne / czekające na sprawdzenie (te same zasady co w rankingu)
+function punktyWarstwy(id){
+  const r = {pkt:0, wst:0};
+  if(stan.zadanie) r.wst += (stan.usuniete || []).filter(u => u.w === id).length * PUNKTY.poprawka;
+  stan.obiekty.forEach(o => {
+    if(o.w !== id) return;
+    const v = o.weryfikacja;
+    if(v){ if((v.nick || v.osoba) !== user.nick) return; if(v.status === 'przyjęty') r.pkt += v.punkty || 0; else if(czeka(o)) r.wst += v.punkty || 0; return; }
+    const p = ocenWstepnie(o); if(p && (stan.zadanie || p.kto === user.nick)) r.wst += p.punkty;
+  });
+  return r;
+}
+function punktyWarstwyHTML(w){
+  if(!w.postoj && !maMiejsca(w)) return '';
+  const {pkt, wst} = punktyWarstwy(w.id);
+  return `<small class="poz" title="Twoje punkty z tej warstwy. Wstępne liczą się po sprawdzeniu przez koordynatora.">⭐ zdobyte punkty: <b>${fmt(pkt + wst)}</b>${wst ? (pkt ? ` (w tym ${fmt(wst)} wstępnie)` : ' wstępnie') : ''}</small>`;
 }
 function toastPunkty(o, tekst){
   const w = warstwa(o.w), r = ocenWstepnie(o);
