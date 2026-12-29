@@ -97,6 +97,21 @@ dialog h3{font-size:16px;margin-bottom:12px}
 .field input[type=range]{padding:0}
 .field textarea{min-height:56px;resize:vertical}
 .help{font-size:11px;color:var(--text3);margin-top:3px;line-height:1.4}
+.sekcja{border-bottom:1px solid var(--border);margin-bottom:12px;padding-bottom:12px}
+.sekcja:last-child{border-bottom:none}
+.sekcja>summary{cursor:pointer;font-size:12px;font-weight:650;text-transform:uppercase;letter-spacing:.06em;color:var(--text2);margin-bottom:8px;user-select:none}
+.sekcja:not([open])>summary{margin-bottom:0}
+.sekcja>summary .ib{float:right;margin-top:-5px}
+#pkt-suma{float:right;color:#7C2D12;letter-spacing:0;font-variant-numeric:tabular-nums}
+#obj-fields{margin-top:10px}
+#obiekt .field{margin-bottom:8px}
+#obiekt .glowne input{font-size:20px;font-weight:650;padding:8px 12px}
+.zwin{border:1px solid var(--border);border-radius:8px;margin-bottom:8px}
+.zwin summary{cursor:pointer;padding:8px 10px;font-size:12.5px;font-weight:550}
+.zwin summary small{display:block;font-weight:400;font-size:11.5px;color:var(--text2);margin-left:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.zwin summary small:empty{display:none}
+.zwin>div{padding:2px 10px 4px}
+.zwin .field{margin-bottom:8px}
 .dlg-foot{display:flex;justify-content:flex-end;gap:8px;margin-top:8px;align-items:center}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .le-row{display:grid;grid-template-columns:1fr 92px 92px 26px;gap:6px;margin-bottom:6px;align-items:center}
@@ -140,6 +155,7 @@ dialog h3{font-size:16px;margin-bottom:12px}
 .popup .row{gap:6px;margin-top:8px}
 .rot{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:13px}
 .rot input{flex:1}
+.btn:disabled{opacity:.45;cursor:default}
 #editbar{display:none;position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:1000;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:8px 10px;box-shadow:0 4px 18px rgba(0,0,0,.15);align-items:center;gap:8px;font-size:13px;max-width:calc(100% - 24px);flex-wrap:wrap}
 .toast{position:fixed;bottom:18px;left:50%;transform:translate(-50%,90px);background:var(--text);color:#fff;padding:9px 16px;border-radius:8px;font-size:13px;z-index:3000;transition:transform .25s;pointer-events:none;max-width:90vw}
 .toast.show{transform:translate(-50%,0)}
@@ -218,14 +234,14 @@ dialog h3{font-size:16px;margin-bottom:12px}
       <ol style="margin:8px 0 0 18px;display:grid;gap:5px">
         <li>Wpisz <b>nick</b> u góry — podpisuje Twoje zmiany. W <b>⚙ Ustawieniach</b> wpisz kod miejscowości, osiedla i swój numer — każdy nowy obiekt dostanie identyfikator, np. <code>KIE/SLI/07/0001</code>.</li>
         <li>W <b>prawym panelu</b> kliknij warstwę, w której chcesz rysować. ☑ pokazuje/ukrywa, ⌖ przybliża, ✎ zmienia pola, ⇩ eksportuje, <b>⠿</b> przeciągnij — kolejność (wyżej = na wierzchu mapy). Panele zwijasz i poszerzasz uchwytami ‹ › na brzegach mapy.</li>
-        <li><b>Miejsca parkingowe</b> — obrysuj parking (<kbd>W</kbd> wielokąt, <kbd>P</kbd> prostokąt) i wpisz liczbę miejsc, w tym miejsca dla osób z niepełnosprawnością i dla rodzin z dziećmi.</li>
+        <li><b>Miejsca parkingowe</b> — obrysuj parking (<kbd>W</kbd> wielokąt, <kbd>P</kbd> prostokąt) i od razu wpisz liczbę miejsc w panelu <b>Właściwości obiektu</b> po prawej (<kbd>Enter</kbd> kończy). Dane zapisują się same. Resztę (♿, 👶, rodzaj, uwagi) rozwiniesz poniżej.</li>
         <li><b>Garaże podziemne</b> — obrysuj zasięg garażu (zwykle pod budynkiem) i wpisz liczbę miejsc.</li>
         <li><b>Miejsca postojowe</b> — auta stojące poza wyznaczonymi miejscami. Kliknij 🚗 albo naciśnij <kbd>M</kbd>, potem: <b>LPM</b> stawia auto, <b>PPM przytrzymaj i przeciągnij</b> obraca (także auto przed chwilą postawione), <b>PPM klik</b> obraca o 15°, <b>Esc</b> kończy. Kolejne auta dostają kąt i opis poprzedniego. Auta nie mogą na siebie nachodzić: nowe dosunie się do sąsiada. <b>Niechciane auto:</b> kliknij je i naciśnij <kbd>U</kbd> albo 🗑 Usuń.</li>
         <li><b>Strefy</b> — obrysuj część osiedla i nazwij ją; tabela niżej porówna strefy.</li>
         <li><b>Kliknij</b> obiekt — pojawi się dymek z danymi, a w panelu po prawej: dane, kształt, obrót, usuń i <b>🚶 Street View</b> (sprawdzisz, czy to naprawdę parking). Najechanie myszą niczego nie zasłania.</li>
         <li><b>Skróty</b> rysowania: <kbd>W</kbd> wielokąt, <kbd>P</kbd> prostokąt, <kbd>M</kbd> miejsce postojowe (auto). Dla klikniętego obiektu: <kbd>D</kbd> dane, <kbd>E</kbd> edycja kształtu (w trakcie edycji <kbd>E</kbd> zapisuje), <kbd>S</kbd> Street View, <kbd>U</kbd> usuń, <kbd>Esc</kbd> przerwij.</li>
         <li>Auta i miejsca najlepiej widać na <b>ortofotomapie</b> (przełącznik w prawym górnym rogu mapy).</li>
-        <li>Dane są tylko w tej przeglądarce — rób <b>eksport</b>.</li>
+        <li>Gdy skończysz, kliknij <b>📤 Wyślij do akceptacji</b> w panelu <b>Punkty i wysyłka</b> i prześlij plik koordynatorowi na WhatsApp. Dane są tylko w tej przeglądarce — rób <b>eksport</b>.</li>
       </ol>
     </details>
     <button class="btn" style="width:100%;margin:-4px 0 14px" onclick="pokazRegulamin()">📜 Regulamin konkursu</button>
@@ -250,7 +266,7 @@ dialog h3{font-size:16px;margin-bottom:12px}
       <h2>Konkurs — przydziały i wyniki</h2>
       <p class="help" style="margin-bottom:8px">Obrysuj region w warstwie <b>Przydziały</b>, wpisz numer osoby, kliknij region → <b>📦 Paczka dla uczestnika</b> i wyślij plik na WhatsApp. Pliki z wynikami wczytaj tutaj. Punkty liczą się po Twojej akceptacji.</p>
       <div class="row">
-        <label class="btn">📥 Wczytaj wyniki<input type="file" accept=".geojson,.json" multiple onchange="wczytajWyniki(event)" hidden></label>
+        <label class="btn">📥 Wczytaj wyniki<input type="file" accept=".geojson,.json,.txt" multiple onchange="wczytajWyniki(event)" hidden></label>
         <button class="btn" id="btn-sprawdz" onclick="sprawdzanie = null; nastepnyDoSprawdzenia()">🔍 Sprawdzaj</button>
       </div>
     </div>
@@ -284,10 +300,14 @@ dialog h3{font-size:16px;margin-bottom:12px}
     <button class="uchwyt" id="uchwyt-prawy" title="Kliknij — zwiń / rozwiń panel; przeciągnij — zmień szerokość">›</button>
   </div>
   <aside id="prawy">
-    <h2>Wybrany obiekt <button class="ib" title="Odznacz" onclick="wybierz(null)">×</button></h2>
-    <div id="obiekt"></div>
+    <details class="sekcja" id="p-obiekt" open><summary>Właściwości obiektu <button class="ib" title="Odznacz" onclick="event.preventDefault(); wybierz(null)">×</button></summary>
+    <div id="obiekt"></div></details>
 
-    <h2>Rysuj w: <span id="aktywna-nazwa" style="text-transform:none;letter-spacing:0;color:var(--text)"></span></h2>
+    <details class="sekcja" id="p-punkty" open><summary>Punkty i wysyłka <span id="pkt-suma"></span></summary>
+    <div id="punkty"></div></details>
+
+    <details class="sekcja" id="p-warstwy" open><summary>Warstwy i rysowanie</summary>
+    <h2 style="margin-top:4px">Rysuj w: <span id="aktywna-nazwa" style="text-transform:none;letter-spacing:0;color:var(--text)"></span></h2>
     <div class="tools" id="narzedzia"></div>
     <label class="chk"><input type="checkbox" id="seria"> rysuj kolejne obiekty bez przerwy</label>
     <div class="note" id="hint"></div>
@@ -296,18 +316,9 @@ dialog h3{font-size:16px;margin-bottom:12px}
     <div id="warstwy"></div>
     <label class="chk" title="Na mapie zostają tylko parkingi i garaże z pustym polem liczby miejsc — do uzupełnienia"><input type="checkbox" id="tylko-puste" onchange="tylkoPuste = this.checked; renderMapa(); renderWarstwy(); podswietl()"> pokaż tylko obrysy bez liczby miejsc <span id="ile-pustych"></span></label>
     <p class="help" style="margin-top:6px">Kliknij warstwę, aby w niej rysować. Przeciągnij za <b>⠿</b>, aby zmienić kolejność — wyżej na liście = na wierzchu mapy.</p>
+    </details>
   </aside>
 </main>
-
-<!-- dane obiektu -->
-<dialog id="dlg-obj"><form method="dialog">
-  <h3 id="obj-title">Nowy obiekt</h3>
-  <div id="obj-fields"></div>
-  <div class="dlg-foot">
-    <button class="btn" value="cancel" formnovalidate>Anuluj</button>
-    <button class="btn primary" value="ok">Zapisz</button>
-  </div>
-</form></dialog>
 
 <!-- edycja warstwy -->
 <dialog id="dlg-lyr"><form method="dialog">
@@ -582,6 +593,7 @@ try { Object.assign(user, JSON.parse(localStorage.getItem(KEY_USER)) || {}); } c
 const zapiszUsera = () => { try { localStorage.setItem(KEY_USER, JSON.stringify(user)); } catch(e){} };
 $('nick').value = user.nick || '';
 $('nick').addEventListener('input', () => { user.nick = $('nick').value.trim(); zapiszUsera(); });
+$('nick').addEventListener('change', () => { renderWarstwy(); renderKonkurs(); renderPunkty(); });
 
 /* identyfikator obiektu: kod_miejscowości/kod_osiedla/numer_osoby/kolejny_numer, np. KIE/SLI/07/0001 */
 const czystyKod = s => String(s ?? '').trim().toUpperCase().replace(/[^A-Z0-9ĄĆĘŁŃÓŚŹŻ_-]/g, '');
@@ -866,7 +878,7 @@ function podswietl(){
   const l = wybrany && warstwyObiektow.get(wybrany);
   if(l && l.setStyle){ const w = (l.options && l.options.weight) || 1; podswietlony = {l, w}; l.setStyle({weight:w + 3}); } // bez bringToFront — kolejność na mapie zawsze = kolejność warstw
 }
-function wybierz(id){ wybrany = id; if(!id) zamknijDymek(); renderPanel(); podswietl(); if(id && mobilny()){ mobZakladka('prawy'); $('prawy').scrollTop = 0; } }
+function wybierz(id){ if(id !== formNowy) formNowy = null; if(id !== wybrany) formZmiana = null; wybrany = id; if(id) $('p-obiekt').open = true; else zamknijDymek(); renderPanel(); podswietl(); if(id && mobilny()){ mobZakladka('prawy'); $('prawy').scrollTop = 0; } }
 // dymek z danymi pokazuje się po kliknięciu (nie po najechaniu — nie zasłania aut przy liczeniu)
 let dymek = null;
 function zamknijDymek(){ if(dymek){ map.removeLayer(dymek); dymek = null; } }
@@ -903,7 +915,7 @@ function renderPanel(){
   const o = wybrany && znajdz(wybrany);
   if(!o || !warstwa(o.w) || wykluczony(o)){ wybrany = null; $('obiekt').innerHTML = '<p class="help">Kliknij obiekt na mapie — tu zobaczysz jego dane, akcje i link do Street View.</p>'; return; }
   $('obiekt').innerHTML = popupHTML(o);
-  podepnijObrot(o.id);
+  podepnijObrot(o.id); streszczPanele();
 }
 map.on('zoomend', () => { const s = map.getZoom() >= ZOOM_SZCZEGOLY; if(s !== szczegoly){ szczegoly = s; if(!edytowany) renderMapa(); } });
 
@@ -963,7 +975,7 @@ function renderStats(){
        ${rows.sort((a,b) => a.nazwa.localeCompare(b.nazwa, 'pl')).map(s => `<tr><td>${esc(s.nazwa)}</td><td class="n">${fmt(s.mieszkania)}</td><td class="n">${fmt(s.miejsca)}</td><td class="n">${fmt(s.postoje)}</td><td class="n"><b>${s.miejsca ? fmt(s.mieszkania / s.miejsca, 2) : '—'}</b></td></tr>`).join('')}</table>`
     : '<p class="help">Narysuj obszary w warstwie „Strefy”, aby porównać części osiedla.</p>';
 }
-function render(){ if(edytowany) return; zamknijDymek(); analiza(); renderMapa(); renderWarstwy(); renderNarzedzia(); renderStats(); renderKonkurs(); renderPanel(); podswietl(); }
+function render(){ if(edytowany) return; zamknijDymek(); analiza(); renderMapa(); renderWarstwy(); renderNarzedzia(); renderStats(); renderKonkurs(); renderPunkty(); renderPanel(); podswietl(); }
 
 function ustawAktywna(id){ aktywna = id; if(handler) handler.disable(); if(trybAuta) wylaczTrybAuta(); const w = warstwa(id); if(w && !w.widoczna) przelaczWidok(id, true); renderWarstwy(); renderNarzedzia(); }
 function przelaczWidok(id, on){
@@ -983,7 +995,7 @@ function przybliz(id){
 /* ============================================================
    RYSOWANIE OBIEKTÓW
    ============================================================ */
-let handler = null, pendingGeom = null, edytujeId = null, ostatniKat = 0, ostatnieNarzedzie = null;
+let handler = null, ostatniKat = 0, ostatnieNarzedzie = null;
 function wymagajNicka(){ if(!user.nick){ toast('Wpisz swój nick u góry'); $('nick').focus(); return false; } return true; }
 function wymagajKodow(){ if(prefiksGotowy()) return true; toast('Uzupełnij kody: miejscowość, osiedle i Twój numer'); otworzUstawienia(); return false; }
 const domyslneWarstwy = wId => (user.domyslne && user.domyslne[wId]) || {};
@@ -1173,10 +1185,12 @@ map.on(L.Draw.Event.DRAWSTOP, () => { $('hint').style.display = 'none'; narzedzi
 map.on(L.Draw.Event.CREATED, e => {
   ostatnieNarzedzie = narzedzieAktywne || ostatnieNarzedzie;
   handler = null;
-  pendingGeom = e.layer.toGeoJSON().geometry;
-  edytujeId = null;
-  const w = warstwa(aktywna);
-  otworzFormularz(w, w.geometria === 'auto' ? {kat:ostatniKat} : {});
+  // obrys zapisuje się od razu, a dane wpisujesz w panelu „Właściwości obiektu”
+  const w = warstwa(aktywna), id = uid();
+  const dane = {...Object.fromEntries(w.pola.map(p => [p.k, null])), ...domyslneWarstwy(w.id), ...(w.geometria === 'auto' ? {kat:ostatniKat} : {})};
+  stan.obiekty.push({id, kod:nastepnyKod(), w:w.id, geom:e.layer.toGeoJSON().geometry, dane, atrybuty:{}, osm:null, autor:user.nick, utworzono:new Date().toISOString(), zmiany:[]});
+  formNowy = id; zapisz();
+  setTimeout(() => otworzWlasciwosci(id), 50);
 });
 
 function poleHTML(p, v){
@@ -1187,56 +1201,81 @@ function poleHTML(p, v){
   const ext = p.t === 'number' ? 'type="number" min="0" step="any" inputmode="decimal"' : 'maxlength="200"';
   return `<div class="field"><label for="${id}">${esc(p.l)}</label><input id="${id}" ${ext} value="${val}"></div>`;
 }
-function otworzFormularz(w, dane){
-  const o = edytujeId ? znajdz(edytujeId) : null;
-  if(!o) dane = {...domyslneWarstwy(w.id), ...dane};
-  const kod = o ? (o.kod || '') : nastepnyKod();
-  $('obj-title').textContent = (edytujeId ? 'Edycja: ' : 'Nowy obiekt: ') + w.nazwa;
-  const moznaDomyslne = w.pola.some(p => !pomijajWDomyslnych(p));
-  $('obj-fields').innerHTML =
-    `<div class="field"><label for="f-__kod">Identyfikator</label><input id="f-__kod" maxlength="40" value="${esc(kod)}" placeholder="${o ? 'obiekt bez identyfikatora (np. z OSM)' : ''}" style="font-family:ui-monospace,Consolas,monospace"></div>` +
-    (w.pola.length ? w.pola.map(p => poleHTML(p, dane[p.k])).join('') : '<p class="muted">Ta warstwa nie ma pól — dodaj je w edycji warstwy (✎).</p>') +
-    (moznaDomyslne ? `<label class="chk" style="margin:0 0 4px"><input type="checkbox" id="f-__dom"> zapamiętaj wybrane wartości jako domyślne dla „${esc(w.nazwa)}”</label>` : '');
-  $('dlg-obj').returnValue = '';
-  $('dlg-obj').showModal();
-  setTimeout(() => { const f = $('obj-fields').querySelector('input:not([type=range]):not(#f-__kod),select,textarea'); if(f) f.focus(); }, 50);
+// WŁAŚCIWOŚCI OBIEKTU w prawym panelu: pola zapisują się same podczas wpisywania
+let formNowy = null, formZmiana = null, zapisPola = null; const paneleForm = {};
+function formularzHTML(o, w){
+  const dane = o.dane || {}, spec = p => p.rola === 'inw' || p.rola === 'rodz', html = l => l.map(p => poleHTML(p, dane[p.k])).join('');
+  const pola = w.pola.filter(p => p.k !== 'kat'), male = maMiejsca(w); // kąt auta ma własny suwak
+  const kod = `<div class="field"><label for="f-__kod">Identyfikator</label><input id="f-__kod" maxlength="40" value="${esc(o.kod || '')}" placeholder="obiekt bez identyfikatora (np. z OSM)" style="font-family:ui-monospace,Consolas,monospace"></div>`;
+  const dom = w.pola.some(p => !pomijajWDomyslnych(p)) ? `<button type="button" class="btn sm" style="margin-bottom:8px" onclick="zapamietajDomyslne('${o.id}')" title="Nowe obiekty w warstwie „${esc(w.nazwa)}” dostaną te wartości">Zapamiętaj jako domyślne</button>` : '';
+  const panel = (id, tytul, tresc) => `<details class="zwin" data-p="${id}"${paneleForm[id] ? ' open' : ''} ontoggle="paneleForm['${id}'] = this.open"><summary>${tytul}<small></small></summary><div>${tresc}</div></details>`;
+  if(!male) return `<div id="obj-fields">${html(pola)}${panel('inne', 'Identyfikator', kod + dom)}</div>`;
+  const reszta = pola.filter(p => p.rola !== 'miejsca' && !spec(p)), uprz = pola.filter(spec);
+  return `<div id="obj-fields"><div class="glowne">${html(pola.filter(p => p.rola === 'miejsca'))}</div>` +
+    (uprz.length ? panel('uprz', 'Miejsca uprzywilejowane', html(uprz)) : '') +
+    panel('rodzaj', 'Rodzaj, dostępność i uwagi', html([...reszta.filter(p => p.t === 'select'), ...reszta.filter(p => p.t !== 'select')]) + kod + dom) + '</div>';
 }
-$('dlg-obj').addEventListener('close', () => {
-  const ok = $('dlg-obj').returnValue === 'ok';
-  const wId = edytujeId ? znajdz(edytujeId).w : aktywna, w = warstwa(wId);
-  let nowyId = null, zmienionyId = null;
-  if(ok && w){
-    const dane = {};
-    w.pola.forEach(p => { const el = $('f-' + p.k); const v = el ? el.value.trim() : ''; dane[p.k] = p.t === 'number' ? num(v) : (v || null); });
-    const kod = ($('f-__kod') ? $('f-__kod').value.trim() : '') || null;
-    if($('f-__dom') && $('f-__dom').checked){
-      user.domyslne = user.domyslne || {};
-      user.domyslne[w.id] = Object.fromEntries(w.pola.filter(p => !pomijajWDomyslnych(p) && has(dane[p.k])).map(p => [p.k, dane[p.k]]));
-      zapiszUsera();
-    }
-    if(edytujeId){
-      const o = znajdz(edytujeId);
-      if(!stan.zadanie && !o.weryfikacja && !o.wolna && o.autor !== user.nick) o.wolna = {kto:user.nick, baza:JSON.parse(JSON.stringify(o.dane || {}))};
-      o.dane = dane; o.kod = kod; o.zmiany = [...(o.zmiany || []), {kto:user.nick, kiedy:new Date().toISOString(), co:'dane'}];
-      zmienionyId = o.id;
-    } else if(pendingGeom){
-      nowyId = uid();
-      stan.obiekty.push({id:nowyId, kod, w:wId, geom:pendingGeom, dane, atrybuty:{}, osm:null, autor:user.nick, utworzono:new Date().toISOString(), zmiany:[]});
-      if(w.geometria === 'auto') ostatniKat = num(dane.kat) || 0;
-    }
-    zapisz();
-    if(nowyId && pozaRegionem(pendingGeom)) toast('Dodano, ale obiekt jest POZA Twoim regionem — nie da punktów', 4000);
-    else if(nowyId || zmienionyId) toastPunkty(znajdz(nowyId || zmienionyId), nowyId ? 'Dodano do: ' + w.nazwa : 'Zapisano');
-  }
-  const seria = ok && !edytujeId && $('seria').checked && ostatnieNarzedzie;
-  pendingGeom = null; edytujeId = null;
-  if(seria) rysuj(ostatnieNarzedzie);
-  else if(nowyId){
-    // od razu pokaż suwak obrotu
-    if(w.geometria === 'auto' && map.getZoom() < ZOOM_SZCZEGOLY) map.setView(map.getCenter(), ZOOM_SZCZEGOLY);
-    setTimeout(() => wybierz(nowyId), 300);
-  }
+// w nagłówku zwiniętego panelu widać, co jest już wpisane
+function streszczPanele(){
+  document.querySelectorAll('#obj-fields .zwin').forEach(d => {
+    d.querySelector('small').textContent = [...d.querySelectorAll('.field')].map(f => { const e = f.querySelector('input,select,textarea'), v = e.value.trim();
+      return !v || e.id === 'f-__kod' ? '' : e.type === 'number' ? f.querySelector('label').textContent.replace(/^w tym /, '') + ': ' + v : v; }).filter(Boolean).join(' · ');
+  });
+}
+function zapamietajDomyslne(id){
+  const o = znajdz(id), w = o && warstwa(o.w); if(!w) return;
+  user.domyslne = user.domyslne || {};
+  user.domyslne[w.id] = Object.fromEntries(w.pola.filter(p => !pomijajWDomyslnych(p) && has((o.dane || {})[p.k])).map(p => [p.k, o.dane[p.k]]));
+  zapiszUsera(); toast('Zapamiętane — nowe obiekty w tej warstwie dostaną te wartości');
+}
+// odświeża wszystko oprócz formularza, żeby nie gubić kursora
+function odswiezPozaFormularzem(){
+  clearTimeout(zapisPola); zapisPola = null; utrwal();
+  if(edytowany) return;
+  analiza(); renderMapa(); renderWarstwy(); renderStats(); renderKonkurs(); renderPunkty(); podswietl();
+}
+window.addEventListener('pagehide', () => { if(zapisPola) utrwal(); });
+$('obiekt').addEventListener('focusin', e => { if(/^f-/.test(e.target.id) && !user.nick) wymagajNicka(); });
+$('obiekt').addEventListener('input', e => {
+  const el = e.target, o = wybrany && znajdz(wybrany), w = o && warstwa(o.w);
+  if(!w || !/^f-/.test(el.id) || !user.nick) return;
+  if(!el.checkValidity()){ el.reportValidity(); return; }
+  if(!stan.zadanie && !o.weryfikacja && !o.wolna && o.autor !== user.nick) o.wolna = {kto:user.nick, baza:JSON.parse(JSON.stringify(o.dane || {}))};
+  const v = el.value.trim();
+  if(el.id === 'f-__kod') o.kod = v || null;
+  else { const p = w.pola.find(x => 'f-' + x.k === el.id); if(!p) return; o.dane = {...(o.dane || {}), [p.k]: p.t === 'number' ? num(v) : (v || null)}; }
+  const teraz = new Date().toISOString();
+  if(formNowy !== o.id){ // jeden wpis w historii na jedno otwarcie obiektu
+    if(formZmiana === o.id && o.zmiany && o.zmiany.length) o.zmiany[o.zmiany.length - 1].kiedy = teraz;
+    else { o.zmiany = [...(o.zmiany || []), {kto:user.nick, kiedy:teraz, co:'dane'}]; formZmiana = o.id; }
+  } else o.utworzono = teraz;
+  streszczPanele(); if($('obj-wer')) $('obj-wer').innerHTML = werHTML(o);
+  clearTimeout(zapisPola); zapisPola = setTimeout(odswiezPozaFormularzem, 300);
 });
+$('obiekt').addEventListener('keydown', e => {
+  if(!/^f-/.test(e.target.id)) return;
+  if(e.key === 'Enter' && !e.isComposing && e.target.tagName !== 'TEXTAREA'){ e.preventDefault(); gotowe(); }
+  else if(e.key === 'Escape') e.target.blur();
+});
+// Enter / ✓ Gotowe: koniec wpisywania; przy „rysuj kolejne” od razu następny obrys
+function gotowe(){
+  const o = wybrany && znajdz(wybrany); if(!o) return;
+  const zle = [...$('obiekt').querySelectorAll('input')].find(x => !x.checkValidity());
+  if(zle){ const d = zle.closest('details'); if(d) d.open = true; zle.reportValidity(); return; }
+  if(document.activeElement && $('obiekt').contains(document.activeElement)) document.activeElement.blur();
+  odswiezPozaFormularzem();
+  const seria = formNowy === o.id && $('seria').checked && ostatnieNarzedzie;
+  formNowy = null;
+  if(pozaRegionem(o.geom)) toast('Zapisano, ale obiekt jest POZA Twoim regionem — nie da punktów', 4000); else toastPunkty(o, 'Zapisano');
+  mobSchowaj();
+  if(seria) rysuj(ostatnieNarzedzie);
+}
+function otworzWlasciwosci(id){
+  if(!mobilny() && user.panele && user.panele.prawy && user.panele.prawy.zwiniety){ user.panele.prawy.zwiniety = false; zapiszUsera(); ustawPanele(); }
+  wybierz(id);
+  const f = $('obiekt').querySelector('.glowne input') || $('obiekt').querySelector('#obj-fields input:not(#f-__kod),#obj-fields select,#obj-fields textarea');
+  if(f){ f.focus(); if(f.select) f.select(); }
+}
 
 /* ============================================================
    AKCJE NA OBIEKTACH
@@ -1245,7 +1284,6 @@ const znajdz = id => stan.obiekty.find(x => x.id === id);
 function popupHTML(o){
   const w = warstwa(o.w), d = o.dane || {};
   const auto = w.geometria === 'auto' && o.geom.type === 'Point';
-  const kv = w.pola.filter(p => p.k !== 'kat' && has(d[p.k])).map(p => `<div><span class="muted">${esc(p.l)}:</span> ${esc(d[p.k])}</div>`).join('');
   const atr = Object.entries(o.atrybuty || {}).filter(([k,v]) => has(v));
   const c = srodek(o.geom);
   const osmLink = o.osm
@@ -1258,13 +1296,13 @@ function popupHTML(o){
       <span id="rotv-${o.id}" style="width:36px;text-align:right">${num(d.kat) || 0}°</span>
     </div>${szczegoly ? '' : '<div class="help">Przybliż mapę, aby zobaczyć auto w skali.</div>'}` : '';
   return `<div class="popup"><b><span class="sw" style="background:${w.kolor}"></span> ${esc(w.nazwa)}</b>${o.kod ? ` <span class="kod">${esc(o.kod)}</span>` : ''}
-    <div class="kv">${kv || '<span class="muted">brak danych</span>'}</div>
+    <div id="obj-wer">${werHTML(o)}</div>
     ${obrot}
-    ${werHTML(o)}
+    ${formularzHTML(o, w)}
     ${atr.length ? `<details><summary>Atrybuty źródłowe (${atr.length})</summary>${atr.slice(0,30).map(([k,v]) => `<div><span class="muted">${esc(k)}:</span> ${esc(v)}</div>`).join('')}</details>` : ''}
     <div class="muted" style="font-size:12px">${o.autor ? 'autor: ' + esc(o.autor) : ''}${o.zmiany && o.zmiany.length ? ' · zmian: ' + o.zmiany.length : ''}</div>
     <div class="row">
-      <button class="btn primary" onclick="edytujDane('${o.id}')">Dane<kbd>D</kbd></button>
+      <button class="btn primary" onclick="gotowe()" title="Dane zapisują się same; Enter działa tak samo">✓ Gotowe</button>
       ${auto ? `<button class="btn" onclick="przesun('${o.id}')">Przesuń<kbd>E</kbd></button>` : `<button class="btn" onclick="edytujKsztalt('${o.id}')">Kształt<kbd>E</kbd></button>`}
       ${c ? `<button class="btn" onclick="streetView('${o.id}')" title="Kliknij na ulicy, skąd chcesz patrzeć — Street View otworzy się skierowany na obiekt">🚶 Street View<kbd>S</kbd></button>
       <a class="btn" target="_blank" rel="noopener" title="Google Maps (zdjęcia satelitarne) w tym miejscu — możesz przeciągnąć ludzika jak zwykle" href="https://www.google.com/maps/@?api=1&map_action=map&center=${c[1].toFixed(6)},${c[0].toFixed(6)}&zoom=20&basemap=satellite">🗺 Google Maps</a>` : ''}
@@ -1272,7 +1310,7 @@ function popupHTML(o){
       <button class="btn danger" onclick="usun('${o.id}')">Usuń<kbd>U</kbd></button>
     </div></div>`;
 }
-function edytujDane(id){ const o = znajdz(id); if(!o || !wymagajNicka()) return; map.closePopup(); edytujeId = id; otworzFormularz(warstwa(o.w), o.dane || {}); }
+function edytujDane(id){ const o = znajdz(id); if(!o || !wymagajNicka()) return; map.closePopup(); otworzWlasciwosci(id); }
 function usun(id){
   const o = znajdz(id);
   if(stan.zadanie && o && o.baza){
@@ -1954,6 +1992,11 @@ function mobNarz(n){
   rysujNarzedziem(n);
 }
 function mobSchowaj(){ if(mobilny()) mobZakladka('mapa'); }
+// zwinięte sekcje prawego panelu — zapamiętane w przeglądarce
+document.querySelectorAll('.sekcja').forEach(d => {
+  if((user.sekcje || {})[d.id] === false) d.open = false;
+  d.addEventListener('toggle', () => { user.sekcje = {...(user.sekcje || {}), [d.id]:d.open}; zapiszUsera(); });
+});
 mobZakladka('mapa'); // telefon: na start panele schowane, rysujesz paskiem narzędzi na dole mapy
 matchMedia('(max-width:800px)').addEventListener('change', () => { mobZakladka('mapa'); setTimeout(() => map.invalidateSize(), 50); });
 // przesunięcie palcem w stronę krawędzi chowa szufladę
@@ -2104,7 +2147,7 @@ function werHTML(o){
   const v = o.weryfikacja;
   if(!v){
     const r = ocenWstepnie(o), w = warstwa(o.w); if(!r || !w || w.strefa || w.przydzial || !(r.punkty || r.flagi.length)) return '';
-    return `<div class="wer">Wstępnie <b>+${r.punkty} pkt</b>${r.opis ? ' — ' + esc(r.opis) : ''} <span class="muted">· bez zadania od koordynatora</span>${flagiHTML(r.flagi)}</div>`;
+    return `<div class="wer">Wstępnie <b>+${r.punkty} pkt</b>${r.opis ? ' — ' + esc(r.opis) : ''} <span class="muted">· wyślij do akceptacji</span>${flagiHTML(r.flagi)}</div>`;
   }
   if(v.status === 'do sprawdzenia') return `<div class="wer czeka"><b>Do sprawdzenia</b> · ${esc(v.nick || '')} <span class="kod" style="margin:0">${esc(v.osoba || '')}</span><br>
     ${esc(v.opis || 'bez punktów')} → <b>+${v.punkty || 0} pkt</b>${flagiHTML(v.flagi)}
@@ -2159,20 +2202,50 @@ function wczytajZadanie(fc){
     <li>narysuj brakujący parking z liczbą miejsc — <b>${PUNKTY.nowy} pkt</b> za miejsce</li>
     <li>postaw auto parkujące poza miejscem — <b>${PUNKTY.auto} pkt</b></li>
     <li>popraw złą liczbę albo zgłoś parking, którego nie ma — <b>${PUNKTY.poprawka} pkt</b></li></ul>
-    <p class="help" style="margin-top:8px">Nie masz pewności? Kliknij obiekt i otwórz <b>🚶 Street View</b>. Punkty liczą się po sprawdzeniu przez koordynatora. Na koniec kliknij „📤 Zapisz wynik” i wyślij plik na grupę WhatsApp.</p>`);
+    <p class="help" style="margin-top:8px">Nie masz pewności? Kliknij obiekt i otwórz <b>🚶 Street View</b>. Punkty liczą się po sprawdzeniu przez koordynatora. Na koniec kliknij „📤 Wyślij do akceptacji” i prześlij plik na WhatsApp.</p>`);
 }
 const obiektyWyniku = () => stan.obiekty.filter(o => !o.baza || (o.zmiany && o.zmiany.length));
-function wyslijWynik(){
-  const z = stan.zadanie; if(!z) return;
-  const ob = obiektyWyniku(), us = stan.usuniete || [];
+// PUNKTY I WYSYŁKA: moje nowe i zmienione obiekty idą do koordynatora — z paczką albo bez
+const mojeZmiany = () => stan.zadanie ? obiektyWyniku() : !user.nick ? [] : stan.obiekty.filter(o => { const w = warstwa(o.w);
+  return w && !w.przydzial && o.geom && !o.weryfikacja && (o.autor === user.nick || (o.wolna && o.wolna.kto === user.nick) || (o.zmiany || []).some(z => z.kto === user.nick)); });
+const bazaObiektu = o => stan.zadanie ? o.baza || null : o.autor === user.nick ? null : o.wolna ? o.wolna.baza : o.dane;
+function renderPunkty(){
+  const ob = mojeZmiany(), us = (stan.usuniete || []).length, W = stan.warstwy.map(w => ({w, ...punktyWarstwy(w.id)})).filter(x => x.pkt || x.wst);
+  const pkt = W.reduce((s, x) => s + x.pkt, 0), wst = W.reduce((s, x) => s + x.wst, 0);
+  const puste = ob.filter(o => maMiejsca(warstwa(o.w)) && bezMiejsc(o, warstwa(o.w))).length;
+  const wy = stan.wyslano, po = wy ? ob.filter(o => [o.utworzono, ...(o.zmiany || []).map(z => z.kiedy)].some(t => t > wy.kiedy)).length : 0;
+  $('pkt-suma').textContent = `⭐ ${fmt(pkt + wst)}`;
+  $('punkty').innerHTML = (W.length ? `<table>${W.map(x => `<tr><td><span class="sw" style="background:${x.w.kolor}"></span> ${esc(x.w.nazwa)}</td><td class="n"><b>${fmt(x.pkt + x.wst)}</b> pkt</td></tr>`).join('')}</table>
+      <p class="help" style="margin:6px 0">${pkt ? `Przyznane: <b>${fmt(pkt)}</b> · ` : ''}wstępnie: <b>${fmt(wst)}</b>. Wstępne liczą się po akceptacji koordynatora.</p>`
+    : '<p class="help" style="margin-bottom:6px">Nie masz jeszcze punktów. Narysuj parking i wpisz liczbę miejsc.</p>') +
+    (puste ? `<p class="help" style="margin-bottom:6px">⚠ Parkingi bez liczby miejsc: <b>${puste}</b> (0 pkt)</p>` : '') +
+    `<button class="btn primary" style="width:100%" onclick="wyslijWynik()"${ob.length || us ? '' : ' disabled'}>📤 Wyślij do akceptacji (${ob.length + us})</button>` +
+    (wy ? `<p class="help" style="margin-top:6px">Ostatni plik: ${esc(new Date(wy.kiedy).toLocaleString('pl-PL', {dateStyle:'short', timeStyle:'short'}))}, obiektów: ${wy.n}.${po ? ` <b>Od tego czasu zmienione: ${po}</b> — wyślij ponownie.` : ''}</p>` : '');
+}
+async function wyslijWynik(){
+  if(!wymagajNicka() || !wymagajKodow()) return;
+  if(zapisPola) odswiezPozaFormularzem();
+  const paczka = !!stan.zadanie, z = stan.zadanie || {kod:prefiks(), nick:user.nick, granica:null, bezPaczki:true};
+  const ob = mojeZmiany(), us = stan.usuniete || [];
   if(!ob.length && !us.length){ toast('Nie ma jeszcze zmian do wysłania'); return; }
-  const pkt = ob.reduce((s, o) => s + ocen(o, o.baza || null, z.granica).punkty, 0) + us.length * PUNKTY.poprawka;
-  const fc = {type:'FeatureCollection', typ:'gildia-wynik', wersja:WERSJA, zadanie:z, autor:user.nick, wyslano:new Date().toISOString(),
-    wstepnie_punkty:pkt, usuniete:us, warstwy:stan.warstwy, features:ob.map(featureZObiektu)};
-  const plik = `wynik-${z.kod.replace(/\//g, '-')}-${new Date().toISOString().slice(0, 10)}.geojson`;
-  pobierzPlik(plik, JSON.stringify(fc), 'application/geo+json');
-  komunikat('Wynik zapisany', `<p>Plik <b>${esc(plik)}</b> pobrał się do folderu Pobrane: ${ob.length} obiektów${us.length ? `, ${us.length} zgłoszeń usunięcia` : ''}, wstępnie <b>${pkt} pkt</b>.</p>
-    <p style="margin-top:8px">Wyślij go na grupę WhatsApp (📎 → Dokument). Możesz dalej pracować i wysłać nowszy plik — koordynator weźmie ostatnią wersję.</p>`);
+  const pkt = ob.reduce((s, o) => s + ocen(o, bazaObiektu(o), z.granica).punkty, 0) + us.length * PUNKTY.poprawka;
+  const kiedy = new Date().toISOString(), uzyte = new Set(ob.map(o => o.w));
+  const fc = {type:'FeatureCollection', typ:'gildia-wynik', wersja:WERSJA, zadanie:z, autor:user.nick, wyslano:kiedy, wstepnie_punkty:pkt, usuniete:us,
+    warstwy:paczka ? stan.warstwy : stan.warstwy.filter(w => uzyte.has(w.id)),
+    features:ob.map(o => { const f = featureZObiektu(o), b = bazaObiektu(o); if(!paczka && b) f.properties.baza = b; return f; })};
+  const nazwa = `wynik-${z.kod.replace(/\//g, '-')}${paczka ? '' : '-' + slug(user.nick)}-${kiedy.slice(0, 10)}`, tresc = JSON.stringify(fc);
+  const zapamietaj = () => { stan.wyslano = {kiedy, n:ob.length + us.length, pkt}; utrwal(); renderPunkty(); };
+  // telefon: od razu systemowe „Udostępnij” (np. WhatsApp); przeglądarki przepuszczają .txt, a nie .geojson
+  if(DOTYK && navigator.canShare && window.File){
+    const plik = new File([tresc], nazwa + '.txt', {type:'text/plain'});
+    if(navigator.canShare({files:[plik]})){
+      try { await navigator.share({files:[plik]}); zapamietaj(); toast('Plik przekazany — koordynator musi go jeszcze wczytać i zaakceptować', 4500); return; }
+      catch(e){ if(e.name === 'AbortError'){ toast('Wysyłanie przerwane'); return; } }
+    }
+  }
+  pobierzPlik(nazwa + '.geojson', tresc, 'application/geo+json'); zapamietaj();
+  komunikat('Plik gotowy do wysłania', `<p>Plik <b>${esc(nazwa)}.geojson</b> pobrał się do folderu Pobrane: ${ob.length} obiektów${us.length ? `, ${us.length} zgłoszeń usunięcia` : ''}, wstępnie <b>${pkt} pkt</b>.</p>
+    <p style="margin-top:8px"><b>Teraz wyślij go koordynatorowi na WhatsApp</b> (📎 → Dokument). Możesz dalej pracować i wysłać nowszy plik.</p>`);
 }
 function zakonczZadanie(){
   let kopia = null; try { kopia = localStorage.getItem(KEY_KOPIA); } catch(e){}
@@ -2185,15 +2258,16 @@ function zakonczZadanie(){
 
 /* --- koordynator: wczytanie wyników --- */
 function przyjmijWynik(fc, plik){
-  const z = fc.zadanie || {}, osoba = z.kod || '?', nick = fc.autor || z.nick || '';
+  const z = fc.zadanie || {}, nick = String(fc.autor || z.nick || ''), osoba = String(z.kod || '?') + (z.bezPaczki ? ' ' + nick : '');
+  const dobreId = s => typeof s === 'string' && /^[\w.:-]{1,80}$/.test(s); // plik przychodzi od innych: bez kodu w identyfikatorach
   const prz = z.przydzialId && znajdz(z.przydzialId);
   const region = (prz && prz.geom) || z.granica || null;
-  (fc.warstwy || []).forEach(w => { if(!warstwa(w.id)) stan.warstwy.push(w); });
+  (fc.warstwy || []).forEach(w => { if(dobreId(w.id) && /^#[0-9a-f]{3,8}$/i.test(w.kolor) && Array.isArray(w.pola) && w.pola.every(p => dobreId(p.k)) && !warstwa(w.id)) stan.warstwy.push(w); });
   const kiedy = new Date().toISOString(); let nowe = 0, zm = 0, pom = 0;
   (fc.features || []).forEach(ft => {
     const p = ft.properties || {}, w = warstwa(p.warstwa);
-    if(!w || w.przydzial || !ft.geometry || !p.id){ pom++; return; }
-    const n = obiektZFeature(ft, w), o = znajdz(p.id);
+    if(!w || w.przydzial || !ft.geometry || !dobreId(p.id)){ pom++; return; }
+    const n = obiektZFeature(ft, w), o = znajdz(p.id) || (n.osm && stan.obiekty.find(x => kluczOsm(x) === kluczOsm(n))); // bez paczki ten sam parking z OSM ma u każdego inne id
     if(o){
       const v = o.weryfikacja;
       if(JSON.stringify(n.dane) === JSON.stringify(o.dane) && JSON.stringify(n.geom) === JSON.stringify(o.geom)){ pom++; return; }
@@ -2204,7 +2278,8 @@ function przyjmijWynik(fc, plik){
       zm++;
     } else {
       n.autor = n.autor || nick;
-      n.weryfikacja = {status:'do sprawdzenia', osoba, nick, plik, kiedy, region, nowy:true, baza:null, bazaGeom:null};
+      const b = p.baza && typeof p.baza === 'object' ? p.baza : null; // zmieniony parking, którego koordynator nie ma u siebie
+      n.weryfikacja = {status:'do sprawdzenia', osoba, nick, plik, kiedy, region, nowy:!b, baza:b, bazaGeom:b ? n.geom : null};
       stan.obiekty.push(n); nowe++;
     }
   });
@@ -2219,7 +2294,7 @@ function przyjmijWynik(fc, plik){
   if(prz){ prz.dane = prz.dane || {}; prz.dane.status = 'oddany'; if(!has(prz.dane.nick)) prz.dane.nick = nick; }
   zapisz();
   const pkt = stan.obiekty.filter(o => czeka(o) && o.weryfikacja.osoba === osoba).reduce((s, o) => s + (o.weryfikacja.punkty || 0), 0);
-  return {plik, osoba, nick, nowe, zm, us, pom, pkt};
+  return {plik, osoba, nick, nowe, zm, us, pom, pkt, bezPaczki:!!z.bezPaczki};
 }
 async function wczytajWyniki(e){
   const pliki = [...e.target.files]; e.target.value = '';
@@ -2235,7 +2310,7 @@ async function wczytajWyniki(e){
 }
 function komunikatWynikow(raporty){
   komunikat('Wczytane wyniki', raporty.map(r => r.blad ? `<p>⚠ <b>${esc(r.plik)}</b>: ${esc(r.blad)}</p>` :
-    `<p style="margin-bottom:6px"><b>${esc(r.osoba)}</b> ${esc(r.nick)}: ${r.nowe} nowych, ${r.zm} zmienionych${r.us ? `, ${r.us} zgłoszeń usunięcia` : ''}${r.pom ? `, ${r.pom} bez zmian` : ''} → <b>${r.pkt} pkt</b> czeka na sprawdzenie</p>`).join('') +
+    `<p style="margin-bottom:6px"><b>${esc(r.osoba)}</b> ${esc(r.nick)}: ${r.nowe} nowych, ${r.zm} zmienionych${r.us ? `, ${r.us} zgłoszeń usunięcia` : ''}${r.pom ? `, ${r.pom} bez zmian` : ''} → <b>${r.pkt} pkt</b> czeka na sprawdzenie${r.bezPaczki ? ' <span class="muted">(bez przydzielonego regionu)</span>' : ''}</p>`).join('') +
     '<p class="help">Kliknij „🔍 Sprawdzaj”, aby przejść po kolei przez obiekty, albo „✓ bez uwag” w rankingu, aby przyjąć te bez ostrzeżeń.</p>');
 }
 
@@ -2313,8 +2388,8 @@ function renderRanking(){
       <td>${esc(r.nick)}${r === ja ? ' <span class="muted">(Ty)</span>' : ''}${r.osoba ? `<br><span class="kod" style="margin:0">${esc(r.osoba)}</span>` : ''}</td>
       <td class="n"><b>${fmt(r.pkt)}</b>${r.wstepnie ? `<br><span class="muted">+${fmt(r.wstepnie)} wstępnie</span>` : ''}</td>
       <td class="n">${fmt(r.dodane)}</td>
-      ${koord ? `<td>${r.czeka ? `<span class="muted">⏳ ${r.czeka} (${fmt(r.czekaPkt)} pkt)</span><br><button class="btn sm" onclick="przyjmijBezUwag('${esc(r.osoba)}')" title="Przyjmij obiekty bez ostrzeżeń">✓ bez uwag</button>` : ''}</td>` : ''}</tr>`).join('')}</table>
-    <p class="help" style="margin-top:6px">Punkty liczą się po sprawdzeniu przez koordynatora. „Dodane” — obiekty dodane lub poprawione.${koord && R.some(r => r.wstepnie) ? ' „Wstępnie” bez zadania to tylko podgląd: do konkursu potrzebna jest paczka od koordynatora.' : ''}</p>`
+      ${koord ? `<td>${r.czeka ? `<span class="muted">⏳ ${r.czeka} (${fmt(r.czekaPkt)} pkt)</span><br><button class="btn sm" data-o="${esc(r.osoba)}" onclick="przyjmijBezUwag(this.dataset.o)" title="Przyjmij obiekty bez ostrzeżeń">✓ bez uwag</button>` : ''}</td>` : ''}</tr>`).join('')}</table>
+    <p class="help" style="margin-top:6px">Punkty liczą się po sprawdzeniu przez koordynatora. „Dodane” — obiekty dodane lub poprawione.${koord && R.some(r => r.wstepnie) ? ' „Wstępnie”: jeszcze niewysłane albo niesprawdzone.' : ''}</p>`
     : '<p class="help">Nikt jeszcze nie dodał danych. Bądź pierwszy!</p>';
 }
 function kopiujRanking(){
@@ -2337,7 +2412,7 @@ function renderKonkurs(){
     $('zadanie').innerHTML = `🎯 <b>Twoje zadanie ${esc(z.kod)}</b>${z.termin ? ' · termin ' + esc(z.termin) : ''}
       <div><span class="pkt">${pkt}</span> pkt wstępnie <span class="muted">(${n} obiektów${us ? `, ${us} zgłoszeń usunięcia` : ''}${fl ? `, ⚠ ${fl} z uwagami` : ''})</span></div>
       <div class="help">Miejsce w pustym obrysie ${PUNKTY.uzupelnienie} pkt · miejsce w nowym obrysie ${PUNKTY.nowy} pkt · auto poza miejscem ${PUNKTY.auto} pkt. Punkty liczą się po sprawdzeniu.</div>
-      <div class="row"><button class="btn primary" onclick="wyslijWynik()">📤 Zapisz wynik do wysłania</button>
+      <div class="row"><button class="btn primary" onclick="wyslijWynik()">📤 Wyślij do akceptacji</button>
       <button class="btn" onclick="map.fitBounds(L.geoJSON(stan.zadanie.granica).getBounds(), {padding:[30,30]})">⌖ Mój region</button>
       <button class="btn sm" onclick="zakonczZadanie()">Zakończ zadanie</button></div>`;
     return;
@@ -2357,7 +2432,7 @@ function pokazRegulamin(){
     <h4>Jak działa konkurs</h4>
     <ol><li>Zgłaszasz się na grupie WhatsApp i dostajesz numer uczestnika oraz plik z regionem.</li>
       <li>Uzupełniasz dane w swoim regionie — z obserwacji w terenie, ortofotomapy albo Street View.</li>
-      <li>Klikasz „📤 Zapisz wynik” i wysyłasz plik na grupę.</li>
+      <li>Klikasz „📤 Wyślij do akceptacji” i przesyłasz plik koordynatorowi na WhatsApp. Możesz też mapować i wysłać dane bez przydzielonego regionu.</li>
       <li>Koordynator sprawdza dane. <b>Punkty liczą się dopiero po akceptacji.</b></li></ol>
     <h4>Punkty</h4>
     <table><tr><td>miejsce wpisane w pusty obrys parkingu</td><td class="n"><b>${PUNKTY.uzupelnienie}</b> pkt / miejsce</td></tr>
