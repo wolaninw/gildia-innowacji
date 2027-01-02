@@ -1,5 +1,5 @@
 {
-  "zaktualizowano": "2027-01-01",
+  "zaktualizowano": "2027-01-02",
   "kolumny": [
     {
       "id": "pomysly",
@@ -32,7 +32,7 @@
       "id": "ogrod-lodowy",
       "nazwa": "Ogród Lodowy",
       "link": "pages/ogrod-lodowy.html",
-      "teraz": "Czekamy na przyjście zimy!",
+      "teraz": "Szukamy ludzi, którzy chcieliby wykonać własne formy lodowe.",
       "kategorie": [
         {
           "id": "materialy",
@@ -57,28 +57,28 @@
       ],
       "zadania": [
         {
-          "id": "t1",
-          "tytul": "Przygotować nowe kolorowe figurki do zawieszania",
-          "opis": "Lodowe kwiaty, serca i gwiazdy z form do mydełek i świec, z kroplą bezpiecznego barwnika.",
+          "id": "t10",
           "status": "wstrzymane",
-          "kategoria": "produkcja",
-          "priorytet": "sredni",
-          "termin": "",
-          "czas": "",
-          "kto": "",
-          "potrzeba": ""
-        },
-        {
-          "id": "t7",
-          "status": "wstrzymane",
-          "tytul": "Wyczekiwać na dobre warunki atmosferyczne",
-          "opis": "Czekamy na prawdziwą zimę jak tylko się pojawi i temperatura zejdzie poniżej \"0\" i prognozy wskażą że mróz będzie trzymał dużej niż tydzień zaczynamy.",
-          "priorytet": "wysoki",
+          "tytul": "Szukamy chętnych do produkcji",
+          "opis": "Szukamy ludzi którzy chcieliby spróbować zrobić własną formę lodową i się nią pochwalić.",
+          "priorytet": "",
           "termin": "",
           "czas": "",
           "kto": "",
           "potrzeba": "",
-          "kategoria": "materialy"
+          "kategoria": ""
+        },
+        {
+          "id": "t11",
+          "status": "do-zrobienia",
+          "tytul": "zrobić nową stronę na Facebooku",
+          "opis": "dodać post o planowanej akcji z ogrodem lodowym. \nWyślij do grup w Kielcach, prześlij dalej post",
+          "priorytet": "wysoki",
+          "termin": "2027-01-06",
+          "czas": "",
+          "kto": "",
+          "potrzeba": "",
+          "kategoria": "promocja"
         },
         {
           "id": "t3",
@@ -153,16 +153,28 @@
           "potrzeba": ""
         },
         {
-          "id": "t10",
+          "id": "t7",
           "status": "w-trakcie",
-          "tytul": "Szukamy chętnych do produkcji",
-          "opis": "Szukamy ludzi którzy chcieliby spróbować zrobić własną formę lodową i się nią pochwalić.",
-          "priorytet": "",
+          "tytul": "Wyczekiwać na dobre warunki atmosferyczne",
+          "opis": "Prognozy mówią że od 6 stycznia idzie front niżowy i będzie zimno możemy się przygotować i zrobić swoją pracę artystyczną. \nWypożycz formy i zrób własne prace do lodowej wystawy.",
+          "priorytet": "wysoki",
           "termin": "",
           "czas": "",
           "kto": "",
           "potrzeba": "",
-          "kategoria": ""
+          "kategoria": "materialy"
+        },
+        {
+          "id": "t1",
+          "tytul": "Przygotować nowe kolorowe figurki do zawieszania",
+          "opis": "Lodowe kwiaty, serca i gwiazdy z form do mydełek i świec, z kroplą bezpiecznego barwnika.",
+          "status": "w-trakcie",
+          "kategoria": "produkcja",
+          "priorytet": "sredni",
+          "termin": "",
+          "czas": "",
+          "kto": "",
+          "potrzeba": ""
         },
         {
           "id": "t2",
@@ -506,180 +518,6 @@
           "kto": "",
           "potrzeba": "",
           "kategoria": "konsultacje"
-        }
-      ]
-    },
-    {
-      "id": "offgrid",
-      "nazwa": "OFFGRID LAB – domy modułowe",
-      "link": "pages/offgrid.html",
-      "teraz": "Pracujemy nad koncepcją i wyceną pierwszego modelu, 35 m².",
-      "kategorie": [
-        {
-          "id": "projekt",
-          "nazwa": "Projekt",
-          "kolor": "#2f7fd8"
-        },
-        {
-          "id": "kosztorys",
-          "nazwa": "Wycena",
-          "kolor": "#a16c26"
-        },
-        {
-          "id": "dzialka",
-          "nazwa": "Działka i formalności",
-          "kolor": "#2e9d5a"
-        },
-        {
-          "id": "partnerzy",
-          "nazwa": "Partnerzy",
-          "kolor": "#8e44ad"
-        }
-      ],
-      "zadania": [
-        {
-          "id": "t1",
-          "tytul": "Projekt koncepcyjny modelu OFFGRID 35",
-          "opis": "Rzuty, przekroje i układ wnętrza. Ten model będzie podstawą prototypu.",
-          "status": "w-trakcie",
-          "kategoria": "projekt",
-          "priorytet": "wysoki",
-          "termin": "",
-          "czas": "",
-          "kto": "",
-          "potrzeba": "Projektant lub architekt"
-        },
-        {
-          "id": "t2",
-          "tytul": "Wycena usług i przyłączy",
-          "opis": "Stopy fundamentowe, woda, kanalizacja, prąd i transport.",
-          "status": "w-trakcie",
-          "kategoria": "kosztorys",
-          "priorytet": "wysoki",
-          "termin": "",
-          "czas": "",
-          "kto": "",
-          "potrzeba": ""
-        },
-        {
-          "id": "t3",
-          "tytul": "Zapytania ofertowe: transport i oczyszczalnia ścieków",
-          "opis": "Opisujemy zakres prac i wysyłamy do wykonawców.",
-          "status": "w-trakcie",
-          "kategoria": "kosztorys",
-          "priorytet": "sredni",
-          "termin": "",
-          "czas": "",
-          "kto": "",
-          "potrzeba": ""
-        },
-        {
-          "id": "t4",
-          "tytul": "Znaleźć działkę pod prototyp",
-          "opis": "Szukamy terenu do dzierżawy z dojazdem dla ciężarówki. Masz taki? Napisz.",
-          "status": "do-zrobienia",
-          "kategoria": "dzialka",
-          "priorytet": "wysoki",
-          "termin": "",
-          "czas": "",
-          "kto": "",
-          "potrzeba": "Właściciel gruntu"
-        },
-        {
-          "id": "t5",
-          "tytul": "Sprawdzić przepisy i formalności",
-          "opis": "Jaka procedura budowlana jest potrzebna i czy można wynajmować domek turystom.",
-          "status": "do-zrobienia",
-          "kategoria": "dzialka",
-          "priorytet": "wysoki",
-          "termin": "",
-          "czas": "",
-          "kto": "",
-          "potrzeba": "Osoba znająca prawo budowlane"
-        },
-        {
-          "id": "t6",
-          "tytul": "Projekt konstrukcji i wzmocnień",
-          "opis": "Otwory okienne, połączenia modułów, przenoszenie. Potrzebny konstruktor.",
-          "status": "do-zrobienia",
-          "kategoria": "projekt",
-          "priorytet": "sredni",
-          "termin": "",
-          "czas": "",
-          "kto": "",
-          "potrzeba": "Konstruktor"
-        },
-        {
-          "id": "t7",
-          "tytul": "Porównać izolację i elewację",
-          "opis": "Straty ciepła, wilgoć i mostki termiczne przy stalowej ramie.",
-          "status": "do-zrobienia",
-          "kategoria": "projekt",
-          "priorytet": "sredni",
-          "termin": "",
-          "czas": "",
-          "kto": "",
-          "potrzeba": ""
-        },
-        {
-          "id": "t8",
-          "tytul": "Zbadać zainteresowanie",
-          "opis": "Rozmowy z osobami, które chciałyby taki dom lub chcą współpracować.",
-          "status": "do-zrobienia",
-          "kategoria": "partnerzy",
-          "priorytet": "sredni",
-          "termin": "",
-          "czas": "",
-          "kto": "",
-          "potrzeba": ""
-        },
-        {
-          "id": "t9",
-          "tytul": "Znaleźć partnerów do budowy prototypu",
-          "opis": "Producenci, wykonawcy i dostawcy technologii.",
-          "status": "do-zrobienia",
-          "kategoria": "partnerzy",
-          "priorytet": "sredni",
-          "termin": "",
-          "czas": "",
-          "kto": "",
-          "potrzeba": ""
-        },
-        {
-          "id": "t10",
-          "tytul": "Zbudować i przetestować prototyp",
-          "opis": "Dopiero po projekcie, wycenie i formalnościach.",
-          "status": "pomysly",
-          "kategoria": "projekt",
-          "priorytet": "",
-          "termin": "",
-          "czas": "",
-          "kto": "",
-          "potrzeba": ""
-        },
-        {
-          "id": "t11",
-          "tytul": "Wizualizacje trzech modeli",
-          "opis": "OFFGRID 35, 70 i 100 m².",
-          "status": "zrobione",
-          "kategoria": "projekt",
-          "priorytet": "",
-          "termin": "",
-          "czas": "",
-          "kto": "",
-          "potrzeba": ""
-        },
-        {
-          "id": "t12",
-          "tytul": "Strona projektu",
-          "opis": "Modele, etapy budowy i kalkulator.",
-          "status": "zrobione",
-          "kategoria": "partnerzy",
-          "priorytet": "",
-          "termin": "",
-          "czas": "",
-          "kto": "",
-          "potrzeba": ""
         }
       ]
     },
